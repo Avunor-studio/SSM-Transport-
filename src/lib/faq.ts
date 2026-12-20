@@ -21,7 +21,7 @@ export const FAQ_ITEMS: FaqItem[] = [
     id: "delivery-speed-trucks",
     question: "How fast is delivery and what truck sizes do you operate?",
     answer:
-      "We offer same-day site dispatch Monday through Sunday from 6:00 AM to 8:00 PM. Our in-house tipper fleet covers compact 1-unit residential deliveries up to 6-unit bulk commercial loads, eliminating middleman delays so your crew stays on schedule.",
+      "Dispatching from our stock yard at Moolapalayam, Erode, we offer same-day site delivery Monday through Sunday from 6:00 AM to 8:00 PM. Our in-house tipper fleet covers compact 1-unit residential deliveries up to 6-unit bulk commercial loads across Erode without middleman delays.",
   },
   {
     id: "verified-weighbridge",

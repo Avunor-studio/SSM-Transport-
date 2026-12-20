@@ -1,6 +1,7 @@
 import {
   ChevronRight,
   Clock,
+  MapPin,
   MessageCircle,
   PackageCheck,
   Phone,
@@ -58,6 +59,8 @@ export default async function HomePage() {
   const phone = process.env.NEXT_PUBLIC_PHONE?.trim() || "+919842313766";
   const whatsappNumber =
     process.env.NEXT_PUBLIC_WHATSAPP?.trim() || "9842313766";
+  const stockAddress =
+    process.env.NEXT_PUBLIC_STOCK_ADDRESS?.trim() || "Moolapalayam, Erode";
 
   const cleanWa = whatsappNumber.replace(/\D/g, "");
   const telHref = `tel:${phone.replace(/[^\d+]/g, "")}`;
@@ -118,6 +121,14 @@ export default async function HomePage() {
         url: `${siteUrl}/`,
         telephone: phone,
         image: `${siteUrl}/images/hero-transport.jpg`,
+        address: {
+          "@type": "PostalAddress",
+          streetAddress: "Moolapalayam",
+          addressLocality: "Erode",
+          addressRegion: "Tamil Nadu",
+          addressCountry: "IN",
+        },
+        areaServed: "Erode & surrounding regions",
         description:
           "Reliable tipper transport and daily bulk supply for M-Sand, P-Sand, Gravel (1/2 Jelly, 3/4 Jelly & Chips), Red Clay & Fly Ash Bricks, and UltraTech, Ramco & Priya Cement.",
         openingHoursSpecification: {
@@ -204,6 +215,10 @@ export default async function HomePage() {
             <span className="hidden items-center gap-1.5 text-[#5C4D43] sm:inline-flex">
               <Clock className="h-3.5 w-3.5 text-[#774936]" />
               Mon – Sun: 6:00 AM – 8:00 PM
+            </span>
+            <span className="hidden items-center gap-1.5 text-[#5C4D43] md:inline-flex">
+              <MapPin className="h-3.5 w-3.5 text-[#774936]" />
+              Stock Yard: {stockAddress}
             </span>
           </div>
           <div className="flex items-center gap-2 font-medium text-[#774936]">
@@ -479,6 +494,18 @@ export default async function HomePage() {
                     </p>
                   </div>
                 </div>
+
+                <div className="flex items-start gap-3.5 rounded-xl border border-[#D6C7BC] bg-white p-4 shadow-xs">
+                  <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-[#774936]" />
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-wider text-[#6E5D52]">
+                      Stock Yard Address
+                    </p>
+                    <p className="mt-0.5 text-sm font-semibold text-[#2B211B]">
+                      {stockAddress}
+                    </p>
+                  </div>
+                </div>
               </div>
             </div>
 
@@ -532,6 +559,10 @@ export default async function HomePage() {
                   <MessageCircle className="h-4 w-4 text-[#774936]" />
                   Chat on WhatsApp
                 </a>
+                <p className="inline-flex items-center gap-2 font-medium text-[#2B211B]">
+                  <MapPin className="h-4 w-4 shrink-0 text-[#774936]" />
+                  Stock Yard: {stockAddress}
+                </p>
               </div>
             </div>
 
