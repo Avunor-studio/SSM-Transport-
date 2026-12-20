@@ -1,0 +1,42 @@
+[
+  {
+    "id": "m-sand",
+    "name": "M-Sand",
+    "subtitle": "Manufactured Sand • Concrete & Masonry Grade",
+    "unit": "1 Unit",
+    "price": 4800,
+    "updatedAt": "2026-12-19T08:48:00.000Z"
+  },
+  {
+    "id": "p-sand",
+    "name": "P-Sand",
+    "subtitle": "Plastering Sand • Fine Sieved Finish",
+    "unit": "1 Unit",
+    "price": 5500,
+    "updatedAt": "2026-12-19T08:53:50.321Z"
+  },
+  {
+    "id": "gravel",
+    "name": "Gravel",
+    "subtitle": "20mm / 40mm Crushed Aggregate",
+    "unit": "1 Unit",
+    "price": 4200,
+    "updatedAt": "2026-12-19T08:48:00.000Z"
+  },
+  {
+    "id": "bricks",
+    "name": "Bricks",
+    "subtitle": "First-Class Red Clay & Fly Ash Bricks",
+    "unit": "1000 Nos",
+    "price": 9500,
+    "updatedAt": "2026-12-19T08:48:00.000Z"
+  },
+  {
+    "id": "cement",
+    "name": "Cement",
+    "subtitle": "OPC / PPC 53 Grade • 50kg Bags",
+    "unit": "1 Bag",
+    "price": 390,
+    "updatedAt": "2026-12-19T08:48:00.000Z"
+  }
+]
