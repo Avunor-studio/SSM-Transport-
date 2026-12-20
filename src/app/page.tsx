@@ -11,8 +11,6 @@ import {
   Zap,
 } from "lucide-react";
 import { getMaterials } from "@/lib/materials";
-import { HeroInteractivePanel } from "@/components/HeroInteractivePanel";
-import { InteractiveFleetSection } from "@/components/InteractiveFleetSection";
 import { InteractiveMaterialsSection } from "@/components/InteractiveMaterialsSection";
 import { MotionGallery3D } from "@/components/MotionGallery3D";
 import { ParallaxBackdrop3D } from "@/components/ParallaxBackdrop3D";
@@ -122,9 +120,6 @@ export default async function HomePage() {
             <a href="#materials" className="transition hover:text-[#9A7209]">
               Products &amp; Rates
             </a>
-            <a href="#fleet" className="transition hover:text-[#9A7209]">
-              Fleet &amp; Process
-            </a>
             <a href="#quote" className="transition hover:text-[#9A7209]">
               Quick Quote
             </a>
@@ -152,17 +147,16 @@ export default async function HomePage() {
       </header>
 
       <main>
-        {/* 1. Full-Width 3D-Animated Real-Image Hero + Interactive Rate Estimator */}
+        {/* 1. Full-Width 3D-Animated Real-Image Hero */}
         <section className="relative overflow-hidden border-b border-neutral-200 bg-white">
           <ParallaxBackdrop3D
             src="/images/hero-transport.jpg"
             alt="Heavy-duty tipper truck transporting sand and gravel"
-            overlayClassName="bg-gradient-to-r from-[#F3F4F6]/96 via-white/86 to-white/50"
+            overlayClassName="bg-gradient-to-r from-[#F3F4F6]/96 via-white/82 to-white/25"
           />
 
-          <div className="relative mx-auto grid max-w-7xl grid-cols-1 items-center gap-8 px-4 py-12 sm:px-6 lg:grid-cols-12 lg:gap-10 lg:px-8 lg:py-20">
-            {/* Left Copy */}
-            <div className="lg:col-span-6">
+          <div className="relative mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-24">
+            <div className="max-w-2xl">
               <div className="inline-flex items-center gap-2 rounded-full border border-[#D4AF37]/50 bg-[#FAF6E8]/95 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-wider text-[#8A6300] shadow-xs backdrop-blur-sm">
                 <span className="h-2 w-2 rounded-full bg-[#D4AF37]" />
                 Direct Quarry &amp; Yard Supply • {formattedUpdated}
@@ -230,16 +224,6 @@ export default async function HomePage() {
                   <p className="text-xs text-neutral-600">Verified Weight</p>
                 </div>
               </div>
-            </div>
-
-            {/* Right Interactive 3D Rate & Truck Estimator */}
-            <div className="relative lg:col-span-6">
-              <HeroInteractivePanel
-                materials={materials}
-                phone={phone}
-                whatsappNumber={whatsappNumber}
-                companyName={companyName}
-              />
             </div>
           </div>
         </section>
@@ -322,17 +306,11 @@ export default async function HomePage() {
           </div>
         </section>
 
-        {/* 3. Interactive Material Price Grid with Category Filter & Qty Steppers */}
+        {/* 4. Interactive Material Price Grid with Category Filter & Qty Steppers */}
         <InteractiveMaterialsSection
           materials={materials}
           whatsappNumber={whatsappNumber}
           formattedUpdated={formattedUpdated}
-        />
-
-        {/* 4. Interactive Fleet & 4-Step Delivery Section with 3D Real Fleet Backdrop */}
-        <InteractiveFleetSection
-          whatsappNumber={whatsappNumber}
-          companyName={companyName}
         />
 
         {/* 5. Quick Quote & Dispatch Contact */}
