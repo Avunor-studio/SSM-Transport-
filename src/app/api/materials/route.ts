@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import {
+  addMaterialGroupBatch,
   addMaterialItem,
   deleteMaterialItem,
   editMaterialItem,
@@ -54,8 +55,126 @@ export async function POST(request: Request) {
     );
   }
 
-  const { mode, parentId, name, subtitle, unit, price, category } =
-    body as Record<string, unknown>;
+  const raw = body as Record<string, unknown>;
+
+  // Batch group + items creation flow (Category/Group without price + 1..N priced items)
+  if (raw.target === "new" || raw.target === "existing") {
+    const rawItems = raw.items;
+    if (!Array.isArray(rawItems) || rawItems.length === 0) {
+      return NextResponse.json(
+        { error: "Add at least one item with price and unit" },
+        { status: 400, headers: NO_STORE_HEADERS }
+      );
+    }
+
+    const validatedItems: {
+      name: string;
+      subtitle: string;
+      price: number;
+      unit: string;
+    }[] = [];
+
+    for (let i = 0; i < rawItems.length; i += 1) {
+      const entry = rawItems[i];
+      if (!entry || typeof entry !== "object") {
+        return NextResponse.json(
+          { error: `Item #${i + 1} must be an object` },
+          { status: 400, headers: NO_STORE_HEADERS }
+        );
+      }
+      const { name: itemName, subtitle: itemSub, price: itemPrice, unit: itemUnit } =
+        entry as Record<string, unknown>;
+
+      if (
+        typeof itemName !== "string" ||
+        !itemName.trim() ||
+        itemName.trim().length > 80
+      ) {
+        return NextResponse.json(
+          { error: `Item #${i + 1} name must be between 1 and 80 characters` },
+          { status: 400, headers: NO_STORE_HEADERS }
+        );
+      }
+      if (
+        typeof itemUnit !== "string" ||
+        !itemUnit.trim() ||
+        itemUnit.trim().length > 40
+      ) {
+        return NextResponse.json(
+          {
+            error: `Unit for "${itemName.trim()}" must be between 1 and 40 characters`,
+          },
+          { status: 400, headers: NO_STORE_HEADERS }
+        );
+      }
+      const numericItemPrice =
+        typeof itemPrice === "number" ? itemPrice : Number(itemPrice);
+      if (!Number.isFinite(numericItemPrice) || numericItemPrice <= 0) {
+        return NextResponse.json(
+          { error: `Price for "${itemName.trim()}" must be a positive number` },
+          { status: 400, headers: NO_STORE_HEADERS }
+        );
+      }
+
+      validatedItems.push({
+        name: itemName.trim(),
+        subtitle:
+          typeof itemSub === "string" ? itemSub.trim().slice(0, 140) : "",
+        price: numericItemPrice,
+        unit: itemUnit.trim(),
+      });
+    }
+
+    const groupName =
+      typeof raw.groupName === "string" ? raw.groupName.trim() : "";
+    const groupSubtitle =
+      typeof raw.groupSubtitle === "string"
+        ? raw.groupSubtitle.trim().slice(0, 140)
+        : "";
+    const parentId =
+      typeof raw.parentId === "string" ? raw.parentId.trim() : undefined;
+
+    if (raw.target === "new" && (!groupName || groupName.length > 80)) {
+      return NextResponse.json(
+        { error: "Category name must be between 1 and 80 characters" },
+        { status: 400, headers: NO_STORE_HEADERS }
+      );
+    }
+    if (raw.target === "existing" && !parentId) {
+      return NextResponse.json(
+        { error: "Parent material is required" },
+        { status: 400, headers: NO_STORE_HEADERS }
+      );
+    }
+
+    try {
+      const updated = await addMaterialGroupBatch({
+        target: raw.target,
+        parentId,
+        groupName,
+        groupSubtitle,
+        items: validatedItems,
+      });
+      return NextResponse.json(updated, {
+        status: 201,
+        headers: NO_STORE_HEADERS,
+      });
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : "Failed to add items";
+      const status =
+        message.startsWith("Unknown material id") ||
+        message.includes("required")
+          ? 400
+          : 500;
+      return NextResponse.json(
+        { error: message },
+        { status, headers: NO_STORE_HEADERS }
+      );
+    }
+  }
+
+  const { mode, parentId, name, subtitle, unit, price, category } = raw;
 
   if (mode !== "material" && mode !== "variant") {
     return NextResponse.json(

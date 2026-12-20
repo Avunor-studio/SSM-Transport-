@@ -61,6 +61,24 @@ interface DraftEntry {
   unit: string;
 }
 
+interface DraftAddItemRow {
+  key: string;
+  name: string;
+  subtitle: string;
+  price: string;
+  unit: string;
+}
+
+function createEmptyAddItemRow(): DraftAddItemRow {
+  return {
+    key: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+    name: "",
+    subtitle: "",
+    price: "",
+    unit: "",
+  };
+}
+
 interface ToastState {
   type: "success" | "error";
   message: string;
@@ -158,16 +176,17 @@ export default function OwnerDashboard({
   const [toast, setToast] = useState<ToastState | null>(null);
   const [reorderingKey, setReorderingKey] = useState<string | null>(null);
 
-  // Add item form state
+  // Add item form state (Step 1: Category/Group without price -> Step 2: 1..N priced item rows)
   const [isAddOpen, setIsAddOpen] = useState(false);
-  const [addMode, setAddMode] = useState<"material" | "variant">("material");
+  const [addMode, setAddMode] = useState<"new" | "existing">("new");
   const [addParentId, setAddParentId] = useState<string>(
     initialMaterials[0]?.id ?? ""
   );
-  const [addName, setAddName] = useState("");
-  const [addSubtitle, setAddSubtitle] = useState("");
-  const [addPrice, setAddPrice] = useState("");
-  const [addUnit, setAddUnit] = useState("");
+  const [addGroupName, setAddGroupName] = useState("");
+  const [addGroupSubtitle, setAddGroupSubtitle] = useState("");
+  const [addItems, setAddItems] = useState<DraftAddItemRow[]>(() => [
+    createEmptyAddItemRow(),
+  ]);
   const [addError, setAddError] = useState<string | null>(null);
   const [isAdding, setIsAdding] = useState(false);
 
@@ -350,58 +369,97 @@ export default function OwnerDashboard({
   }
 
   function resetAddForm(nextMaterials?: Material[], preferredParentId?: string) {
-    setAddMode("material");
+    setAddMode("new");
     const list = nextMaterials ?? materials;
     setAddParentId(preferredParentId || list[0]?.id || "");
-    setAddName("");
-    setAddSubtitle("");
-    setAddPrice("");
-    setAddUnit("");
+    setAddGroupName("");
+    setAddGroupSubtitle("");
+    setAddItems([createEmptyAddItemRow()]);
     setAddError(null);
   }
 
-  async function submitNewItem(continueWithVariant = false) {
+  function updateAddItemRow(
+    key: string,
+    field: keyof Omit<DraftAddItemRow, "key">,
+    value: string
+  ) {
+    setAddItems((prev) =>
+      prev.map((row) => (row.key === key ? { ...row, [field]: value } : row))
+    );
+  }
+
+  function appendAddItemRow() {
+    setAddItems((prev) => [...prev, createEmptyAddItemRow()]);
+  }
+
+  function removeAddItemRow(key: string) {
+    setAddItems((prev) => (prev.length <= 1 ? prev : prev.filter((r) => r.key !== key)));
+  }
+
+  async function handleAddItem(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
     setAddError(null);
     setToast(null);
 
-    const trimmedName = addName.trim();
-    const trimmedSubtitle = addSubtitle.trim();
-    const trimmedUnit = addUnit.trim();
-    const numericPrice = Number(addPrice);
+    const trimmedGroupName = addGroupName.trim();
+    const trimmedGroupSubtitle = addGroupSubtitle.trim();
 
-    if (!trimmedName) {
-      setAddError("Item name is required.");
+    if (addMode === "new" && !trimmedGroupName) {
+      setAddError("Category name is required.");
       return;
     }
-    if (addMode === "variant" && !addParentId) {
-      setAddError("Please select a parent material.");
+    if (addMode === "existing" && !addParentId) {
+      setAddError("Please select an existing category.");
       return;
     }
-    if (!addPrice.trim() || !Number.isFinite(numericPrice) || numericPrice <= 0) {
-      setAddError("Enter a valid positive price.");
-      return;
-    }
-    if (!trimmedUnit) {
-      setAddError("Unit is required.");
-      return;
+
+    const parsedItems: {
+      name: string;
+      subtitle: string;
+      price: number;
+      unit: string;
+    }[] = [];
+
+    for (let i = 0; i < addItems.length; i += 1) {
+      const row = addItems[i];
+      const itemName = row.name.trim();
+      const itemSubtitle = row.subtitle.trim();
+      const itemUnit = row.unit.trim();
+      const numericPrice = Number(row.price);
+
+      if (!itemName) {
+        setAddError(`Item #${i + 1} name is required.`);
+        return;
+      }
+      if (!row.price.trim() || !Number.isFinite(numericPrice) || numericPrice <= 0) {
+        setAddError(`Enter a valid positive price for "${itemName}".`);
+        return;
+      }
+      if (!itemUnit) {
+        setAddError(`Unit is required for "${itemName}".`);
+        return;
+      }
+
+      parsedItems.push({
+        name: itemName,
+        subtitle: itemSubtitle,
+        price: numericPrice,
+        unit: itemUnit,
+      });
     }
 
     const payload =
-      addMode === "material"
+      addMode === "new"
         ? {
-            mode: "material" as const,
-            name: trimmedName,
-            subtitle: trimmedSubtitle,
-            price: numericPrice,
-            unit: trimmedUnit,
+            target: "new" as const,
+            groupName: trimmedGroupName,
+            groupSubtitle: trimmedGroupSubtitle,
+            items: parsedItems,
           }
         : {
-            mode: "variant" as const,
+            target: "existing" as const,
             parentId: addParentId,
-            name: trimmedName,
-            subtitle: trimmedSubtitle,
-            price: numericPrice,
-            unit: trimmedUnit,
+            items: parsedItems,
           };
 
     setIsAdding(true);
@@ -426,7 +484,7 @@ export default function OwnerDashboard({
         const msg =
           data && !Array.isArray(data) && data.error
             ? data.error
-            : "Failed to add item. Please try again.";
+            : "Failed to add items. Please try again.";
         setAddError(msg);
         return;
       }
@@ -438,41 +496,26 @@ export default function OwnerDashboard({
       }
 
       const createdParentId =
-        addMode === "material"
-          ? nextList[nextList.length - 1]?.id
-          : addParentId;
+        addMode === "new" ? nextList[nextList.length - 1]?.id : addParentId;
 
-      if (addMode === "material" && continueWithVariant && createdParentId) {
-        setAddMode("variant");
-        setAddParentId(createdParentId);
-        setAddName("");
-        setAddSubtitle("");
-        setAddPrice("");
-        setAddUnit("");
-        setAddError(null);
-      } else {
-        setIsAddOpen(false);
-        resetAddForm(nextList, createdParentId);
-      }
+      setIsAddOpen(false);
+      resetAddForm(nextList, createdParentId);
+
+      const targetLabel =
+        addMode === "new"
+          ? trimmedGroupName
+          : materials.find((m) => m.id === addParentId)?.name || "category";
 
       setToast({
         type: "success",
-        message:
-          addMode === "variant"
-            ? `Added variant "${trimmedName}" and published live.`
-            : `Added "${trimmedName}" and published live.`,
+        message: `Added ${parsedItems.length} ${parsedItems.length === 1 ? "item" : "items"} under "${targetLabel}" and published live.`,
       });
       router.refresh();
     } catch {
-      setAddError("Network error while adding item. Please try again.");
+      setAddError("Network error while adding items. Please try again.");
     } finally {
       setIsAdding(false);
     }
-  }
-
-  async function handleAddItem(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    await submitNewItem(false);
   }
 
   async function handleDeleteItem(id: string, name: string) {
@@ -616,20 +659,22 @@ export default function OwnerDashboard({
     const numericPrice = Number(editTarget.price);
 
     if (!trimmedName) {
-      setEditError("Item name is required.");
+      setEditError("Name is required.");
       return;
     }
-    if (!trimmedUnit) {
-      setEditError("Unit is required.");
-      return;
-    }
-    if (
-      !editTarget.price.trim() ||
-      !Number.isFinite(numericPrice) ||
-      numericPrice <= 0
-    ) {
-      setEditError("Enter a valid positive price.");
-      return;
+    if (!editTarget.hasVariants) {
+      if (!trimmedUnit) {
+        setEditError("Unit is required.");
+        return;
+      }
+      if (
+        !editTarget.price.trim() ||
+        !Number.isFinite(numericPrice) ||
+        numericPrice <= 0
+      ) {
+        setEditError("Enter a valid positive price.");
+        return;
+      }
     }
 
     const editPayload: {
@@ -643,8 +688,14 @@ export default function OwnerDashboard({
       id: editTarget.id,
       name: trimmedName,
       subtitle: trimmedSubtitle,
-      unit: trimmedUnit,
-      price: numericPrice,
+      unit: editTarget.hasVariants
+        ? trimmedUnit || "1 Unit"
+        : trimmedUnit,
+      price: editTarget.hasVariants
+        ? Number.isFinite(numericPrice) && numericPrice > 0
+          ? numericPrice
+          : 1
+        : numericPrice,
     };
 
     if (editTarget.isTopLevel) {
@@ -1148,83 +1199,97 @@ export default function OwnerDashboard({
               </button>
             </div>
 
-            <form onSubmit={handleAddItem} className="space-y-4" noValidate>
-              {/* Item Type Segmented Control */}
-              <div>
-                <span className="block text-xs font-semibold uppercase tracking-wider text-[#5C4D43] mb-2">
-                  Item Type
-                </span>
-                <div className="inline-flex w-full sm:w-auto rounded-lg border border-[#D6C7BC] bg-[#F7F2EE] p-1 gap-1">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setAddMode("material");
-                      setAddError(null);
-                    }}
-                    className={`flex-1 sm:flex-none rounded-md px-3.5 py-2 text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
-                      addMode === "material"
-                        ? "bg-[#774936] text-white shadow-sm"
-                        : "text-[#5C4D43] hover:text-[#2B211B]"
-                    }`}
-                  >
-                    New Material
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setAddMode("variant");
-                      setAddError(null);
-                    }}
-                    disabled={materials.length === 0}
-                    className={`flex-1 sm:flex-none rounded-md px-3.5 py-2 text-xs sm:text-sm font-semibold transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
-                      addMode === "variant"
-                        ? "bg-[#774936] text-white shadow-sm"
-                        : "text-[#5C4D43] hover:text-[#2B211B]"
-                    }`}
-                  >
-                    Add Variant to Existing
-                  </button>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                <div>
-                  <label
-                    htmlFor="add-name"
-                    className="block text-xs font-semibold uppercase tracking-wider text-[#5C4D43] mb-1.5"
-                  >
-                    {addMode === "variant" ? "Variant Name" : "Material Name"}{" "}
-                    <span className="text-red-500">*</span>
-                  </label>
-                  <input
-                    id="add-name"
-                    type="text"
-                    required
-                    maxLength={80}
-                    value={addName}
-                    onChange={(e) => setAddName(e.target.value)}
-                    placeholder={
-                      addMode === "variant"
-                        ? 'e.g. "Dalmia Cement"'
-                        : 'e.g. "Red Soil"'
-                    }
-                    className="w-full rounded-lg bg-[#F7F2EE] border border-[#D6C7BC] px-3 py-2.5 text-base sm:text-sm text-[#2B211B] placeholder:text-[#9B8B80] outline-none transition-colors focus:border-[#774936] focus:bg-white focus:ring-2 focus:ring-[#774936]/25"
-                  />
+            <form onSubmit={handleAddItem} className="space-y-5" noValidate>
+              {/* Step 1: Category / Group (No price here) */}
+              <div className="rounded-xl border border-[#E3D5CA] bg-[#F7F2EE]/70 p-4 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-semibold uppercase tracking-wider text-[#774936]">
+                    Step 1 — Category (No Pricing Needed Here)
+                  </span>
+                  <div className="inline-flex rounded-lg border border-[#D6C7BC] bg-white p-1 gap-1">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAddMode("new");
+                        setAddError(null);
+                      }}
+                      className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                        addMode === "new"
+                          ? "bg-[#774936] text-white shadow-sm"
+                          : "text-[#5C4D43] hover:text-[#2B211B]"
+                      }`}
+                    >
+                      New Category
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAddMode("existing");
+                        setAddError(null);
+                      }}
+                      disabled={materials.length === 0}
+                      className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
+                        addMode === "existing"
+                          ? "bg-[#774936] text-white shadow-sm"
+                          : "text-[#5C4D43] hover:text-[#2B211B]"
+                      }`}
+                    >
+                      Existing Category
+                    </button>
+                  </div>
                 </div>
 
-                {addMode === "variant" && (
+                {addMode === "new" ? (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                      <label
+                        htmlFor="add-group-name"
+                        className="block text-xs font-semibold uppercase tracking-wider text-[#5C4D43] mb-1.5"
+                      >
+                        Category Name <span className="text-red-500">*</span>
+                      </label>
+                      <input
+                        id="add-group-name"
+                        type="text"
+                        required
+                        maxLength={80}
+                        value={addGroupName}
+                        onChange={(e) => setAddGroupName(e.target.value)}
+                        placeholder='e.g. "Steel", "Tiles", "Red Soil"'
+                        className="w-full rounded-lg bg-white border border-[#D6C7BC] px-3 py-2.5 text-base sm:text-sm text-[#2B211B] placeholder:text-[#9B8B80] outline-none transition-colors focus:border-[#774936] focus:ring-2 focus:ring-[#774936]/25"
+                      />
+                    </div>
+                    <div>
+                      <label
+                        htmlFor="add-group-subtitle"
+                        className="block text-xs font-semibold uppercase tracking-wider text-[#5C4D43] mb-1.5"
+                      >
+                        Category Description (Optional)
+                      </label>
+                      <input
+                        id="add-group-subtitle"
+                        type="text"
+                        maxLength={140}
+                        value={addGroupSubtitle}
+                        onChange={(e) => setAddGroupSubtitle(e.target.value)}
+                        placeholder='e.g. "Fe 550D Structural Bars"'
+                        className="w-full rounded-lg bg-white border border-[#D6C7BC] px-3 py-2.5 text-base sm:text-sm text-[#2B211B] placeholder:text-[#9B8B80] outline-none transition-colors focus:border-[#774936] focus:ring-2 focus:ring-[#774936]/25"
+                      />
+                    </div>
+                  </div>
+                ) : (
                   <div>
                     <label
                       htmlFor="add-parent"
                       className="block text-xs font-semibold uppercase tracking-wider text-[#5C4D43] mb-1.5"
                     >
-                      Parent Material
+                      Select Category / Parent Material
                     </label>
                     <select
                       id="add-parent"
                       value={addParentId}
                       onChange={(e) => setAddParentId(e.target.value)}
-                      className="w-full rounded-lg bg-[#F7F2EE] border border-[#D6C7BC] px-3 py-2.5 text-base sm:text-sm text-[#2B211B] outline-none transition-colors focus:border-[#774936] focus:bg-white focus:ring-2 focus:ring-[#774936]/25"
+                      className="w-full rounded-lg bg-white border border-[#D6C7BC] px-3 py-2.5 text-base sm:text-sm text-[#2B211B] outline-none transition-colors focus:border-[#774936] focus:ring-2 focus:ring-[#774936]/25"
                     >
                       {materials.map((m) => (
                         <option key={m.id} value={m.id}>
@@ -1234,68 +1299,152 @@ export default function OwnerDashboard({
                     </select>
                   </div>
                 )}
+              </div>
 
-                <div>
-                  <label
-                    htmlFor="add-subtitle"
-                    className="block text-xs font-semibold uppercase tracking-wider text-[#5C4D43] mb-1.5"
+              {/* Step 2: Many Items / Names with Pricing */}
+              <div className="space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-semibold uppercase tracking-wider text-[#774936]">
+                    Step 2 — Add Names &amp; Pricing Under{" "}
+                    {addMode === "new"
+                      ? addGroupName.trim() || "This Category"
+                      : materials.find((m) => m.id === addParentId)?.name ||
+                        "This Category"}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={appendAddItemRow}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-[#774936]/40 bg-[#EFE5DD] hover:bg-[#E3D5CA] px-3 py-1.5 text-xs font-bold text-[#774936] transition-colors cursor-pointer"
                   >
-                    Subtitle / Spec
-                  </label>
-                  <input
-                    id="add-subtitle"
-                    type="text"
-                    maxLength={140}
-                    value={addSubtitle}
-                    onChange={(e) => setAddSubtitle(e.target.value)}
-                    placeholder='e.g. "OPC 53 Grade • 50kg Bag"'
-                    className="w-full rounded-lg bg-[#F7F2EE] border border-[#D6C7BC] px-3 py-2.5 text-base sm:text-sm text-[#2B211B] placeholder:text-[#9B8B80] outline-none transition-colors focus:border-[#774936] focus:bg-white focus:ring-2 focus:ring-[#774936]/25"
-                  />
+                    <Plus className="h-3.5 w-3.5" />
+                    <span>Add Another Name</span>
+                  </button>
                 </div>
 
-                <div>
-                  <label
-                    htmlFor="add-price"
-                    className="block text-xs font-semibold uppercase tracking-wider text-[#5C4D43] mb-1.5"
-                  >
-                    Price (₹) <span className="text-red-500">*</span>
-                  </label>
-                  <div className="relative">
-                    <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm font-semibold text-[#774936]">
-                      ₹
-                    </span>
-                    <input
-                      id="add-price"
-                      type="number"
-                      inputMode="decimal"
-                      min="0.01"
-                      step="any"
-                      required
-                      value={addPrice}
-                      onChange={(e) => setAddPrice(e.target.value)}
-                      placeholder="e.g. 420"
-                      className="w-full rounded-lg bg-[#F7F2EE] border border-[#D6C7BC] pl-7 pr-3 py-2.5 text-base sm:text-sm font-mono font-semibold text-[#2B211B] placeholder:text-[#9B8B80] placeholder:font-sans placeholder:font-normal outline-none transition-colors focus:border-[#774936] focus:bg-white focus:ring-2 focus:ring-[#774936]/25"
-                    />
-                  </div>
-                </div>
+                <div className="space-y-3">
+                  {addItems.map((row, idx) => (
+                    <div
+                      key={row.key}
+                      className="rounded-xl border border-[#D6C7BC] bg-[#F7F2EE]/50 p-3.5 sm:p-4"
+                    >
+                      <div className="flex items-center justify-between gap-2 mb-3">
+                        <span className="font-mono text-xs font-bold text-[#774936]">
+                          Item #{idx + 1}
+                        </span>
+                        {addItems.length > 1 && (
+                          <button
+                            type="button"
+                            onClick={() => removeAddItemRow(row.key)}
+                            aria-label={`Remove item #${idx + 1}`}
+                            className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-[#8E7D72] hover:bg-red-50 hover:text-red-600 transition-colors cursor-pointer"
+                          >
+                            <X className="h-3.5 w-3.5" />
+                            <span>Remove</span>
+                          </button>
+                        )}
+                      </div>
 
-                <div>
-                  <label
-                    htmlFor="add-unit"
-                    className="block text-xs font-semibold uppercase tracking-wider text-[#5C4D43] mb-1.5"
-                  >
-                    Unit <span className="text-red-500">*</span>
-                  </label>
-                  <input
-                    id="add-unit"
-                    type="text"
-                    required
-                    maxLength={40}
-                    value={addUnit}
-                    onChange={(e) => setAddUnit(e.target.value)}
-                    placeholder='e.g. "1 Bag" or "1 Unit"'
-                    className="w-full rounded-lg bg-[#F7F2EE] border border-[#D6C7BC] px-3 py-2.5 text-base sm:text-sm text-[#2B211B] placeholder:text-[#9B8B80] outline-none transition-colors focus:border-[#774936] focus:bg-white focus:ring-2 focus:ring-[#774936]/25"
-                  />
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                        <div>
+                          <label
+                            htmlFor={`add-item-name-${row.key}`}
+                            className="block text-xs font-semibold uppercase tracking-wider text-[#5C4D43] mb-1.5"
+                          >
+                            Name <span className="text-red-500">*</span>
+                          </label>
+                          <input
+                            id={`add-item-name-${row.key}`}
+                            type="text"
+                            required
+                            maxLength={80}
+                            value={row.name}
+                            onChange={(e) =>
+                              updateAddItemRow(row.key, "name", e.target.value)
+                            }
+                            placeholder='e.g. "JSW 12mm" or "Dalmia"'
+                            className="w-full rounded-lg bg-white border border-[#D6C7BC] px-3 py-2 text-base sm:text-sm text-[#2B211B] placeholder:text-[#9B8B80] outline-none transition-colors focus:border-[#774936] focus:ring-2 focus:ring-[#774936]/25"
+                          />
+                        </div>
+
+                        <div>
+                          <label
+                            htmlFor={`add-item-sub-${row.key}`}
+                            className="block text-xs font-semibold uppercase tracking-wider text-[#5C4D43] mb-1.5"
+                          >
+                            Spec / Subtitle
+                          </label>
+                          <input
+                            id={`add-item-sub-${row.key}`}
+                            type="text"
+                            maxLength={140}
+                            value={row.subtitle}
+                            onChange={(e) =>
+                              updateAddItemRow(
+                                row.key,
+                                "subtitle",
+                                e.target.value
+                              )
+                            }
+                            placeholder='e.g. "50kg Bag"'
+                            className="w-full rounded-lg bg-white border border-[#D6C7BC] px-3 py-2 text-base sm:text-sm text-[#2B211B] placeholder:text-[#9B8B80] outline-none transition-colors focus:border-[#774936] focus:ring-2 focus:ring-[#774936]/25"
+                          />
+                        </div>
+
+                        <div>
+                          <label
+                            htmlFor={`add-item-price-${row.key}`}
+                            className="block text-xs font-semibold uppercase tracking-wider text-[#5C4D43] mb-1.5"
+                          >
+                            Price (₹) <span className="text-red-500">*</span>
+                          </label>
+                          <div className="relative">
+                            <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm font-semibold text-[#774936]">
+                              ₹
+                            </span>
+                            <input
+                              id={`add-item-price-${row.key}`}
+                              type="number"
+                              inputMode="decimal"
+                              min="0.01"
+                              step="any"
+                              required
+                              value={row.price}
+                              onChange={(e) =>
+                                updateAddItemRow(
+                                  row.key,
+                                  "price",
+                                  e.target.value
+                                )
+                              }
+                              placeholder="e.g. 420"
+                              className="w-full rounded-lg bg-white border border-[#D6C7BC] pl-7 pr-3 py-2 text-base sm:text-sm font-mono font-semibold text-[#2B211B] placeholder:text-[#9B8B80] placeholder:font-sans placeholder:font-normal outline-none transition-colors focus:border-[#774936] focus:ring-2 focus:ring-[#774936]/25"
+                            />
+                          </div>
+                        </div>
+
+                        <div>
+                          <label
+                            htmlFor={`add-item-unit-${row.key}`}
+                            className="block text-xs font-semibold uppercase tracking-wider text-[#5C4D43] mb-1.5"
+                          >
+                            Unit <span className="text-red-500">*</span>
+                          </label>
+                          <input
+                            id={`add-item-unit-${row.key}`}
+                            type="text"
+                            required
+                            maxLength={40}
+                            value={row.unit}
+                            onChange={(e) =>
+                              updateAddItemRow(row.key, "unit", e.target.value)
+                            }
+                            placeholder='e.g. "1 Bag" or "1 Unit"'
+                            className="w-full rounded-lg bg-white border border-[#D6C7BC] px-3 py-2 text-base sm:text-sm text-[#2B211B] placeholder:text-[#9B8B80] outline-none transition-colors focus:border-[#774936] focus:ring-2 focus:ring-[#774936]/25"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  ))}
                 </div>
               </div>
 
@@ -1321,17 +1470,6 @@ export default function OwnerDashboard({
                 >
                   Cancel
                 </button>
-                {addMode === "material" && (
-                  <button
-                    type="button"
-                    onClick={() => submitNewItem(true)}
-                    disabled={isAdding}
-                    className="inline-flex items-center gap-2 rounded-lg border border-[#774936]/40 bg-[#EFE5DD] hover:bg-[#E3D5CA] disabled:opacity-50 px-4 py-2.5 text-sm font-semibold text-[#774936] transition-colors cursor-pointer"
-                  >
-                    <Plus className="h-4 w-4" />
-                    <span>Save &amp; Add Variants</span>
-                  </button>
-                )}
                 <button
                   type="submit"
                   disabled={isAdding}
@@ -1340,13 +1478,15 @@ export default function OwnerDashboard({
                   {isAdding ? (
                     <>
                       <Loader2 className="h-4 w-4 animate-spin" />
-                      <span>Adding...</span>
+                      <span>Publishing...</span>
                     </>
                   ) : (
                     <>
                       <Plus className="h-4 w-4" />
                       <span>
-                        {addMode === "variant" ? "Add Variant" : "Add Material"}
+                        {addMode === "new"
+                          ? "Publish Category & Items"
+                          : `Add ${addItems.length} ${addItems.length === 1 ? "Item" : "Items"}`}
                       </span>
                     </>
                   )}
@@ -2222,64 +2362,59 @@ export default function OwnerDashboard({
                 />
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                <div>
-                  <label
-                    htmlFor="edit-price"
-                    className="block text-xs font-semibold uppercase tracking-wider text-[#5C4D43] mb-1.5"
-                  >
-                    Price (₹) <span className="text-red-500">*</span>
-                  </label>
-                  <div className="relative">
-                    <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm font-semibold text-[#774936]">
-                      ₹
-                    </span>
+              {!editTarget.hasVariants && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <div>
+                    <label
+                      htmlFor="edit-price"
+                      className="block text-xs font-semibold uppercase tracking-wider text-[#5C4D43] mb-1.5"
+                    >
+                      Price (₹) <span className="text-red-500">*</span>
+                    </label>
+                    <div className="relative">
+                      <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm font-semibold text-[#774936]">
+                        ₹
+                      </span>
+                      <input
+                        id="edit-price"
+                        type="number"
+                        inputMode="decimal"
+                        min="0.01"
+                        step="any"
+                        required
+                        value={editTarget.price}
+                        onChange={(e) =>
+                          setEditTarget((prev) =>
+                            prev ? { ...prev, price: e.target.value } : null
+                          )
+                        }
+                        className="w-full rounded-lg bg-[#F7F2EE] border border-[#D6C7BC] pl-7 pr-3 py-2.5 text-base sm:text-sm font-mono font-semibold text-[#2B211B] outline-none transition-colors focus:border-[#774936] focus:bg-white focus:ring-2 focus:ring-[#774936]/25"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="edit-unit"
+                      className="block text-xs font-semibold uppercase tracking-wider text-[#5C4D43] mb-1.5"
+                    >
+                      Unit <span className="text-red-500">*</span>
+                    </label>
                     <input
-                      id="edit-price"
-                      type="number"
-                      inputMode="decimal"
-                      min="0.01"
-                      step="any"
+                      id="edit-unit"
+                      type="text"
                       required
-                      value={editTarget.price}
+                      maxLength={40}
+                      value={editTarget.unit}
                       onChange={(e) =>
                         setEditTarget((prev) =>
-                          prev ? { ...prev, price: e.target.value } : null
+                          prev ? { ...prev, unit: e.target.value } : null
                         )
                       }
-                      className="w-full rounded-lg bg-[#F7F2EE] border border-[#D6C7BC] pl-7 pr-3 py-2.5 text-base sm:text-sm font-mono font-semibold text-[#2B211B] outline-none transition-colors focus:border-[#774936] focus:bg-white focus:ring-2 focus:ring-[#774936]/25"
+                      className="w-full rounded-lg bg-[#F7F2EE] border border-[#D6C7BC] px-3 py-2.5 text-base sm:text-sm text-[#2B211B] outline-none transition-colors focus:border-[#774936] focus:bg-white focus:ring-2 focus:ring-[#774936]/25"
                     />
                   </div>
                 </div>
-
-                <div>
-                  <label
-                    htmlFor="edit-unit"
-                    className="block text-xs font-semibold uppercase tracking-wider text-[#5C4D43] mb-1.5"
-                  >
-                    Unit <span className="text-red-500">*</span>
-                  </label>
-                  <input
-                    id="edit-unit"
-                    type="text"
-                    required
-                    maxLength={40}
-                    value={editTarget.unit}
-                    onChange={(e) =>
-                      setEditTarget((prev) =>
-                        prev ? { ...prev, unit: e.target.value } : null
-                      )
-                    }
-                    className="w-full rounded-lg bg-[#F7F2EE] border border-[#D6C7BC] px-3 py-2.5 text-base sm:text-sm text-[#2B211B] outline-none transition-colors focus:border-[#774936] focus:bg-white focus:ring-2 focus:ring-[#774936]/25"
-                  />
-                </div>
-              </div>
-
-              {editTarget.hasVariants && (
-                <p className="rounded-lg bg-[#EFE5DD] border border-[#774936]/25 px-3 py-2 text-xs text-[#5C4D43]">
-                  Note: For multi-variant materials, individual variant prices
-                  are managed on each variant row underneath.
-                </p>
               )}
 
               {editError && (

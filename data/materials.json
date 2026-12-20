@@ -1,122 +1,29 @@
 [
   {
-    "id": "m-sand",
-    "name": "M-Sand",
-    "subtitle": "Manufactured Sand • Concrete & Masonry Grade",
-    "unit": "1 Unit",
-    "price": 4800,
-    "updatedAt": "2026-12-20T12:49:16.500Z",
-    "category": "sand"
-  },
-  {
     "id": "p-sand",
-    "name": "P-Sand",
-    "subtitle": "Plastering Sand • Fine Sieved Finish",
-    "unit": "1 Unit",
-    "price": 5500,
-    "updatedAt": "2026-12-20T12:41:30.664Z",
+    "name": "P SAND",
+    "subtitle": "",
+    "unit": "1",
+    "price": 7000,
+    "updatedAt": "2026-12-20T13:16:08.924Z",
+    "category": "other",
     "variants": [
       {
         "id": "p-sand-standard",
-        "name": "P-Sand",
-        "subtitle": "Plastering Sand • Fine Sieved Finish",
-        "unit": "1 Unit",
-        "price": 5500,
-        "updatedAt": "2026-12-19T08:53:50.321Z"
+        "name": "P sand",
+        "subtitle": "Direct quarry & yard supply • 1",
+        "unit": "1",
+        "price": 7000,
+        "updatedAt": "2026-12-20T13:13:53.309Z"
+      },
+      {
+        "id": "p-sand-special-p-sand",
+        "name": "Special P Sand",
+        "subtitle": "",
+        "unit": "1",
+        "price": 7500,
+        "updatedAt": "2026-12-20T13:16:08.924Z"
       }
     ]
-  },
-  {
-    "id": "gravel",
-    "name": "Gravel",
-    "subtitle": "1/2 Jelly, 3/4 Jelly & Chips Crushed Aggregate",
-    "unit": "1 Unit",
-    "price": 4200,
-    "updatedAt": "2026-12-20T10:47:11.657Z",
-    "variants": [
-      {
-        "id": "gravel-half-jelly",
-        "name": "1/2 Jelly",
-        "subtitle": "12mm Crushed Jelly Aggregate",
-        "unit": "1 Unit",
-        "price": 4200,
-        "updatedAt": "2026-12-20T08:15:00.000Z"
-      },
-      {
-        "id": "gravel-three-quarter-jelly",
-        "name": "3/4 Jelly",
-        "subtitle": "20mm Structural Jelly Aggregate",
-        "unit": "1 Unit",
-        "price": 4400,
-        "updatedAt": "2026-12-20T08:15:00.000Z"
-      },
-      {
-        "id": "gravel-chips",
-        "name": "Chips",
-        "subtitle": "6mm Fine Stone Chips",
-        "unit": "1 Unit",
-        "price": 3900,
-        "updatedAt": "2026-12-20T08:15:00.000Z"
-      },
-      {
-        "id": "gravel-40-mm-jelly",
-        "name": "40 MM Jelly",
-        "subtitle": "Foundation, Flooring",
-        "unit": "1 Unit",
-        "price": 3900,
-        "updatedAt": "2026-12-20T10:47:11.657Z"
-      }
-    ]
-  },
-  {
-    "id": "bricks",
-    "name": "Bricks",
-    "subtitle": "First-Class Red Clay & Fly Ash Bricks",
-    "unit": "1000 Nos",
-    "price": 9500,
-    "updatedAt": "2026-12-19T08:48:00.000Z"
-  },
-  {
-    "id": "cement",
-    "name": "Cement",
-    "subtitle": "UltraTech, Ramco & Priya • 50kg Bags",
-    "unit": "1 Bag",
-    "price": 410,
-    "updatedAt": "2026-12-20T12:49:40.159Z",
-    "variants": [
-      {
-        "id": "cement-ultratech",
-        "name": "UltraTech Cement",
-        "subtitle": "OPC / PPC 53 Grade • 50kg Bag",
-        "unit": "1 Bag",
-        "price": 410,
-        "updatedAt": "2026-12-20T08:15:00.000Z"
-      },
-      {
-        "id": "cement-ramco",
-        "name": "Ramco Cement",
-        "subtitle": "Supergrade / 53 Grade • 50kg Bag",
-        "unit": "1 Bag",
-        "price": 395,
-        "updatedAt": "2026-12-20T08:15:47.959Z"
-      },
-      {
-        "id": "cement-priya",
-        "name": "Priya Cement",
-        "subtitle": "OPC / PPC 53 Grade • 50kg Bag",
-        "unit": "1 Bag",
-        "price": 380,
-        "updatedAt": "2026-12-20T08:15:00.000Z"
-      }
-    ]
-  },
-  {
-    "id": "gravel-2",
-    "name": "Gravel",
-    "subtitle": "Filling",
-    "unit": "1 Unit",
-    "price": 2500,
-    "updatedAt": "2026-12-20T10:49:45.325Z",
-    "category": "aggregate"
   }
 ]

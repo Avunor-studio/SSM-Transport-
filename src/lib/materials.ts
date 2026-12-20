@@ -40,6 +40,21 @@ export interface CreateMaterialInput {
   category?: MaterialCategory;
 }
 
+export interface CreateGroupItemEntry {
+  name: string;
+  subtitle?: string;
+  price: number;
+  unit: string;
+}
+
+export interface CreateGroupBatchInput {
+  target: "new" | "existing";
+  parentId?: string;
+  groupName?: string;
+  groupSubtitle?: string;
+  items: CreateGroupItemEntry[];
+}
+
 export interface EditMaterialInput {
   id: string;
   name: string;
@@ -430,6 +445,139 @@ export async function addMaterialItem(
   };
 
   const updated = [...materials, newMaterial];
+  await writeMaterialsAtomically(updated);
+  return updated;
+}
+
+export async function addMaterialGroupBatch(
+  input: CreateGroupBatchInput
+): Promise<Material[]> {
+  if (!Array.isArray(input.items) || input.items.length === 0) {
+    throw new Error("Add at least one item with price and unit");
+  }
+
+  const normalizedItems = input.items.map((item, idx) => {
+    const itemName = typeof item.name === "string" ? item.name.trim() : "";
+    const itemSubtitle =
+      typeof item.subtitle === "string" ? item.subtitle.trim() : "";
+    const itemUnit = typeof item.unit === "string" ? item.unit.trim() : "";
+    const itemPrice = item.price;
+
+    if (!itemName) {
+      throw new Error(`Item #${idx + 1} name is required`);
+    }
+    if (
+      typeof itemPrice !== "number" ||
+      !Number.isFinite(itemPrice) ||
+      itemPrice <= 0
+    ) {
+      throw new Error(`Item "${itemName}" must have a positive price`);
+    }
+    if (!itemUnit) {
+      throw new Error(`Item "${itemName}" unit is required`);
+    }
+
+    return {
+      name: itemName,
+      subtitle: itemSubtitle,
+      unit: itemUnit,
+      price: itemPrice,
+    };
+  });
+
+  const materials = await getMaterials();
+  const existingIds = collectAllIds(materials);
+  const now = new Date().toISOString();
+
+  if (input.target === "existing") {
+    const parentId = input.parentId?.trim();
+    if (!parentId) {
+      throw new Error("Parent material is required");
+    }
+    const parent = materials.find((m) => m.id === parentId);
+    if (!parent) {
+      throw new Error(`Unknown material id: ${parentId}`);
+    }
+
+    const newVariants: MaterialVariant[] = normalizedItems.map((item) => {
+      const id = makeUniqueId(
+        `${parent.id}-${slugify(item.name)}`,
+        existingIds
+      );
+      existingIds.add(id);
+      return {
+        id,
+        name: item.name,
+        subtitle: item.subtitle || `${parent.name} • ${item.unit}`,
+        unit: item.unit,
+        price: item.price,
+        updatedAt: now,
+      };
+    });
+
+    const updated = materials.map((m) => {
+      if (m.id !== parentId) return m;
+      const baseVariants: MaterialVariant[] =
+        m.variants && m.variants.length > 0
+          ? m.variants
+          : [
+              {
+                id: makeUniqueId(`${m.id}-standard`, existingIds),
+                name: m.name,
+                subtitle: m.subtitle,
+                unit: m.unit,
+                price: m.price,
+                updatedAt: m.updatedAt,
+              },
+            ];
+      return {
+        ...m,
+        updatedAt: now,
+        variants: [...baseVariants, ...newVariants],
+      };
+    });
+
+    await writeMaterialsAtomically(updated);
+    return updated;
+  }
+
+  const groupName = input.groupName?.trim() || "";
+  const groupSubtitle = input.groupSubtitle?.trim() || "";
+  if (!groupName) {
+    throw new Error("Category / material group name is required");
+  }
+
+  const groupId = makeUniqueId(slugify(groupName), existingIds);
+  existingIds.add(groupId);
+
+  const variants: MaterialVariant[] = normalizedItems.map((item) => {
+    const id = makeUniqueId(`${groupId}-${slugify(item.name)}`, existingIds);
+    existingIds.add(id);
+    return {
+      id,
+      name: item.name,
+      subtitle: item.subtitle || `${groupName} • ${item.unit}`,
+      unit: item.unit,
+      price: item.price,
+      updatedAt: now,
+    };
+  });
+
+  const lead = variants[0];
+  const newGroup: Material = {
+    id: groupId,
+    name: groupName,
+    subtitle:
+      groupSubtitle ||
+      `${variants.map((v) => v.name).join(", ")} • ${lead.unit}`,
+    unit: lead.unit,
+    price: lead.price,
+    updatedAt: now,
+    category: "other",
+    variants,
+  };
+
+  const updated = [...materials, newGroup];
   await writeMaterialsAtomically(updated);
   return updated;
 }
