@@ -128,9 +128,13 @@ export default async function HomePage() {
           addressRegion: "Tamil Nadu",
           addressCountry: "IN",
         },
-        areaServed: "Erode & surrounding regions",
+        areaServed: [
+          { "@type": "City", name: "Erode" },
+          { "@type": "City", name: "Tirupur" },
+          { "@type": "City", name: "Namakkal" },
+        ],
         description:
-          "Reliable tipper transport and daily bulk supply for M-Sand, P-Sand, Gravel (1/2 Jelly, 3/4 Jelly & Chips), Red Clay & Fly Ash Bricks, and UltraTech, Ramco & Priya Cement.",
+          "Reliable tipper transport and daily bulk supply for M-Sand, P-Sand, Gravel (1/2 Jelly, 3/4 Jelly & Chips), Red Clay & Fly Ash Bricks, and UltraTech, Ramco & Priya Cement in and around Erode, Tirupur, and Namakkal.",
         openingHoursSpecification: {
           "@type": "OpeningHoursSpecification",
           dayOfWeek: [
@@ -302,12 +306,15 @@ export default async function HomePage() {
               </h1>
 
               <p className="mt-5 max-w-xl text-base leading-relaxed text-[#4A3B32] sm:text-lg">
-                Bulk and retail site delivery for{" "}
+                We supply all these materials in and around{" "}
+                <strong className="font-semibold text-[#2B211B]">
+                  Erode, Tirupur &amp; Namakkal
+                </strong>{" "}
+                — bulk and retail site delivery for{" "}
                 <strong className="font-semibold text-[#2B211B]">
                   M-Sand, P-Sand, Gravel, Bricks &amp; Cement
-                </strong>
-                . Transparent daily rates, accurate unit measurement, and
-                same-day tipper dispatch.
+                </strong>{" "}
+                with transparent daily rates and same-day tipper dispatch.
               </p>
 
               <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -408,9 +415,13 @@ export default async function HomePage() {
                   {companyName}
                 </strong>{" "}
                 combines clean quarry-sourced materials with our own dedicated
-                tipper fleet. Whether you need a single load of plastering sand
-                for a home renovation or continuous daily dispatches for a
-                commercial build, we deliver exact quantities on schedule.
+                tipper fleet, supplying all these materials in and around{" "}
+                <strong className="font-semibold text-[#2B211B]">
+                  Erode, Tirupur, and Namakkal
+                </strong>
+                . Whether you need a single load of plastering sand for a home
+                renovation or continuous daily dispatches for a commercial
+                build, we deliver exact quantities on schedule.
               </p>
 
               <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -499,10 +510,13 @@ export default async function HomePage() {
                   <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-[#774936]" />
                   <div>
                     <p className="text-xs font-semibold uppercase tracking-wider text-[#6E5D52]">
-                      Stock Yard Address
+                      Stock Yard &amp; Service Areas
                     </p>
                     <p className="mt-0.5 text-sm font-semibold text-[#2B211B]">
                       {stockAddress}
+                    </p>
+                    <p className="mt-1 text-xs text-[#5C4D43]">
+                      Supplying in and around Erode, Tirupur &amp; Namakkal
                     </p>
                   </div>
                 </div>
@@ -534,7 +548,8 @@ export default async function HomePage() {
               </div>
               <p className="mt-3 max-w-xs text-sm text-[#5C4D43]">
                 Heavy-duty tipper transport &amp; daily supply of M-Sand,
-                P-Sand, Gravel, Bricks, and Cement.
+                P-Sand, Gravel, Bricks, and Cement in and around Erode,
+                Tirupur, and Namakkal.
               </p>
             </div>
 

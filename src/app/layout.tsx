@@ -18,19 +18,19 @@ const siteUrl =
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title:
-    "SSM Transport — M-Sand, P-Sand, Gravel, Bricks & Cement | Moolapalayam, Erode",
+    "SSM Transport — M-Sand, P-Sand, Gravel, Bricks & Cement | Erode, Tirupur & Namakkal",
   description:
-    "SSM Transport at Moolapalayam, Erode — reliable tipper transport and daily pricing for M-Sand, P-Sand, Gravel (1/2, 3/4 Jelly & Chips), Bricks, and UltraTech, Ramco & Priya Cement.",
+    "SSM Transport at Moolapalayam, Erode — supplying M-Sand, P-Sand, Gravel, Bricks, and UltraTech, Ramco & Priya Cement in and around Erode, Tirupur, and Namakkal.",
   keywords: [
     "SSM Transport",
     "SSM Transport Erode",
     "Moolapalayam Erode building materials",
-    "M-Sand price Erode",
-    "P-Sand price Erode",
+    "M-Sand Tirupur Namakkal Erode",
+    "P-Sand price Erode Tirupur Namakkal",
     "1/2 jelly 3/4 jelly chips Erode",
     "red clay bricks Erode",
     "UltraTech Ramco Priya cement Erode",
-    "tipper lorry transport Erode",
+    "tipper lorry transport Erode Tirupur Namakkal",
     "construction materials supply",
     "building aggregates delivery",
   ],
