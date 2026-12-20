@@ -365,9 +365,10 @@ export default function OwnerDashboard({
     }));
   }
 
-  function resetAddForm() {
+  function resetAddForm(nextMaterials?: Material[], preferredParentId?: string) {
     setAddMode("material");
-    setAddParentId(materials[0]?.id ?? "");
+    const list = nextMaterials ?? materials;
+    setAddParentId(preferredParentId || list[0]?.id || "");
     setAddName("");
     setAddSubtitle("");
     setAddPrice("");
@@ -375,8 +376,7 @@ export default function OwnerDashboard({
     setAddError(null);
   }
 
-  async function handleAddItem(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
+  async function submitNewItem(continueWithVariant = false) {
     setAddError(null);
     setToast(null);
 
@@ -447,13 +447,30 @@ export default function OwnerDashboard({
         return;
       }
 
+      const nextList = Array.isArray(data) ? data : materials;
       if (Array.isArray(data)) {
         setMaterials(data);
         setDrafts(buildDrafts(data));
       }
 
-      setIsAddOpen(false);
-      resetAddForm();
+      const createdParentId =
+        addMode === "material"
+          ? nextList[nextList.length - 1]?.id
+          : addParentId;
+
+      if (addMode === "material" && continueWithVariant && createdParentId) {
+        setAddMode("variant");
+        setAddParentId(createdParentId);
+        setAddName("");
+        setAddSubtitle("");
+        setAddPrice("");
+        setAddUnit("");
+        setAddError(null);
+      } else {
+        setIsAddOpen(false);
+        resetAddForm(nextList, createdParentId);
+      }
+
       setToast({
         type: "success",
         message:
@@ -467,6 +484,11 @@ export default function OwnerDashboard({
     } finally {
       setIsAdding(false);
     }
+  }
+
+  async function handleAddItem(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    await submitNewItem(false);
   }
 
   async function handleDeleteItem(id: string, name: string) {
@@ -1187,7 +1209,8 @@ export default function OwnerDashboard({
                     htmlFor="add-name"
                     className="block text-xs font-semibold uppercase tracking-wider text-[#5C4D43] mb-1.5"
                   >
-                    Name <span className="text-red-500">*</span>
+                    {addMode === "variant" ? "Variant Name" : "Material Name"}{" "}
+                    <span className="text-red-500">*</span>
                   </label>
                   <input
                     id="add-name"
@@ -1211,7 +1234,7 @@ export default function OwnerDashboard({
                       htmlFor="add-parent"
                       className="block text-xs font-semibold uppercase tracking-wider text-[#5C4D43] mb-1.5"
                     >
-                      Parent Material
+                      Parent Material ({materials.length})
                     </label>
                     <select
                       id="add-parent"
@@ -1219,9 +1242,10 @@ export default function OwnerDashboard({
                       onChange={(e) => setAddParentId(e.target.value)}
                       className="w-full rounded-lg bg-[#F7F2EE] border border-[#D6C7BC] px-3 py-2.5 text-base sm:text-sm text-[#2B211B] outline-none transition-colors focus:border-[#774936] focus:bg-white focus:ring-2 focus:ring-[#774936]/25"
                     >
-                      {materials.map((m) => (
+                      {materials.map((m, idx) => (
                         <option key={m.id} value={m.id}>
-                          {m.name}
+                          #{idx + 1} {m.name}
+                          {m.subtitle ? ` — ${m.subtitle}` : ""}
                         </option>
                       ))}
                     </select>
@@ -1314,6 +1338,17 @@ export default function OwnerDashboard({
                 >
                   Cancel
                 </button>
+                {addMode === "material" && (
+                  <button
+                    type="button"
+                    onClick={() => submitNewItem(true)}
+                    disabled={isAdding}
+                    className="inline-flex items-center gap-2 rounded-lg border border-[#774936]/40 bg-[#EFE5DD] hover:bg-[#E3D5CA] disabled:opacity-50 px-4 py-2.5 text-sm font-semibold text-[#774936] transition-colors cursor-pointer"
+                  >
+                    <Plus className="h-4 w-4" />
+                    <span>Save &amp; Add Variants</span>
+                  </button>
+                )}
                 <button
                   type="submit"
                   disabled={isAdding}
