@@ -18,10 +18,36 @@
   {
     "id": "gravel",
     "name": "Gravel",
-    "subtitle": "20mm / 40mm Crushed Aggregate",
+    "subtitle": "1/2 Jelly, 3/4 Jelly & Chips Crushed Aggregate",
     "unit": "1 Unit",
     "price": 4200,
-    "updatedAt": "2026-12-19T08:48:00.000Z"
+    "updatedAt": "2026-12-20T08:15:00.000Z",
+    "variants": [
+      {
+        "id": "gravel-half-jelly",
+        "name": "1/2 Jelly",
+        "subtitle": "12mm Crushed Jelly Aggregate",
+        "unit": "1 Unit",
+        "price": 4200,
+        "updatedAt": "2026-12-20T08:15:00.000Z"
+      },
+      {
+        "id": "gravel-three-quarter-jelly",
+        "name": "3/4 Jelly",
+        "subtitle": "20mm Structural Jelly Aggregate",
+        "unit": "1 Unit",
+        "price": 4400,
+        "updatedAt": "2026-12-20T08:15:00.000Z"
+      },
+      {
+        "id": "gravel-chips",
+        "name": "Chips",
+        "subtitle": "6mm Fine Stone Chips",
+        "unit": "1 Unit",
+        "price": 3900,
+        "updatedAt": "2026-12-20T08:15:00.000Z"
+      }
+    ]
   },
   {
     "id": "bricks",
@@ -34,9 +60,35 @@
   {
     "id": "cement",
     "name": "Cement",
-    "subtitle": "OPC / PPC 53 Grade • 50kg Bags",
+    "subtitle": "UltraTech, Ramco & Priya • 50kg Bags",
     "unit": "1 Bag",
-    "price": 390,
-    "updatedAt": "2026-12-19T08:48:00.000Z"
+    "price": 410,
+    "updatedAt": "2026-12-20T08:15:47.959Z",
+    "variants": [
+      {
+        "id": "cement-ultratech",
+        "name": "UltraTech Cement",
+        "subtitle": "OPC / PPC 53 Grade • 50kg Bag",
+        "unit": "1 Bag",
+        "price": 410,
+        "updatedAt": "2026-12-20T08:15:00.000Z"
+      },
+      {
+        "id": "cement-ramco",
+        "name": "Ramco Cement",
+        "subtitle": "Supergrade / 53 Grade • 50kg Bag",
+        "unit": "1 Bag",
+        "price": 395,
+        "updatedAt": "2026-12-20T08:15:47.959Z"
+      },
+      {
+        "id": "cement-priya",
+        "name": "Priya Cement",
+        "subtitle": "OPC / PPC 53 Grade • 50kg Bag",
+        "unit": "1 Bag",
+        "price": 380,
+        "updatedAt": "2026-12-20T08:15:00.000Z"
+      }
+    ]
   }
 ]

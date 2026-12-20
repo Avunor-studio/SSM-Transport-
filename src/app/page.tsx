@@ -42,7 +42,7 @@ const whyChooseUs = [
     icon: PackageCheck,
     title: "Quarry-Grade Quality",
     description:
-      "Double-washed sand, clean 20mm/40mm aggregates, first-class bricks, and fresh 53-grade cement.",
+      "Double-washed sand, clean 1/2 Jelly, 3/4 Jelly & Chips aggregates, first-class bricks, and UltraTech, Ramco & Priya cement.",
   },
 ];
 
@@ -78,6 +78,32 @@ export default async function HomePage() {
     process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://ssmtransport.in"
   ).replace(/\/$/, "");
 
+  const productItems = materials.flatMap((material) => {
+    if (material.variants && material.variants.length > 0) {
+      return material.variants.map((variant) => {
+        const name = variant.name
+          .toLowerCase()
+          .includes(material.name.toLowerCase())
+          ? variant.name
+          : `${material.name} - ${variant.name}`;
+        return {
+          name,
+          description: variant.subtitle,
+          price: variant.price,
+          unit: variant.unit,
+        };
+      });
+    }
+    return [
+      {
+        name: material.name,
+        description: material.subtitle,
+        price: material.price,
+        unit: material.unit,
+      },
+    ];
+  });
+
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
@@ -89,7 +115,7 @@ export default async function HomePage() {
         telephone: phone,
         image: `${siteUrl}/images/hero-transport.jpg`,
         description:
-          "Reliable tipper transport and daily bulk supply for M-Sand, P-Sand, 20mm/40mm Gravel, Red Clay & Fly Ash Bricks, and OPC/PPC 53 Grade Cement.",
+          "Reliable tipper transport and daily bulk supply for M-Sand, P-Sand, Gravel (1/2 Jelly, 3/4 Jelly & Chips), Red Clay & Fly Ash Bricks, and UltraTech, Ramco & Priya Cement.",
         openingHoursSpecification: {
           "@type": "OpeningHoursSpecification",
           dayOfWeek: [
@@ -110,25 +136,25 @@ export default async function HomePage() {
         "@type": "ItemList",
         "@id": `${siteUrl}/#materials`,
         name: `${companyName} Construction Materials & Daily Rates`,
-        numberOfItems: materials.length,
-        itemListElement: materials.map((material, index) => ({
+        numberOfItems: productItems.length,
+        itemListElement: productItems.map((product, index) => ({
           "@type": "ListItem",
           position: index + 1,
           item: {
             "@type": "Product",
-            name: material.name,
-            description: material.subtitle,
+            name: product.name,
+            description: product.description,
             offers: {
               "@type": "Offer",
               priceCurrency: "INR",
-              price: material.price,
+              price: product.price,
               availability: "https://schema.org/InStock",
               url: `${siteUrl}/#materials`,
               priceSpecification: {
                 "@type": "UnitPriceSpecification",
                 priceCurrency: "INR",
-                price: material.price,
-                unitText: material.unit,
+                price: product.price,
+                unitText: product.unit,
               },
             },
           },

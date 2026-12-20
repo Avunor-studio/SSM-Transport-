@@ -28,6 +28,16 @@ interface OwnerDashboardProps {
   initialAuthenticated: boolean;
 }
 
+interface EditableRow {
+  id: string;
+  name: string;
+  subtitle: string;
+  unit: string;
+  price: number;
+  updatedAt: string;
+  parentName?: string;
+}
+
 interface DraftEntry {
   price: string;
   unit: string;
@@ -42,12 +52,41 @@ const inrFormatter = new Intl.NumberFormat("en-IN", {
   maximumFractionDigits: 2,
 });
 
+function flattenMaterials(materials: Material[]): EditableRow[] {
+  const rows: EditableRow[] = [];
+  for (const m of materials) {
+    if (m.variants && m.variants.length > 0) {
+      for (const v of m.variants) {
+        rows.push({
+          id: v.id,
+          name: v.name,
+          subtitle: v.subtitle,
+          unit: v.unit,
+          price: v.price,
+          updatedAt: v.updatedAt,
+          parentName: m.name,
+        });
+      }
+    } else {
+      rows.push({
+        id: m.id,
+        name: m.name,
+        subtitle: m.subtitle,
+        unit: m.unit,
+        price: m.price,
+        updatedAt: m.updatedAt,
+      });
+    }
+  }
+  return rows;
+}
+
 function buildDrafts(materials: Material[]): Record<string, DraftEntry> {
   const drafts: Record<string, DraftEntry> = {};
-  for (const m of materials) {
-    drafts[m.id] = {
-      price: String(m.price),
-      unit: m.unit,
+  for (const row of flattenMaterials(materials)) {
+    drafts[row.id] = {
+      price: String(row.price),
+      unit: row.unit,
     };
   }
   return drafts;
@@ -115,28 +154,30 @@ export default function OwnerDashboard({
     return () => clearTimeout(timer);
   }, [toast]);
 
+  const editableRows = useMemo(() => flattenMaterials(materials), [materials]);
+
   const dirtyIds = useMemo(() => {
     const set = new Set<string>();
-    for (const m of materials) {
-      const draft = drafts[m.id];
+    for (const row of editableRows) {
+      const draft = drafts[row.id];
       if (!draft) continue;
       const numericPrice = Number(draft.price);
       const priceChanged =
         !draft.price.trim() ||
         !Number.isFinite(numericPrice) ||
-        numericPrice !== m.price;
-      const unitChanged = draft.unit.trim() !== m.unit;
+        numericPrice !== row.price;
+      const unitChanged = draft.unit.trim() !== row.unit;
       if (priceChanged || unitChanged) {
-        set.add(m.id);
+        set.add(row.id);
       }
     }
     return set;
-  }, [materials, drafts]);
+  }, [editableRows, drafts]);
 
   const validationErrors = useMemo(() => {
     const errs: Record<string, { price?: string; unit?: string }> = {};
-    for (const m of materials) {
-      const draft = drafts[m.id];
+    for (const row of editableRows) {
+      const draft = drafts[row.id];
       if (!draft) continue;
       const num = Number(draft.price);
       const rowErr: { price?: string; unit?: string } = {};
@@ -147,11 +188,11 @@ export default function OwnerDashboard({
         rowErr.unit = "Unit is required";
       }
       if (rowErr.price || rowErr.unit) {
-        errs[m.id] = rowErr;
+        errs[row.id] = rowErr;
       }
     }
     return errs;
-  }, [materials, drafts]);
+  }, [editableRows, drafts]);
 
   const hasDirtyChanges = dirtyIds.size > 0;
   const hasValidationErrors = Object.keys(validationErrors).length > 0;
@@ -245,10 +286,10 @@ export default function OwnerDashboard({
       return;
     }
 
-    const updates = materials.map((m) => ({
-      id: m.id,
-      price: Number(drafts[m.id].price),
-      unit: drafts[m.id].unit.trim(),
+    const updates = editableRows.map((row) => ({
+      id: row.id,
+      price: Number(drafts[row.id].price),
+      unit: drafts[row.id].unit.trim(),
     }));
 
     setIsSaving(true);
@@ -544,18 +585,21 @@ export default function OwnerDashboard({
               </tr>
             </thead>
             <tbody className="divide-y divide-[#E3D5CA]">
-              {materials.map((material) => {
-                const draft = drafts[material.id] ?? {
-                  price: String(material.price),
-                  unit: material.unit,
+              {editableRows.map((row) => {
+                const draft = drafts[row.id] ?? {
+                  price: String(row.price),
+                  unit: row.unit,
                 };
-                const isDirty = dirtyIds.has(material.id);
-                const rowErr = validationErrors[material.id];
+                const isDirty = dirtyIds.has(row.id);
+                const rowErr = validationErrors[row.id];
                 const preview = formatPricePreview(draft.price, draft.unit);
+                const labelPrefix = row.parentName
+                  ? `${row.parentName} ${row.name}`
+                  : row.name;
 
                 return (
                   <tr
-                    key={material.id}
+                    key={row.id}
                     className={`transition-colors ${
                       isDirty
                         ? "bg-[#EFE5DD]/75"
@@ -571,11 +615,18 @@ export default function OwnerDashboard({
                           title={isDirty ? "Modified" : "Unchanged"}
                         />
                         <div>
-                          <div className="font-display text-base font-bold text-[#2B211B]">
-                            {material.name}
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="font-display text-base font-bold text-[#2B211B]">
+                              {row.name}
+                            </span>
+                            {row.parentName && (
+                              <span className="inline-flex items-center rounded-md bg-[#EFE5DD] border border-[#774936]/30 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#774936]">
+                                {row.parentName}
+                              </span>
+                            )}
                           </div>
                           <div className="text-xs text-[#6E5D52]">
-                            {material.subtitle}
+                            {row.subtitle}
                           </div>
                         </div>
                       </div>
@@ -591,10 +642,10 @@ export default function OwnerDashboard({
                           inputMode="decimal"
                           min="0.01"
                           step="any"
-                          aria-label={`${material.name} price`}
+                          aria-label={`${labelPrefix} price`}
                           value={draft.price}
                           onChange={(e) =>
-                            updateDraft(material.id, "price", e.target.value)
+                            updateDraft(row.id, "price", e.target.value)
                           }
                           className={`w-full rounded-lg bg-[#F7F2EE] border pl-7 pr-3 py-2 text-base sm:text-sm font-mono font-semibold text-[#2B211B] outline-none transition-colors ${
                             rowErr?.price
@@ -615,10 +666,10 @@ export default function OwnerDashboard({
                     <td className="py-4 px-4">
                       <input
                         type="text"
-                        aria-label={`${material.name} unit`}
+                        aria-label={`${labelPrefix} unit`}
                         value={draft.unit}
                         onChange={(e) =>
-                          updateDraft(material.id, "unit", e.target.value)
+                          updateDraft(row.id, "unit", e.target.value)
                         }
                         placeholder="e.g. 1 Unit"
                         className={`w-full rounded-lg bg-[#F7F2EE] border px-3 py-2 text-base sm:text-sm text-[#2B211B] placeholder:text-[#9B8B80] outline-none transition-colors ${
@@ -658,7 +709,7 @@ export default function OwnerDashboard({
                       <div className="flex items-center gap-1.5 text-xs text-[#6E5D52]">
                         <Clock className="h-3.5 w-3.5 shrink-0 text-[#8E7D72]" />
                         <span suppressHydrationWarning>
-                          {formatTimestamp(material.updatedAt)}
+                          {formatTimestamp(row.updatedAt)}
                         </span>
                       </div>
                     </td>
@@ -671,18 +722,18 @@ export default function OwnerDashboard({
 
         {/* Mobile & Tablet Cards */}
         <div className="lg:hidden space-y-4">
-          {materials.map((material) => {
-            const draft = drafts[material.id] ?? {
-              price: String(material.price),
-              unit: material.unit,
+          {editableRows.map((row) => {
+            const draft = drafts[row.id] ?? {
+              price: String(row.price),
+              unit: row.unit,
             };
-            const isDirty = dirtyIds.has(material.id);
-            const rowErr = validationErrors[material.id];
+            const isDirty = dirtyIds.has(row.id);
+            const rowErr = validationErrors[row.id];
             const preview = formatPricePreview(draft.price, draft.unit);
 
             return (
               <div
-                key={material.id}
+                key={row.id}
                 className={`rounded-xl border p-4 sm:p-5 transition-colors shadow-sm ${
                   isDirty
                     ? "bg-[#EFE5DD]/75 border-[#774936]"
@@ -691,11 +742,16 @@ export default function OwnerDashboard({
               >
                 <div className="flex items-start justify-between gap-3 mb-4">
                   <div>
+                    {row.parentName && (
+                      <span className="inline-flex items-center rounded-md bg-[#EFE5DD] border border-[#774936]/30 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#774936] mb-1">
+                        {row.parentName}
+                      </span>
+                    )}
                     <h3 className="font-display text-lg font-bold text-[#2B211B]">
-                      {material.name}
+                      {row.name}
                     </h3>
                     <p className="text-xs text-[#6E5D52]">
-                      {material.subtitle}
+                      {row.subtitle}
                     </p>
                   </div>
                   {isDirty && (
@@ -708,7 +764,7 @@ export default function OwnerDashboard({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                   <div>
                     <label
-                      htmlFor={`price-${material.id}`}
+                      htmlFor={`price-${row.id}`}
                       className="block text-xs font-semibold uppercase tracking-wider text-[#5C4D43] mb-1.5"
                     >
                       Price (₹)
@@ -718,14 +774,14 @@ export default function OwnerDashboard({
                         ₹
                       </span>
                       <input
-                        id={`price-${material.id}`}
+                        id={`price-${row.id}`}
                         type="number"
                         inputMode="decimal"
                         min="0.01"
                         step="any"
                         value={draft.price}
                         onChange={(e) =>
-                          updateDraft(material.id, "price", e.target.value)
+                          updateDraft(row.id, "price", e.target.value)
                         }
                         className={`w-full rounded-lg bg-[#F7F2EE] border pl-7 pr-3 py-2.5 text-base sm:text-sm font-mono font-semibold text-[#2B211B] outline-none transition-colors ${
                           rowErr?.price
@@ -743,17 +799,17 @@ export default function OwnerDashboard({
 
                   <div>
                     <label
-                      htmlFor={`unit-${material.id}`}
+                      htmlFor={`unit-${row.id}`}
                       className="block text-xs font-semibold uppercase tracking-wider text-[#5C4D43] mb-1.5"
                     >
                       Unit
                     </label>
                     <input
-                      id={`unit-${material.id}`}
+                      id={`unit-${row.id}`}
                       type="text"
                       value={draft.unit}
                       onChange={(e) =>
-                        updateDraft(material.id, "unit", e.target.value)
+                        updateDraft(row.id, "unit", e.target.value)
                       }
                       placeholder="e.g. 1 Unit"
                       className={`w-full rounded-lg bg-[#F7F2EE] border px-3 py-2.5 text-base sm:text-sm text-[#2B211B] placeholder:text-[#9B8B80] outline-none transition-colors ${
@@ -790,7 +846,7 @@ export default function OwnerDashboard({
                     suppressHydrationWarning
                   >
                     <Clock className="h-3.5 w-3.5 text-[#8E7D72]" />
-                    {formatTimestamp(material.updatedAt)}
+                    {formatTimestamp(row.updatedAt)}
                   </span>
                 </div>
               </div>

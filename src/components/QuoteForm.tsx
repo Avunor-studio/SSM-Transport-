@@ -46,6 +46,9 @@ export function QuoteForm({
   const [customerName, setCustomerName] = useState("");
   const [customerPhone, setCustomerPhone] = useState("");
   const [materialId, setMaterialId] = useState(materials[0]?.id ?? "");
+  const [variantId, setVariantId] = useState(
+    materials[0]?.variants?.[0]?.id ?? ""
+  );
   const [quantity, setQuantity] = useState("1");
   const [location, setLocation] = useState("");
   const [submitted, setSubmitted] = useState<SubmittedOrder | null>(null);
@@ -55,10 +58,32 @@ export function QuoteForm({
     [materials, materialId]
   );
 
+  const variants = selectedMaterial?.variants ?? [];
+  const hasVariants = variants.length > 0;
+  const activeVariant = hasVariants
+    ? variants.find((v) => v.id === variantId) ?? variants[0]
+    : null;
+
+  const activePrice = activeVariant
+    ? activeVariant.price
+    : selectedMaterial?.price ?? 0;
+  const activeUnit = activeVariant
+    ? activeVariant.unit
+    : selectedMaterial?.unit ?? "Units";
+  const activeLabel = selectedMaterial
+    ? activeVariant
+      ? `${selectedMaterial.name} — ${activeVariant.name}`
+      : selectedMaterial.name
+    : "";
+
   const parsedQty = Math.max(0, Number.parseFloat(quantity) || 0);
-  const estimatedTotal = selectedMaterial
-    ? selectedMaterial.price * parsedQty
-    : 0;
+  const estimatedTotal = selectedMaterial ? activePrice * parsedQty : 0;
+
+  const handleMaterialChange = (nextId: string) => {
+    setMaterialId(nextId);
+    const nextMaterial = materials.find((m) => m.id === nextId);
+    setVariantId(nextMaterial?.variants?.[0]?.id ?? "");
+  };
 
   const cleanWa = whatsappNumber.replace(/\D/g, "");
   const telHref = `tel:${phone.replace(/[^\d+]/g, "")}`;
@@ -67,11 +92,11 @@ export function QuoteForm({
     e.preventDefault();
     if (!selectedMaterial || parsedQty <= 0) return;
 
-    const total = Math.round(selectedMaterial.price * parsedQty);
+    const total = Math.round(activePrice * parsedQty);
     const lines = [
       `Hello ${companyName}, I would like to request a quote/order:`,
-      `• Material: ${selectedMaterial.name} (${inrFormatter.format(selectedMaterial.price)} / ${selectedMaterial.unit})`,
-      `• Quantity: ${parsedQty} × ${selectedMaterial.unit}`,
+      `• Material: ${activeLabel} (${inrFormatter.format(activePrice)} / ${activeUnit})`,
+      `• Quantity: ${parsedQty} × ${activeUnit}`,
       `• Estimated Total: ${inrFormatter.format(total)}`,
       `• Name: ${customerName.trim()}`,
       `• Phone: ${customerPhone.trim()}`,
@@ -84,9 +109,9 @@ export function QuoteForm({
     setSubmitted({
       customerName: customerName.trim(),
       customerPhone: customerPhone.trim(),
-      materialName: selectedMaterial.name,
-      unit: selectedMaterial.unit,
-      unitPrice: selectedMaterial.price,
+      materialName: activeLabel,
+      unit: activeUnit,
+      unitPrice: activePrice,
       quantity: parsedQty,
       total,
       location: location.trim(),
@@ -237,22 +262,47 @@ export function QuoteForm({
           </span>
           <select
             value={selectedMaterial?.id ?? ""}
-            onChange={(e) => setMaterialId(e.target.value)}
+            onChange={(e) => handleMaterialChange(e.target.value)}
             required
             className="w-full rounded-xl border border-[#D6C7BC] bg-[#F7F2EE] px-4 py-3 text-base text-[#2B211B] outline-none transition focus:border-[#774936] focus:bg-white focus:ring-2 focus:ring-[#774936]/25 sm:text-sm"
           >
             {materials.map((m) => (
               <option key={m.id} value={m.id}>
-                {m.name} — {inrFormatter.format(m.price)} / {m.unit}
+                {m.variants && m.variants.length > 0
+                  ? `${m.name} — from ${inrFormatter.format(
+                      Math.min(...m.variants.map((v) => v.price))
+                    )} / ${m.unit}`
+                  : `${m.name} — ${inrFormatter.format(m.price)} / ${m.unit}`}
               </option>
             ))}
           </select>
         </label>
 
+        {/* Variant / Brand */}
+        {hasVariants && (
+          <label className="block">
+            <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#4A3B32]">
+              Select Variant / Brand
+            </span>
+            <select
+              value={activeVariant?.id ?? ""}
+              onChange={(e) => setVariantId(e.target.value)}
+              required
+              className="w-full rounded-xl border border-[#D6C7BC] bg-[#F7F2EE] px-4 py-3 text-base text-[#2B211B] outline-none transition focus:border-[#774936] focus:bg-white focus:ring-2 focus:ring-[#774936]/25 sm:text-sm"
+            >
+              {variants.map((v) => (
+                <option key={v.id} value={v.id}>
+                  {v.name} — {inrFormatter.format(v.price)} / {v.unit}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+
         {/* Quantity */}
-        <label className="block">
+        <label className={hasVariants ? "block sm:col-span-2" : "block"}>
           <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#4A3B32]">
-            Quantity ({selectedMaterial?.unit ?? "Units"})
+            Quantity ({activeUnit})
           </span>
           <input
             type="number"
@@ -296,7 +346,7 @@ export function QuoteForm({
             </p>
             <p className="text-xs text-[#5C4D43]">
               {selectedMaterial
-                ? `${inrFormatter.format(selectedMaterial.price)} × ${parsedQty} (${selectedMaterial.unit})`
+                ? `${inrFormatter.format(activePrice)} × ${parsedQty} (${activeUnit})`
                 : "Select a material"}
             </p>
           </div>

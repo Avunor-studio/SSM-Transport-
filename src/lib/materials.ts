@@ -2,6 +2,15 @@ import { promises as fs } from "fs";
 import path from "path";
 import crypto from "crypto";
 
+export interface MaterialVariant {
+  id: string;
+  name: string;
+  subtitle: string;
+  unit: string;
+  price: number;
+  updatedAt: string;
+}
+
 export interface Material {
   id: string;
   name: string;
@@ -9,6 +18,7 @@ export interface Material {
   unit: string;
   price: number;
   updatedAt: string;
+  variants?: MaterialVariant[];
 }
 
 export interface MaterialUpdate {
@@ -37,12 +47,17 @@ export async function updateMaterialPrices(
   }
 
   const materials = await getMaterials();
-  const byId = new Map(materials.map((m) => [m.id, m]));
-  const now = new Date().toISOString();
+  const topIds = new Set(materials.map((m) => m.id));
+  const variantIds = new Set<string>();
+  for (const m of materials) {
+    for (const v of m.variants ?? []) {
+      variantIds.add(v.id);
+    }
+  }
 
+  const updateMap = new Map<string, { price: number; unit: string }>();
   for (const update of updates) {
-    const existing = byId.get(update.id);
-    if (!existing) {
+    if (!topIds.has(update.id) && !variantIds.has(update.id)) {
       throw new Error(`Unknown material id: ${update.id}`);
     }
     if (
@@ -57,16 +72,51 @@ export async function updateMaterialPrices(
     if (!trimmedUnit) {
       throw new Error(`Invalid unit for material id: ${update.id}`);
     }
-
-    byId.set(update.id, {
-      ...existing,
-      price: update.price,
-      unit: trimmedUnit,
-      updatedAt: now,
-    });
+    updateMap.set(update.id, { price: update.price, unit: trimmedUnit });
   }
 
-  const updated = materials.map((m) => byId.get(m.id)!);
+  const now = new Date().toISOString();
+
+  const updated = materials.map((m) => {
+    if (m.variants && m.variants.length > 0) {
+      let anyVariantUpdated = false;
+      const nextVariants = m.variants.map((v) => {
+        const u = updateMap.get(v.id);
+        if (!u) return v;
+        anyVariantUpdated = true;
+        return {
+          ...v,
+          price: u.price,
+          unit: u.unit,
+          updatedAt: now,
+        };
+      });
+
+      const directUpdate = updateMap.get(m.id);
+      if (!anyVariantUpdated && !directUpdate) {
+        return m;
+      }
+
+      const leadVariant = nextVariants[0];
+      return {
+        ...m,
+        price: directUpdate ? directUpdate.price : leadVariant.price,
+        unit: directUpdate ? directUpdate.unit : leadVariant.unit,
+        updatedAt: now,
+        variants: nextVariants,
+      };
+    }
+
+    const directUpdate = updateMap.get(m.id);
+    if (!directUpdate) return m;
+
+    return {
+      ...m,
+      price: directUpdate.price,
+      unit: directUpdate.unit,
+      updatedAt: now,
+    };
+  });
 
   // Atomic write: write to temp file in same directory, then rename.
   await fs.mkdir(DATA_DIR, { recursive: true });

@@ -51,7 +51,7 @@ function getMaterialVisual(id: string) {
         code: "GR-03",
         tag: "Aggregate",
         image: "/images/gravel.jpg",
-        specs: "Uniformly graded 20mm & 40mm crushed blue metal. High compressive strength for foundations and roads.",
+        specs: "Uniformly graded 1/2 Jelly (12mm), 3/4 Jelly (20mm), and Chips (6mm) crushed blue metal for slabs, foundations, and roads.",
       };
     case "bricks":
       return {
@@ -67,7 +67,7 @@ function getMaterialVisual(id: string) {
         code: "CM-05",
         tag: "Binding",
         image: "/images/cement.jpg",
-        specs: "Fresh batch OPC 53 & PPC 50kg bags stored in moisture-free godowns for maximum setting strength.",
+        specs: "Fresh batch UltraTech, Ramco, and Priya 50kg bags stored in moisture-free godowns for maximum setting strength.",
       };
     default:
       return {
@@ -81,8 +81,26 @@ function getMaterialVisual(id: string) {
 }
 
 export function MaterialCard({ material, whatsappNumber }: MaterialCardProps) {
+  const variants = material.variants ?? [];
+  const hasVariants = variants.length > 0;
+
+  const [selectedVariantId, setSelectedVariantId] = useState(
+    variants[0]?.id ?? ""
+  );
   const [qty, setQty] = useState(material.id === "cement" ? 50 : 1);
   const [showSpecs, setShowSpecs] = useState(false);
+
+  const activeVariant = hasVariants
+    ? variants.find((v) => v.id === selectedVariantId) ?? variants[0]
+    : null;
+  const activePrice = activeVariant ? activeVariant.price : material.price;
+  const activeUnit = activeVariant ? activeVariant.unit : material.unit;
+  const activeSubtitle = activeVariant
+    ? activeVariant.subtitle
+    : material.subtitle;
+  const displayName = activeVariant
+    ? `${material.name} (${activeVariant.name})`
+    : material.name;
 
   const articleRef = useRef<HTMLElement>(null);
   const glareRef = useRef<HTMLDivElement>(null);
@@ -109,13 +127,13 @@ export function MaterialCard({ material, whatsappNumber }: MaterialCardProps) {
   }, []);
 
   const { icon: Icon, code, tag, image, specs } = getMaterialVisual(material.id);
-  const unitPrice = inrFormatter.format(material.price);
-  const totalPrice = inrFormatter.format(material.price * qty);
+  const unitPrice = inrFormatter.format(activePrice);
+  const totalPrice = inrFormatter.format(activePrice * qty);
   const step = material.id === "cement" ? 10 : 1;
 
   const cleanWa = whatsappNumber.replace(/\D/g, "");
   const waMessage = encodeURIComponent(
-    `Hello! I would like to order *${qty} × ${material.unit}* of *${material.name}* (${unitPrice} / ${material.unit}). Estimated total: *${totalPrice}*. Please share delivery availability.`
+    `Hello! I would like to order *${qty} × ${activeUnit}* of *${displayName}* (${unitPrice} / ${activeUnit}). Estimated total: *${totalPrice}*. Please share delivery availability.`
   );
   const waUrl = `https://wa.me/${cleanWa}?text=${waMessage}`;
 
@@ -220,8 +238,35 @@ export function MaterialCard({ material, whatsappNumber }: MaterialCardProps) {
             {material.name}
           </h3>
           <p className="mt-1.5 text-sm leading-relaxed text-[#5C4D43]">
-            {material.subtitle}
+            {activeSubtitle}
           </p>
+
+          {hasVariants && (
+            <div
+              role="group"
+              aria-label={`${material.name} variants`}
+              className="mt-3 flex flex-wrap gap-1.5"
+            >
+              {variants.map((variant) => {
+                const isSelected = activeVariant?.id === variant.id;
+                return (
+                  <button
+                    key={variant.id}
+                    type="button"
+                    aria-pressed={isSelected}
+                    onClick={() => setSelectedVariantId(variant.id)}
+                    className={`min-h-[34px] rounded-full border px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
+                      isSelected
+                        ? "border-[#774936] bg-[#774936] text-white shadow-xs"
+                        : "border-[#D6C7BC] bg-white text-[#4A3B32] hover:border-[#774936] hover:bg-[#F7F2EE]"
+                    }`}
+                  >
+                    {variant.name}
+                  </button>
+                );
+              })}
+            </div>
+          )}
 
           <button
             type="button"
@@ -248,9 +293,16 @@ export function MaterialCard({ material, whatsappNumber }: MaterialCardProps) {
           className="relative mt-5 rounded-xl border border-[#E3D5CA] bg-[#F7F2EE] p-4"
           style={{ transform: "translateZ(22px)" }}
         >
-          <div className="flex items-center justify-between text-[11px] font-medium uppercase tracking-wider text-[#6E5D52]">
-            <span>Today&apos;s Rate</span>
-            <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-700">
+          <div className="flex items-center justify-between gap-2 text-[11px] font-medium uppercase tracking-wider text-[#6E5D52]">
+            <span className="truncate">
+              Today&apos;s Rate
+              {activeVariant ? (
+                <span className="ml-1 font-semibold text-[#774936] normal-case">
+                  • {activeVariant.name}
+                </span>
+              ) : null}
+            </span>
+            <span className="inline-flex shrink-0 items-center gap-1.5 font-semibold text-emerald-700">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
               In Stock
             </span>
@@ -262,7 +314,7 @@ export function MaterialCard({ material, whatsappNumber }: MaterialCardProps) {
                 {unitPrice}
               </span>
               <span className="ml-1 text-xs font-medium text-[#6E5D52]">
-                / {material.unit}
+                / {activeUnit}
               </span>
             </div>
 
@@ -270,7 +322,7 @@ export function MaterialCard({ material, whatsappNumber }: MaterialCardProps) {
             <div className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[#D6C7BC] bg-white p-0.5 shadow-xs">
               <button
                 type="button"
-                aria-label={`Decrease ${material.name} quantity`}
+                aria-label={`Decrease ${displayName} quantity`}
                 onClick={() => setQty((q) => Math.max(1, q - step))}
                 className="flex h-9 w-9 items-center justify-center rounded-md text-[#2B211B] transition hover:bg-[#E3D5CA]/50 sm:h-8 sm:w-8 cursor-pointer"
               >
@@ -281,7 +333,7 @@ export function MaterialCard({ material, whatsappNumber }: MaterialCardProps) {
               </span>
               <button
                 type="button"
-                aria-label={`Increase ${material.name} quantity`}
+                aria-label={`Increase ${displayName} quantity`}
                 onClick={() => setQty((q) => q + step)}
                 className="flex h-9 w-9 items-center justify-center rounded-md text-[#2B211B] transition hover:bg-[#E3D5CA]/50 sm:h-8 sm:w-8 cursor-pointer"
               >
@@ -293,7 +345,7 @@ export function MaterialCard({ material, whatsappNumber }: MaterialCardProps) {
           {qty > 1 && (
             <div className="mt-2.5 flex items-center justify-between border-t border-[#D6C7BC]/70 pt-2 text-xs">
               <span className="text-[#6E5D52]">
-                Total ({qty} × {material.unit})
+                Total ({qty} × {activeUnit})
               </span>
               <span className="font-display font-bold text-[#2B211B]">
                 {totalPrice}
@@ -308,13 +360,17 @@ export function MaterialCard({ material, whatsappNumber }: MaterialCardProps) {
             href={waUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#774936] px-4 py-3 text-sm font-bold text-white shadow-md shadow-[#774936]/25 transition-all hover:bg-[#613A2A] focus:outline-none focus:ring-2 focus:ring-[#774936] focus:ring-offset-2 focus:ring-offset-white"
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#774936] px-4 py-3 text-center text-sm font-bold text-white shadow-md shadow-[#774936]/25 transition-all hover:bg-[#613A2A] focus:outline-none focus:ring-2 focus:ring-[#774936] focus:ring-offset-2 focus:ring-offset-white"
           >
-            <MessageCircle className="h-4 w-4" strokeWidth={2.2} />
-            <span>
-              Order {qty > 1 ? `${qty} ${material.unit}` : "on WhatsApp"}
+            <MessageCircle className="h-4 w-4 shrink-0" strokeWidth={2.2} />
+            <span className="min-w-0 truncate">
+              {activeVariant
+                ? qty > 1
+                  ? `Order ${qty} ${activeUnit} · ${activeVariant.name}`
+                  : `Order ${activeVariant.name}`
+                : `Order ${qty > 1 ? `${qty} ${activeUnit}` : "on WhatsApp"}`}
             </span>
-            <ArrowUpRight className="h-4 w-4 opacity-80" />
+            <ArrowUpRight className="h-4 w-4 shrink-0 opacity-80" />
           </a>
         </div>
       </article>
