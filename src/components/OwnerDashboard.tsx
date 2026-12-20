@@ -23,15 +23,22 @@ import {
   ShieldCheck,
   Plus,
   Trash2,
+  FileText,
 } from "lucide-react";
 import type { Material } from "@/lib/materials";
 import type { CategoryItem } from "@/lib/categories";
+import { OwnerQuotationGenerator } from "@/components/OwnerQuotationGenerator";
 import { SsmLogo } from "@/components/SsmLogo";
 
 interface OwnerDashboardProps {
   initialMaterials: Material[];
   initialCategories: CategoryItem[];
   initialAuthenticated: boolean;
+  companyName?: string;
+  phone?: string;
+  whatsappNumber?: string;
+  stockAddress?: string;
+  serviceAreas?: string;
 }
 
 interface EditableRow {
@@ -154,6 +161,11 @@ export default function OwnerDashboard({
   initialMaterials,
   initialCategories,
   initialAuthenticated,
+  companyName = "SSM Transport",
+  phone = "+919842313766",
+  whatsappNumber = "9842313766",
+  stockAddress = "Moolapalayam, Erode",
+  serviceAreas = "Erode, Tirupur & Namakkal",
 }: OwnerDashboardProps) {
   const router = useRouter();
 
@@ -1128,6 +1140,14 @@ export default function OwnerDashboard({
                 <span>Reset</span>
               </button>
             )}
+
+            <a
+              href="#owner-quotation"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#D6C7BC] bg-white hover:border-[#774936] hover:text-[#774936] text-[#2B211B] px-3 sm:px-4 py-2 sm:py-2.5 text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap"
+            >
+              <FileText className="h-4 w-4 text-[#774936]" />
+              <span>Quotation Generator</span>
+            </a>
 
             <button
               type="button"
@@ -2268,6 +2288,16 @@ export default function OwnerDashboard({
           the live preview and on the public storefront. Use the up/down arrows
           to change the display order.
         </p>
+
+        {/* Owner-Only Formatted WhatsApp & PDF Quotation Generator */}
+        <OwnerQuotationGenerator
+          materials={materials}
+          phone={phone}
+          whatsappNumber={whatsappNumber}
+          companyName={companyName}
+          stockAddress={stockAddress}
+          serviceAreas={serviceAreas}
+        />
       </main>
 
       {/* Edit Material / Variant Modal */}
