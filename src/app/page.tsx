@@ -156,12 +156,9 @@ export default async function HomePage() {
 
           <div className="relative mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-24">
             <div className="max-w-2xl">
-              <div className="flex flex-wrap items-center gap-4">
-                <SsmLogo size="xl" className="shadow-md" />
-                <div className="inline-flex items-center gap-2 rounded-full border border-[#774936]/35 bg-[#EFE5DD]/95 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-wider text-[#774936] shadow-xs backdrop-blur-sm">
-                  <span className="h-2 w-2 rounded-full bg-[#774936]" />
-                  Direct Quarry &amp; Yard Supply • {formattedUpdated}
-                </div>
+              <div className="inline-flex items-center gap-2 rounded-full border border-[#774936]/35 bg-[#EFE5DD]/95 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-wider text-[#774936] shadow-xs backdrop-blur-sm">
+                <span className="h-2 w-2 rounded-full bg-[#774936]" />
+                Direct Quarry &amp; Yard Supply • {formattedUpdated}
               </div>
 
               <h1 className="mt-5 font-display text-4xl font-extrabold leading-[1.08] tracking-tight text-[#2B211B] sm:text-5xl lg:text-6xl">
