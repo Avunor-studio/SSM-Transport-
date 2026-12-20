@@ -300,7 +300,7 @@ export default async function HomePage() {
                 Direct Quarry &amp; Yard Supply • {formattedUpdated}
               </div>
 
-              <h1 className="mt-5 font-display text-4xl font-extrabold leading-[1.08] tracking-tight text-[#2B211B] sm:text-5xl lg:text-6xl">
+              <h1 className="mt-5 font-display text-3xl font-extrabold leading-[1.1] tracking-tight text-[#2B211B] sm:text-5xl lg:text-6xl">
                 Reliable Tipper Transport &amp;{" "}
                 <span className="text-[#774936]">Building Materials</span>
               </h1>
@@ -345,24 +345,24 @@ export default async function HomePage() {
               </a>
 
               {/* Quick Trust Strip */}
-              <div className="mt-9 grid grid-cols-3 gap-4 rounded-2xl border border-[#D6C7BC]/90 bg-white/90 p-4 shadow-sm backdrop-blur-sm">
+              <div className="mt-8 grid grid-cols-3 gap-2 rounded-2xl border border-[#D6C7BC]/90 bg-white/90 p-3 shadow-sm backdrop-blur-sm sm:mt-9 sm:gap-4 sm:p-4">
                 <div>
-                  <p className="font-display text-xl font-extrabold text-[#2B211B] sm:text-2xl">
+                  <p className="font-display text-base font-extrabold text-[#2B211B] sm:text-2xl">
                     500+ T
                   </p>
-                  <p className="text-xs text-[#5C4D43]">Daily Capacity</p>
+                  <p className="text-[11px] text-[#5C4D43] sm:text-xs">Daily Capacity</p>
                 </div>
-                <div className="border-x border-[#E3D5CA] px-3">
-                  <p className="font-display text-xl font-extrabold text-[#774936] sm:text-2xl">
+                <div className="border-x border-[#E3D5CA] px-2 sm:px-3">
+                  <p className="font-display text-base font-extrabold text-[#774936] sm:text-2xl">
                     Same Day
                   </p>
-                  <p className="text-xs text-[#5C4D43]">Site Dispatch</p>
+                  <p className="text-[11px] text-[#5C4D43] sm:text-xs">Site Dispatch</p>
                 </div>
                 <div className="pl-1">
-                  <p className="font-display text-xl font-extrabold text-[#2B211B] sm:text-2xl">
+                  <p className="font-display text-base font-extrabold text-[#2B211B] sm:text-2xl">
                     100%
                   </p>
-                  <p className="text-xs text-[#5C4D43]">Verified Weight</p>
+                  <p className="text-[11px] text-[#5C4D43] sm:text-xs">Verified Weight</p>
                 </div>
               </div>
             </div>
@@ -384,10 +384,10 @@ export default async function HomePage() {
                   <img
                     src="/images/about-aggregates.jpg"
                     alt="M-Sand, P-Sand, Gravel, Bricks, and Cement stocked at SSM Transport yard"
-                    className="h-[340px] w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105 sm:h-[420px]"
+                    className="h-[240px] w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105 sm:h-[360px] lg:h-[420px]"
                   />
                 </div>
-                <div className="absolute bottom-6 left-6 right-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E3D5CA] bg-white/95 px-5 py-4 shadow-lg backdrop-blur-md">
+                <div className="absolute bottom-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#E3D5CA] bg-white/95 px-3.5 py-2.5 shadow-lg backdrop-blur-md sm:bottom-6 sm:left-6 sm:right-6 sm:gap-3 sm:px-5 sm:py-4">
                   <div>
                     <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#774936]">
                       Direct Quarry Supply

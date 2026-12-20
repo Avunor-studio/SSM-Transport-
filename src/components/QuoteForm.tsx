@@ -110,52 +110,86 @@ function QuotationDocumentSheet({ payload }: { payload: QuotationPayload }) {
         </div>
       </div>
 
-      {/* Itemized Rate Table */}
-      <div className="overflow-x-auto px-4 py-4 sm:px-6">
-        <table className="w-full min-w-[460px] border-collapse text-left text-xs">
-          <thead>
-            <tr className="bg-[#774936] text-white">
-              <th className="rounded-tl-md px-3 py-2.5 font-semibold">#</th>
-              <th className="px-3 py-2.5 font-semibold">Material &amp; Grade</th>
-              <th className="px-3 py-2.5 font-semibold">Unit</th>
-              <th className="px-3 py-2.5 text-right font-semibold">Rate</th>
-              <th className="px-3 py-2.5 text-right font-semibold">Qty</th>
-              <th className="rounded-tr-md px-3 py-2.5 text-right font-semibold">
-                Amount
-              </th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-[#ECE2DA]">
-            {payload.items.map((item, idx) => (
-              <tr
-                key={`${item.materialName}-${item.variantName ?? "base"}-${idx}`}
-                className={idx % 2 === 1 ? "bg-[#FBF8F6]" : "bg-white"}
-              >
-                <td className="px-3 py-2.5 font-mono font-semibold text-[#774936]">
-                  {idx + 1}
-                </td>
-                <td className="px-3 py-2.5 font-semibold text-[#2B211B]">
+      {/* Itemized Rate Breakdown (Mobile Cards + Desktop Table) */}
+      <div className="px-4 py-4 sm:px-6">
+        <div className="space-y-2.5 sm:hidden">
+          {payload.items.map((item, idx) => (
+            <div
+              key={`mob-${item.materialName}-${item.variantName ?? "base"}-${idx}`}
+              className="rounded-lg border border-[#E5D9D0] bg-[#FAF7F4] p-3 text-xs"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <p className="font-semibold text-[#2B211B]">
+                  <span className="mr-1.5 font-mono text-[#774936]">
+                    #{idx + 1}
+                  </span>
                   {item.materialName}
                   {item.variantName ? (
                     <span className="ml-1 font-normal text-[#5C4D43]">
                       ({item.variantName})
                     </span>
                   ) : null}
-                </td>
-                <td className="px-3 py-2.5 text-[#5C4D43]">{item.unit}</td>
-                <td className="px-3 py-2.5 text-right font-mono text-[#2B211B]">
-                  {formatInr(item.unitPrice)}
-                </td>
-                <td className="px-3 py-2.5 text-right font-mono font-semibold text-[#2B211B]">
-                  {item.quantity}
-                </td>
-                <td className="px-3 py-2.5 text-right font-mono font-bold text-[#2B211B]">
+                </p>
+                <span className="shrink-0 font-mono font-bold text-[#774936]">
                   {formatInr(item.amount)}
-                </td>
+                </span>
+              </div>
+              <p className="mt-1 text-[11px] text-[#5C4D43]">
+                {formatInr(item.unitPrice)} / {item.unit} × {item.quantity}{" "}
+                {item.unit}
+              </p>
+            </div>
+          ))}
+        </div>
+
+        <div className="hidden overflow-x-auto sm:block">
+          <table className="w-full border-collapse text-left text-xs">
+            <thead>
+              <tr className="bg-[#774936] text-white">
+                <th className="rounded-tl-md px-3 py-2.5 font-semibold">#</th>
+                <th className="px-3 py-2.5 font-semibold">
+                  Material &amp; Grade
+                </th>
+                <th className="px-3 py-2.5 font-semibold">Unit</th>
+                <th className="px-3 py-2.5 text-right font-semibold">Rate</th>
+                <th className="px-3 py-2.5 text-right font-semibold">Qty</th>
+                <th className="rounded-tr-md px-3 py-2.5 text-right font-semibold">
+                  Amount
+                </th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody className="divide-y divide-[#ECE2DA]">
+              {payload.items.map((item, idx) => (
+                <tr
+                  key={`${item.materialName}-${item.variantName ?? "base"}-${idx}`}
+                  className={idx % 2 === 1 ? "bg-[#FBF8F6]" : "bg-white"}
+                >
+                  <td className="px-3 py-2.5 font-mono font-semibold text-[#774936]">
+                    {idx + 1}
+                  </td>
+                  <td className="px-3 py-2.5 font-semibold text-[#2B211B]">
+                    {item.materialName}
+                    {item.variantName ? (
+                      <span className="ml-1 font-normal text-[#5C4D43]">
+                        ({item.variantName})
+                      </span>
+                    ) : null}
+                  </td>
+                  <td className="px-3 py-2.5 text-[#5C4D43]">{item.unit}</td>
+                  <td className="px-3 py-2.5 text-right font-mono text-[#2B211B]">
+                    {formatInr(item.unitPrice)}
+                  </td>
+                  <td className="px-3 py-2.5 text-right font-mono font-semibold text-[#2B211B]">
+                    {item.quantity}
+                  </td>
+                  <td className="px-3 py-2.5 text-right font-mono font-bold text-[#2B211B]">
+                    {formatInr(item.amount)}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
 
         {/* Summary Box */}
         <div className="mt-4 flex justify-end">

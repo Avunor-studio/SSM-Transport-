@@ -220,7 +220,7 @@ export function MotionGallery3D() {
         {/* 3D Perspective Stage */}
         <div
           ref={stageRef}
-          className="relative mt-8 h-[330px] w-full touch-pan-y select-none [perspective:1400px] sm:mt-10 sm:h-[400px]"
+          className="relative mt-8 h-[320px] w-full touch-pan-y select-none [perspective:1400px] sm:mt-10 sm:h-[400px] lg:h-[430px]"
           onMouseEnter={() => setIsHovered(true)}
           onMouseLeave={() => setIsHovered(false)}
           onPointerDown={handlePointerDown}
@@ -266,13 +266,13 @@ export function MotionGallery3D() {
                     pointerEvents: isVisible ? "auto" : "none",
                     transitionTimingFunction: SMOOTH_EASE,
                   }}
-                  className={`absolute w-[84%] max-w-[460px] overflow-hidden rounded-3xl border bg-white text-left shadow-2xl transition-[transform,opacity,border-color,box-shadow] duration-700 will-change-transform cursor-pointer ${
+                  className={`absolute w-[88%] max-w-[340px] overflow-hidden rounded-3xl border bg-white text-left shadow-2xl transition-[transform,opacity,border-color,box-shadow] duration-700 will-change-transform cursor-pointer sm:w-[78%] sm:max-w-[460px] lg:max-w-[500px] ${
                     isCenter
                       ? "border-[#774936] shadow-[#774936]/25 ring-2 ring-[#774936]/30"
                       : "border-[#D6C7BC] shadow-[#2B211B]/10"
                   }`}
                 >
-                  <div className="relative h-48 w-full overflow-hidden sm:h-64">
+                  <div className="relative aspect-[16/9] w-full overflow-hidden">
                     <img
                       src={slide.image}
                       alt={slide.title}

@@ -231,7 +231,7 @@ export function MaterialCard({ material, whatsappNumber }: MaterialCardProps) {
 
         {/* Real Material Photo Banner */}
         <div
-          className="relative -mx-4 -mt-4 mb-5 h-44 overflow-hidden border-b border-[#D6C7BC] sm:-mx-6 sm:-mt-6"
+          className="relative -mx-4 -mt-4 mb-5 aspect-[16/10] overflow-hidden border-b border-[#D6C7BC] sm:-mx-6 sm:-mt-6 sm:aspect-[16/9]"
           style={{ transform: "translateZ(14px)" }}
         >
           <img
