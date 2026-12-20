@@ -12,7 +12,6 @@ import {
   Eye,
   EyeOff,
   ExternalLink,
-  FolderPlus,
   Lock,
   LogOut,
   Pencil,
@@ -25,7 +24,7 @@ import {
   Plus,
   Trash2,
 } from "lucide-react";
-import type { Material, MaterialCategory } from "@/lib/materials";
+import type { Material } from "@/lib/materials";
 import type { CategoryItem } from "@/lib/categories";
 import { SsmLogo } from "@/components/SsmLogo";
 
@@ -159,20 +158,9 @@ export default function OwnerDashboard({
   const [toast, setToast] = useState<ToastState | null>(null);
   const [reorderingKey, setReorderingKey] = useState<string | null>(null);
 
-  // Category panel state
-  const [isCategoryOpen, setIsCategoryOpen] = useState(false);
-  const [newCategoryLabel, setNewCategoryLabel] = useState("");
-  const [categoryError, setCategoryError] = useState<string | null>(null);
-  const [isCreatingCategory, setIsCreatingCategory] = useState(false);
-  const [confirmDeleteCategoryId, setConfirmDeleteCategoryId] = useState<string | null>(null);
-  const [deletingCategoryId, setDeletingCategoryId] = useState<string | null>(null);
-
   // Add item form state
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [addMode, setAddMode] = useState<"material" | "variant">("material");
-  const [addCategory, setAddCategory] = useState<MaterialCategory>(
-    initialCategories[0]?.id ?? "other"
-  );
   const [addParentId, setAddParentId] = useState<string>(
     initialMaterials[0]?.id ?? ""
   );
@@ -212,20 +200,6 @@ export default function OwnerDashboard({
       setAddParentId(materials[0].id);
     }
   }, [materials, addParentId]);
-
-  // Keep selected add category valid if categories change
-  useEffect(() => {
-    if (categories.length === 0) {
-      if (addCategory !== "other") setAddCategory("other");
-      return;
-    }
-    if (
-      addCategory !== "other" &&
-      !categories.some((c) => c.id === addCategory)
-    ) {
-      setAddCategory(categories[0].id);
-    }
-  }, [categories, addCategory]);
 
   // Close edit modal on Escape key
   useEffect(() => {
@@ -311,7 +285,6 @@ export default function OwnerDashboard({
     setLoginError("Your session expired. Please sign in again.");
     setToast(null);
     setConfirmDeleteId(null);
-    setConfirmDeleteCategoryId(null);
     setEditTarget(null);
     router.refresh();
   }
@@ -368,9 +341,7 @@ export default function OwnerDashboard({
       setPassword("");
       setLoginError(null);
       setIsAddOpen(false);
-      setIsCategoryOpen(false);
       setConfirmDeleteId(null);
-      setConfirmDeleteCategoryId(null);
       setEditTarget(null);
       router.refresh();
     } catch {
@@ -396,117 +367,12 @@ export default function OwnerDashboard({
 
   function resetAddForm() {
     setAddMode("material");
-    setAddCategory(categories[0]?.id ?? "other");
     setAddParentId(materials[0]?.id ?? "");
     setAddName("");
     setAddSubtitle("");
     setAddPrice("");
     setAddUnit("");
     setAddError(null);
-  }
-
-  async function handleCreateCategory(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    setCategoryError(null);
-    setToast(null);
-
-    const trimmed = newCategoryLabel.trim();
-    if (!trimmed) {
-      setCategoryError("Category name is required.");
-      return;
-    }
-
-    setIsCreatingCategory(true);
-    try {
-      const res = await fetch("/api/categories", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ label: trimmed }),
-      });
-
-      const data = (await res.json().catch(() => null)) as
-        | CategoryItem[]
-        | { error?: string }
-        | null;
-
-      if (res.status === 401) {
-        handleUnauthorized();
-        return;
-      }
-
-      if (!res.ok) {
-        const msg =
-          data && !Array.isArray(data) && data.error
-            ? data.error
-            : "Failed to create category. Please try again.";
-        setCategoryError(msg);
-        return;
-      }
-
-      if (Array.isArray(data)) {
-        setCategories(data);
-        const created = data[data.length - 1];
-        if (created) setAddCategory(created.id);
-      }
-
-      setNewCategoryLabel("");
-      setToast({
-        type: "success",
-        message: `Category "${trimmed}" created.`,
-      });
-      router.refresh();
-    } catch {
-      setCategoryError("Network error while creating category. Please try again.");
-    } finally {
-      setIsCreatingCategory(false);
-    }
-  }
-
-  async function handleDeleteCategory(category: CategoryItem) {
-    setCategoryError(null);
-    setToast(null);
-    setDeletingCategoryId(category.id);
-
-    try {
-      const res = await fetch(
-        `/api/categories?id=${encodeURIComponent(category.id)}`,
-        { method: "DELETE" }
-      );
-
-      const data = (await res.json().catch(() => null)) as
-        | CategoryItem[]
-        | { error?: string }
-        | null;
-
-      if (res.status === 401) {
-        handleUnauthorized();
-        return;
-      }
-
-      if (!res.ok) {
-        const msg =
-          data && !Array.isArray(data) && data.error
-            ? data.error
-            : "Failed to delete category. Please try again.";
-        setCategoryError(msg);
-        return;
-      }
-
-      if (Array.isArray(data)) {
-        setCategories(data);
-      }
-
-      setConfirmDeleteCategoryId(null);
-      setToast({
-        type: "success",
-        message: `Removed category "${category.label}".`,
-      });
-      router.refresh();
-    } catch {
-      setCategoryError("Network error while removing category. Please try again.");
-    } finally {
-      setDeletingCategoryId(null);
-    }
   }
 
   async function handleAddItem(e: FormEvent<HTMLFormElement>) {
@@ -540,7 +406,6 @@ export default function OwnerDashboard({
       addMode === "material"
         ? {
             mode: "material" as const,
-            category: addCategory || "other",
             name: trimmedName,
             subtitle: trimmedSubtitle,
             price: numericPrice,
@@ -1122,21 +987,6 @@ export default function OwnerDashboard({
     );
   }
 
-  // Category options for Edit Modal (include current value if it's "other" or a removed category)
-  const editCategoryOptions = editTarget?.isTopLevel
-    ? (() => {
-        const list = [...categories];
-        if (
-          editTarget.category &&
-          editTarget.category !== "other" &&
-          !list.some((c) => c.id === editTarget.category)
-        ) {
-          list.push({ id: editTarget.category, label: editTarget.category });
-        }
-        return list;
-      })()
-    : [];
-
   return (
     <div className="min-h-screen overflow-x-clip bg-[#E3D5CA] text-[#2B211B] flex flex-col">
       {/* Accent bar */}
@@ -1197,8 +1047,8 @@ export default function OwnerDashboard({
               Material Prices
             </h2>
             <p className="mt-1 text-sm text-[#5C4D43]">
-              Reorder items, manage categories, edit details, or update prices.
-              Changes sync immediately with the public website.
+              Reorder items, edit details, add new materials or variants, and
+              update prices live.
             </p>
           </div>
 
@@ -1221,31 +1071,6 @@ export default function OwnerDashboard({
                 <span>Reset</span>
               </button>
             )}
-
-            <button
-              type="button"
-              onClick={() => {
-                setCategoryError(null);
-                setIsCategoryOpen((prev) => !prev);
-              }}
-              className={`inline-flex items-center gap-1.5 rounded-lg border px-3 sm:px-3.5 py-2 sm:py-2.5 text-xs sm:text-sm font-bold transition-colors cursor-pointer whitespace-nowrap ${
-                isCategoryOpen
-                  ? "border-[#774936] bg-[#774936] text-white"
-                  : "border-[#774936]/40 bg-[#EFE5DD] hover:bg-[#E3D5CA] text-[#774936]"
-              }`}
-            >
-              {isCategoryOpen ? (
-                <>
-                  <X className="h-4 w-4" />
-                  <span>Close Categories</span>
-                </>
-              ) : (
-                <>
-                  <FolderPlus className="h-4 w-4" />
-                  <span>+ New Category</span>
-                </>
-              )}
-            </button>
 
             <button
               type="button"
@@ -1288,144 +1113,6 @@ export default function OwnerDashboard({
             </button>
           </div>
         </div>
-
-        {/* New Category Management Panel */}
-        {isCategoryOpen && (
-          <section
-            aria-label="Manage categories"
-            className="mb-6 rounded-2xl border border-[#D6C7BC] bg-white p-4 sm:p-6 shadow-lg shadow-[#2B211B]/5"
-          >
-            <div className="flex items-start justify-between gap-3 mb-4">
-              <div>
-                <h3 className="font-display text-lg font-bold text-[#2B211B]">
-                  Manage Categories
-                </h3>
-                <p className="text-xs text-[#6E5D52] mt-0.5">
-                  Create custom tabs for the storefront filter bar and material
-                  grouping.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  setIsCategoryOpen(false);
-                  setCategoryError(null);
-                  setConfirmDeleteCategoryId(null);
-                }}
-                aria-label="Close categories panel"
-                className="rounded-lg p-1.5 text-[#8E7D72] hover:bg-[#F7F2EE] hover:text-[#2B211B] transition-colors cursor-pointer"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-
-            <form
-              onSubmit={handleCreateCategory}
-              className="flex flex-col sm:flex-row gap-2.5 sm:items-end"
-              noValidate
-            >
-              <div className="flex-1 min-w-0">
-                <label
-                  htmlFor="new-category-label"
-                  className="block text-xs font-semibold uppercase tracking-wider text-[#5C4D43] mb-1.5"
-                >
-                  Category Name
-                </label>
-                <input
-                  id="new-category-label"
-                  type="text"
-                  maxLength={50}
-                  value={newCategoryLabel}
-                  onChange={(e) => {
-                    setNewCategoryLabel(e.target.value);
-                    if (categoryError) setCategoryError(null);
-                  }}
-                  placeholder='e.g. "Red Soil", "TMT Steel"'
-                  className="w-full rounded-lg bg-[#F7F2EE] border border-[#D6C7BC] px-3 py-2.5 text-base sm:text-sm text-[#2B211B] placeholder:text-[#9B8B80] outline-none transition-colors focus:border-[#774936] focus:bg-white focus:ring-2 focus:ring-[#774936]/25"
-                />
-              </div>
-              <button
-                type="submit"
-                disabled={isCreatingCategory}
-                className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#774936] hover:bg-[#613A2A] disabled:bg-[#774936]/60 disabled:cursor-not-allowed px-4 py-2.5 text-sm font-bold text-white transition-colors cursor-pointer shadow-sm whitespace-nowrap"
-              >
-                {isCreatingCategory ? (
-                  <>
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                    <span>Creating...</span>
-                  </>
-                ) : (
-                  <>
-                    <Plus className="h-4 w-4" />
-                    <span>Create Category</span>
-                  </>
-                )}
-              </button>
-            </form>
-
-            {categoryError && (
-              <div
-                role="alert"
-                className="mt-3 flex items-start gap-2.5 rounded-lg bg-red-50 border border-red-200 px-3.5 py-2.5 text-sm text-red-700"
-              >
-                <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-red-500" />
-                <span>{categoryError}</span>
-              </div>
-            )}
-
-            <div className="mt-4 pt-4 border-t border-[#E3D5CA]">
-              <p className="text-xs font-semibold uppercase tracking-wider text-[#6E5D52] mb-2.5">
-                Existing Categories ({categories.length})
-              </p>
-              <div className="flex flex-wrap gap-2">
-                {categories.map((cat) => (
-                  <div
-                    key={cat.id}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-[#D6C7BC] bg-[#F7F2EE] pl-3 pr-1.5 py-1 text-xs sm:text-sm font-medium text-[#2B211B] max-w-full"
-                  >
-                    <span className="truncate">{cat.label}</span>
-                    {categories.length > 1 &&
-                      (confirmDeleteCategoryId === cat.id ? (
-                        <div className="inline-flex items-center gap-1 ml-1">
-                          <button
-                            type="button"
-                            onClick={() => handleDeleteCategory(cat)}
-                            disabled={deletingCategoryId === cat.id}
-                            className="rounded-full bg-red-600 hover:bg-red-700 disabled:opacity-60 px-2 py-0.5 text-[11px] font-semibold text-white cursor-pointer"
-                          >
-                            {deletingCategoryId === cat.id ? (
-                              <Loader2 className="h-3 w-3 animate-spin" />
-                            ) : (
-                              "Confirm?"
-                            )}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setConfirmDeleteCategoryId(null)}
-                            disabled={deletingCategoryId === cat.id}
-                            className="rounded-full border border-[#D6C7BC] bg-white hover:bg-[#EFE5DD] px-2 py-0.5 text-[11px] font-medium text-[#5C4D43] cursor-pointer"
-                          >
-                            Cancel
-                          </button>
-                        </div>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => setConfirmDeleteCategoryId(cat.id)}
-                          disabled={deletingCategoryId !== null}
-                          aria-label={`Delete category ${cat.label}`}
-                          title={`Delete category ${cat.label}`}
-                          className="inline-flex h-5 w-5 items-center justify-center rounded-full text-[#8E7D72] hover:bg-red-100 hover:text-red-600 disabled:opacity-40 transition-colors cursor-pointer"
-                        >
-                          <X className="h-3.5 w-3.5" />
-                        </button>
-                      ))}
-                  </div>
-                ))}
-              </div>
-            </div>
-          </section>
-        )}
 
         {/* Add Material / Variant Form Card */}
         {isAddOpen && (
@@ -1495,63 +1182,6 @@ export default function OwnerDashboard({
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                {addMode === "material" ? (
-                  <div>
-                    <div className="flex items-center justify-between gap-2 mb-1.5">
-                      <label
-                        htmlFor="add-category"
-                        className="block text-xs font-semibold uppercase tracking-wider text-[#5C4D43]"
-                      >
-                        Category
-                      </label>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setCategoryError(null);
-                          setIsCategoryOpen(true);
-                        }}
-                        className="text-xs font-semibold text-[#774936] hover:text-[#613A2A] hover:underline cursor-pointer"
-                      >
-                        + New Category
-                      </button>
-                    </div>
-                    <select
-                      id="add-category"
-                      value={addCategory}
-                      onChange={(e) => setAddCategory(e.target.value)}
-                      className="w-full rounded-lg bg-[#F7F2EE] border border-[#D6C7BC] px-3 py-2.5 text-base sm:text-sm text-[#2B211B] outline-none transition-colors focus:border-[#774936] focus:bg-white focus:ring-2 focus:ring-[#774936]/25"
-                    >
-                      {categories.map((cat) => (
-                        <option key={cat.id} value={cat.id}>
-                          {cat.label}
-                        </option>
-                      ))}
-                      <option value="other">Other</option>
-                    </select>
-                  </div>
-                ) : (
-                  <div>
-                    <label
-                      htmlFor="add-parent"
-                      className="block text-xs font-semibold uppercase tracking-wider text-[#5C4D43] mb-1.5"
-                    >
-                      Parent Material
-                    </label>
-                    <select
-                      id="add-parent"
-                      value={addParentId}
-                      onChange={(e) => setAddParentId(e.target.value)}
-                      className="w-full rounded-lg bg-[#F7F2EE] border border-[#D6C7BC] px-3 py-2.5 text-base sm:text-sm text-[#2B211B] outline-none transition-colors focus:border-[#774936] focus:bg-white focus:ring-2 focus:ring-[#774936]/25"
-                    >
-                      {materials.map((m) => (
-                        <option key={m.id} value={m.id}>
-                          {m.name}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                )}
-
                 <div>
                   <label
                     htmlFor="add-name"
@@ -1574,6 +1204,29 @@ export default function OwnerDashboard({
                     className="w-full rounded-lg bg-[#F7F2EE] border border-[#D6C7BC] px-3 py-2.5 text-base sm:text-sm text-[#2B211B] placeholder:text-[#9B8B80] outline-none transition-colors focus:border-[#774936] focus:bg-white focus:ring-2 focus:ring-[#774936]/25"
                   />
                 </div>
+
+                {addMode === "variant" && (
+                  <div>
+                    <label
+                      htmlFor="add-parent"
+                      className="block text-xs font-semibold uppercase tracking-wider text-[#5C4D43] mb-1.5"
+                    >
+                      Parent Material
+                    </label>
+                    <select
+                      id="add-parent"
+                      value={addParentId}
+                      onChange={(e) => setAddParentId(e.target.value)}
+                      className="w-full rounded-lg bg-[#F7F2EE] border border-[#D6C7BC] px-3 py-2.5 text-base sm:text-sm text-[#2B211B] outline-none transition-colors focus:border-[#774936] focus:bg-white focus:ring-2 focus:ring-[#774936]/25"
+                    >
+                      {materials.map((m) => (
+                        <option key={m.id} value={m.id}>
+                          {m.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
 
                 <div>
                   <label
@@ -2564,34 +2217,6 @@ export default function OwnerDashboard({
                   className="w-full rounded-lg bg-[#F7F2EE] border border-[#D6C7BC] px-3 py-2.5 text-base sm:text-sm text-[#2B211B] placeholder:text-[#9B8B80] outline-none transition-colors focus:border-[#774936] focus:bg-white focus:ring-2 focus:ring-[#774936]/25"
                 />
               </div>
-
-              {editTarget.isTopLevel && (
-                <div>
-                  <label
-                    htmlFor="edit-category"
-                    className="block text-xs font-semibold uppercase tracking-wider text-[#5C4D43] mb-1.5"
-                  >
-                    Category
-                  </label>
-                  <select
-                    id="edit-category"
-                    value={editTarget.category}
-                    onChange={(e) =>
-                      setEditTarget((prev) =>
-                        prev ? { ...prev, category: e.target.value } : null
-                      )
-                    }
-                    className="w-full rounded-lg bg-[#F7F2EE] border border-[#D6C7BC] px-3 py-2.5 text-base sm:text-sm text-[#2B211B] outline-none transition-colors focus:border-[#774936] focus:bg-white focus:ring-2 focus:ring-[#774936]/25"
-                  >
-                    {editCategoryOptions.map((cat) => (
-                      <option key={cat.id} value={cat.id}>
-                        {cat.label}
-                      </option>
-                    ))}
-                    <option value="other">Other</option>
-                  </select>
-                </div>
-              )}
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
