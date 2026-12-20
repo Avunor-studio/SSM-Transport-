@@ -221,22 +221,6 @@ export default function OwnerDashboard({
     return () => clearTimeout(timer);
   }, [toast]);
 
-  const categoryLabelMap = useMemo(() => {
-    const map = new Map<string, string>();
-    for (const c of categories) {
-      map.set(c.id, c.label);
-    }
-    return map;
-  }, [categories]);
-
-  function getCategoryLabel(catId?: string): string {
-    if (!catId) return "Other";
-    const found = categoryLabelMap.get(catId);
-    if (found) return found;
-    if (catId === "other") return "Other";
-    return catId;
-  }
-
   const editableRows = useMemo(() => flattenMaterials(materials), [materials]);
 
   const dirtyIds = useMemo(() => {
@@ -1234,7 +1218,7 @@ export default function OwnerDashboard({
                       htmlFor="add-parent"
                       className="block text-xs font-semibold uppercase tracking-wider text-[#5C4D43] mb-1.5"
                     >
-                      Parent Material ({materials.length})
+                      Parent Material
                     </label>
                     <select
                       id="add-parent"
@@ -1242,10 +1226,9 @@ export default function OwnerDashboard({
                       onChange={(e) => setAddParentId(e.target.value)}
                       className="w-full rounded-lg bg-[#F7F2EE] border border-[#D6C7BC] px-3 py-2.5 text-base sm:text-sm text-[#2B211B] outline-none transition-colors focus:border-[#774936] focus:bg-white focus:ring-2 focus:ring-[#774936]/25"
                     >
-                      {materials.map((m, idx) => (
+                      {materials.map((m) => (
                         <option key={m.id} value={m.id}>
-                          #{idx + 1} {m.name}
-                          {m.subtitle ? ` — ${m.subtitle}` : ""}
+                          {m.name}
                         </option>
                       ))}
                     </select>
@@ -1386,7 +1369,6 @@ export default function OwnerDashboard({
           {materials.map((material, mIdx) => {
             const hasVariants =
               Array.isArray(material.variants) && material.variants.length > 0;
-            const catLabel = getCategoryLabel(material.category);
 
             if (!hasVariants) {
               const draft = drafts[material.id] ?? {
@@ -1426,9 +1408,6 @@ export default function OwnerDashboard({
                         />
                         <span className="font-display text-base font-bold text-[#2B211B] truncate">
                           {material.name}
-                        </span>
-                        <span className="inline-flex items-center rounded-md bg-[#EFE5DD] border border-[#774936]/25 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#774936]">
-                          {catLabel}
                         </span>
                       </div>
                       <p className="text-xs text-[#6E5D52] mt-0.5 truncate pl-4">
@@ -1565,9 +1544,6 @@ export default function OwnerDashboard({
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="font-display text-base font-bold text-[#2B211B]">
                           {material.name}
-                        </span>
-                        <span className="inline-flex items-center rounded-md bg-[#EFE5DD] border border-[#774936]/25 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#774936]">
-                          {catLabel}
                         </span>
                         <span className="inline-flex items-center rounded-full bg-white border border-[#D6C7BC] px-2 py-0.5 text-[11px] font-medium text-[#5C4D43]">
                           {variants.length}{" "}
@@ -1766,7 +1742,6 @@ export default function OwnerDashboard({
           {materials.map((material, mIdx) => {
             const hasVariants =
               Array.isArray(material.variants) && material.variants.length > 0;
-            const catLabel = getCategoryLabel(material.category);
 
             if (!hasVariants) {
               const draft = drafts[material.id] ?? {
@@ -1795,16 +1770,13 @@ export default function OwnerDashboard({
                         {renderOrderButtons(mIdx, materials.length, material.name)}
                       </div>
                       <div className="min-w-0">
-                        <div className="flex flex-wrap items-center gap-1.5 mb-0.5">
-                          <span className="inline-flex items-center rounded bg-[#EFE5DD] border border-[#774936]/25 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#774936]">
-                            {catLabel}
-                          </span>
-                          {isDirty && (
+                        {isDirty && (
+                          <div className="flex flex-wrap items-center gap-1.5 mb-0.5">
                             <span className="rounded-full bg-[#EFE5DD] border border-[#774936]/40 px-2 py-0.5 text-[10px] font-semibold text-[#774936]">
                               Edited
                             </span>
-                          )}
-                        </div>
+                          </div>
+                        )}
                         <h3 className="font-display text-base sm:text-lg font-bold text-[#2B211B] break-words">
                           {material.name}
                         </h3>
@@ -1946,9 +1918,6 @@ export default function OwnerDashboard({
                     </div>
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-1.5 mb-0.5">
-                        <span className="inline-flex items-center rounded bg-[#EFE5DD] border border-[#774936]/25 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#774936]">
-                          {catLabel}
-                        </span>
                         <span className="inline-flex items-center rounded-full bg-white border border-[#D6C7BC] px-2 py-0.5 text-[10px] font-medium text-[#5C4D43]">
                           {variants.length}{" "}
                           {variants.length === 1 ? "variant" : "variants"}
