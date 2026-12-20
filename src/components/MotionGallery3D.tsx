@@ -34,9 +34,16 @@ const slides: GallerySlide[] = [
     image: "/images/p-sand.jpg",
   },
   {
+    id: "blue-metal",
+    title: "20mm & 40mm Blue Metal",
+    subtitle: "Uniformly graded crushed aggregates for slabs, foundations & roads",
+    tag: "Blue Metal",
+    image: "/images/blue-metal.jpg",
+  },
+  {
     id: "gravel",
-    title: "20mm & 40mm Blue Metal Gravel",
-    subtitle: "Uniformly graded aggregates for foundations & road work",
+    title: "Natural Brown Gravel Sand",
+    subtitle: "Brown sandy soil with rough stones for basement filling & sub-base",
     tag: "Gravel",
     image: "/images/gravel.jpg",
   },

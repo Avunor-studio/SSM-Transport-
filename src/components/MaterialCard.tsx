@@ -45,13 +45,21 @@ function getMaterialVisual(id: string) {
         image: "/images/p-sand.jpg",
         specs: "Ultra-fine sieved, silt-free plastering sand. Delivers smooth wall finishes without shrinkage cracks.",
       };
+    case "blue-metal":
+      return {
+        icon: Boxes,
+        code: "BM-03",
+        tag: "Aggregate",
+        image: "/images/blue-metal.jpg",
+        specs: "Uniformly graded Chips (6mm), 1/2 Jally (12mm), 3/4 Jally (20mm), 1.5 Jally (40mm), and Rough Stone for slabs, foundations, and roads.",
+      };
     case "gravel":
       return {
         icon: Boxes,
-        code: "GR-03",
-        tag: "Aggregate",
+        code: "GR-04",
+        tag: "Filling & Base",
         image: "/images/gravel.jpg",
-        specs: "Uniformly graded 1/2 Jelly (12mm), 3/4 Jelly (20mm), and Chips (6mm) crushed blue metal for slabs, foundations, and roads.",
+        specs: "Natural brown gravel sand mixed with rough quarry stones for basement filling, site leveling, and road sub-base.",
       };
     case "bricks":
       return {
