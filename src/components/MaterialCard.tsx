@@ -121,23 +121,23 @@ export function MaterialCard({ material, whatsappNumber }: MaterialCardProps) {
       onMouseLeave={handleMouseLeave}
     >
       <article
-        className="relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-[#D6C7BC] bg-white p-6 shadow-md shadow-[#2B211B]/5 transition-[transform,border-color,box-shadow] duration-200 ease-out hover:border-[#CB997E] hover:shadow-xl hover:shadow-[#CB997E]/20"
+        className="relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-[#D6C7BC] bg-white p-6 shadow-md shadow-[#2B211B]/5 transition-[transform,border-color,box-shadow] duration-200 ease-out hover:border-[#774936] hover:shadow-xl hover:shadow-[#774936]/15"
         style={{
           transform: `rotateX(${tilt.rotateX}deg) rotateY(${tilt.rotateY}deg)`,
           transformStyle: "preserve-3d",
         }}
       >
-        {/* Dynamic terracotta glare */}
+        {/* Dynamic espresso glare */}
         <div
           className="pointer-events-none absolute inset-0 transition-opacity duration-200"
           style={{
             opacity: glare.opacity,
-            background: `radial-gradient(circle at ${glare.x}% ${glare.y}%, rgba(203, 153, 126, 0.28), transparent 60%)`,
+            background: `radial-gradient(circle at ${glare.x}% ${glare.y}%, rgba(119, 73, 54, 0.22), transparent 60%)`,
           }}
         />
 
-        {/* Top terracotta accent strip */}
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-[#CB997E]/0 via-[#CB997E] to-[#CB997E]/0 opacity-85 transition-opacity group-hover:opacity-100" />
+        {/* Top espresso accent strip */}
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-[#774936]/0 via-[#774936] to-[#774936]/0 opacity-85 transition-opacity group-hover:opacity-100" />
 
         {/* Real Material Photo Banner */}
         <div
@@ -150,14 +150,14 @@ export function MaterialCard({ material, whatsappNumber }: MaterialCardProps) {
             className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/15 to-transparent" />
-          <div className="absolute left-4 top-4 flex h-10 w-10 items-center justify-center rounded-xl border border-white/60 bg-white/95 text-[#8E5D43] shadow-md backdrop-blur-sm">
+          <div className="absolute left-4 top-4 flex h-10 w-10 items-center justify-center rounded-xl border border-white/60 bg-white/95 text-[#774936] shadow-md backdrop-blur-sm">
             <Icon className="h-5 w-5" strokeWidth={2} />
           </div>
           <div className="absolute right-4 top-4 flex items-center gap-1.5">
             <span className="rounded-full bg-white/90 px-2.5 py-0.5 font-mono text-[11px] font-semibold tracking-wider text-[#4A3B32] backdrop-blur-sm">
               {code}
             </span>
-            <span className="rounded-full border border-[#CB997E]/50 bg-[#F5EBE2]/95 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-[#7A4B33] backdrop-blur-sm">
+            <span className="rounded-full border border-[#774936]/40 bg-[#EFE5DD]/95 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-[#774936] backdrop-blur-sm">
               {tag}
             </span>
           </div>
@@ -175,7 +175,7 @@ export function MaterialCard({ material, whatsappNumber }: MaterialCardProps) {
           <button
             type="button"
             onClick={() => setShowSpecs((v) => !v)}
-            className="mt-2.5 inline-flex items-center gap-1 text-xs font-semibold text-[#8E5D43] transition hover:text-[#6E442E] cursor-pointer"
+            className="mt-2.5 inline-flex items-center gap-1 text-xs font-semibold text-[#774936] transition hover:text-[#613A2A] cursor-pointer"
           >
             <span>{showSpecs ? "Hide specs" : "Specs & applications"}</span>
             <ChevronDown
@@ -207,7 +207,7 @@ export function MaterialCard({ material, whatsappNumber }: MaterialCardProps) {
 
           <div className="mt-1.5 flex items-baseline justify-between gap-2">
             <div>
-              <span className="font-display text-2xl font-extrabold tracking-tight text-[#8E5D43]">
+              <span className="font-display text-2xl font-extrabold tracking-tight text-[#774936]">
                 {unitPrice}
               </span>
               <span className="ml-1 text-xs font-medium text-[#6E5D52]">
@@ -257,7 +257,7 @@ export function MaterialCard({ material, whatsappNumber }: MaterialCardProps) {
             href={waUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#CB997E] px-4 py-3 text-sm font-bold text-[#2B211B] shadow-md shadow-[#CB997E]/30 transition-all hover:bg-[#B88469] focus:outline-none focus:ring-2 focus:ring-[#CB997E] focus:ring-offset-2 focus:ring-offset-white"
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#774936] px-4 py-3 text-sm font-bold text-white shadow-md shadow-[#774936]/25 transition-all hover:bg-[#613A2A] focus:outline-none focus:ring-2 focus:ring-[#774936] focus:ring-offset-2 focus:ring-offset-white"
           >
             <MessageCircle className="h-4 w-4" strokeWidth={2.2} />
             <span>

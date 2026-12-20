@@ -86,7 +86,7 @@ export function MotionGallery3D() {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
-            <p className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold uppercase tracking-[0.2em] text-[#8E5D43]">
+            <p className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold uppercase tracking-[0.2em] text-[#774936]">
               <Sparkles className="h-3.5 w-3.5" />
               3D Motion Material &amp; Fleet Showcase
             </p>
@@ -100,16 +100,16 @@ export function MotionGallery3D() {
               type="button"
               onClick={() => setIsPlaying((p) => !p)}
               aria-label={isPlaying ? "Pause 3D motion" : "Play 3D motion"}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#D6C7BC] bg-white px-3.5 py-2 text-xs font-semibold text-[#4A3B32] shadow-xs transition hover:border-[#CB997E] hover:text-[#2B211B] cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#D6C7BC] bg-white px-3.5 py-2 text-xs font-semibold text-[#4A3B32] shadow-xs transition hover:border-[#774936] hover:text-[#2B211B] cursor-pointer"
             >
               {isPlaying ? (
                 <>
-                  <Pause className="h-3.5 w-3.5 text-[#9A664C]" />
+                  <Pause className="h-3.5 w-3.5 text-[#774936]" />
                   <span>Pause</span>
                 </>
               ) : (
                 <>
-                  <Play className="h-3.5 w-3.5 text-[#9A664C]" />
+                  <Play className="h-3.5 w-3.5 text-[#774936]" />
                   <span>Play</span>
                 </>
               )}
@@ -118,7 +118,7 @@ export function MotionGallery3D() {
               type="button"
               onClick={goPrev}
               aria-label="Previous slide"
-              className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#D6C7BC] bg-white text-[#2B211B] shadow-xs transition hover:border-[#CB997E] hover:bg-[#F5EBE2] cursor-pointer"
+              className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#D6C7BC] bg-white text-[#2B211B] shadow-xs transition hover:border-[#774936] hover:bg-[#EFE5DD] cursor-pointer"
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
@@ -126,7 +126,7 @@ export function MotionGallery3D() {
               type="button"
               onClick={goNext}
               aria-label="Next slide"
-              className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#D6C7BC] bg-white text-[#2B211B] shadow-xs transition hover:border-[#CB997E] hover:bg-[#F5EBE2] cursor-pointer"
+              className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#D6C7BC] bg-white text-[#2B211B] shadow-xs transition hover:border-[#774936] hover:bg-[#EFE5DD] cursor-pointer"
             >
               <ChevronRight className="h-4 w-4" />
             </button>
@@ -169,7 +169,7 @@ export function MotionGallery3D() {
                   }}
                   className={`absolute w-[84%] max-w-[460px] overflow-hidden rounded-3xl border bg-white text-left shadow-2xl transition-all duration-700 ease-out cursor-pointer ${
                     isCenter
-                      ? "border-[#CB997E] shadow-[#CB997E]/25 ring-2 ring-[#CB997E]/35"
+                      ? "border-[#774936] shadow-[#774936]/25 ring-2 ring-[#774936]/30"
                       : "border-[#D6C7BC] shadow-[#2B211B]/10"
                   }`}
                 >
@@ -182,7 +182,7 @@ export function MotionGallery3D() {
                       }`}
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/15 to-transparent" />
-                    <span className="absolute left-4 top-4 rounded-full border border-[#CB997E]/60 bg-[#F5EBE2]/95 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#7A4B33] shadow-xs">
+                    <span className="absolute left-4 top-4 rounded-full border border-[#774936]/40 bg-[#EFE5DD]/95 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#774936] shadow-xs">
                       {slide.tag}
                     </span>
                   </div>
@@ -211,7 +211,7 @@ export function MotionGallery3D() {
               aria-label={`Go to ${s.title}`}
               className={`h-2 rounded-full transition-all cursor-pointer ${
                 idx === activeIndex
-                  ? "w-7 bg-[#CB997E]"
+                  ? "w-7 bg-[#774936]"
                   : "w-2 bg-[#C8B8AC] hover:bg-[#B09D90]"
               }`}
             />

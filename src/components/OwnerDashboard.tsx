@@ -304,7 +304,7 @@ export default function OwnerDashboard({
     return (
       <div className="min-h-screen bg-[#E3D5CA] text-[#2B211B] flex flex-col">
         {/* Subtle top terracotta accent stripe */}
-        <div className="h-1 w-full bg-gradient-to-r from-[#A5755B] via-[#CB997E] to-[#DFB8A2]" />
+        <div className="h-1 w-full bg-gradient-to-r from-[#5A3526] via-[#774936] to-[#945D47]" />
 
         <div className="flex-1 flex items-center justify-center px-4 py-12 relative overflow-hidden">
           {/* Background grid texture */}
@@ -321,10 +321,10 @@ export default function OwnerDashboard({
           <div className="relative w-full max-w-md">
             {/* Brand Header */}
             <div className="flex flex-col items-center text-center mb-8">
-              <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-[#F5EBE2] border border-[#CB997E]/60 text-[#8E5D43] mb-4 shadow-md shadow-[#CB997E]/15">
+              <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-[#EFE5DD] border border-[#774936]/40 text-[#774936] mb-4 shadow-md shadow-[#774936]/10">
                 <Lock className="h-7 w-7" />
               </div>
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#8E5D43] mb-1.5">
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#774936] mb-1.5">
                 SSM Transport
               </p>
               <h1 className="font-display text-3xl font-bold tracking-tight text-[#2B211B]">
@@ -361,14 +361,14 @@ export default function OwnerDashboard({
                       className={`w-full rounded-lg bg-[#F7F2EE] border px-4 py-3 pr-11 text-sm text-[#2B211B] placeholder:text-[#9B8B80] outline-none transition-colors ${
                         loginError
                           ? "border-red-500 focus:border-red-500 focus:ring-2 focus:ring-red-500/20"
-                          : "border-[#D6C7BC] focus:border-[#CB997E] focus:bg-white focus:ring-2 focus:ring-[#CB997E]/30"
+                          : "border-[#D6C7BC] focus:border-[#774936] focus:bg-white focus:ring-2 focus:ring-[#774936]/25"
                       }`}
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword((prev) => !prev)}
                       aria-label={showPassword ? "Hide password" : "Show password"}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-[#8E7D72] hover:text-[#8E5D43] transition-colors cursor-pointer"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-[#8E7D72] hover:text-[#774936] transition-colors cursor-pointer"
                     >
                       {showPassword ? (
                         <EyeOff className="h-4.5 w-4.5" />
@@ -392,7 +392,7 @@ export default function OwnerDashboard({
                 <button
                   type="submit"
                   disabled={isLoggingIn}
-                  className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-[#CB997E] hover:bg-[#B88469] disabled:bg-[#CB997E]/60 disabled:cursor-not-allowed px-4 py-3 text-sm font-bold text-[#2B211B] transition-colors cursor-pointer shadow-md shadow-[#CB997E]/25"
+                  className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-[#774936] hover:bg-[#613A2A] disabled:bg-[#774936]/60 disabled:cursor-not-allowed px-4 py-3 text-sm font-bold text-white transition-colors cursor-pointer shadow-md shadow-[#774936]/25"
                 >
                   {isLoggingIn ? (
                     <>
@@ -411,7 +411,7 @@ export default function OwnerDashboard({
               <div className="mt-6 pt-5 border-t border-[#E3D5CA] flex justify-center">
                 <Link
                   href="/"
-                  className="inline-flex items-center gap-2 text-sm font-medium text-[#6E5D52] hover:text-[#8E5D43] transition-colors"
+                  className="inline-flex items-center gap-2 text-sm font-medium text-[#6E5D52] hover:text-[#774936] transition-colors"
                 >
                   <ArrowLeft className="h-4 w-4" />
                   <span>Back to Public Website</span>
@@ -427,13 +427,13 @@ export default function OwnerDashboard({
   return (
     <div className="min-h-screen bg-[#E3D5CA] text-[#2B211B] flex flex-col">
       {/* Accent bar */}
-      <div className="h-1 w-full bg-gradient-to-r from-[#A5755B] via-[#CB997E] to-[#DFB8A2]" />
+      <div className="h-1 w-full bg-gradient-to-r from-[#5A3526] via-[#774936] to-[#945D47]" />
 
       {/* Top Header */}
       <header className="sticky top-0 z-30 border-b border-[#D6C7BC] bg-white/95 backdrop-blur-md">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#CB997E] text-[#2B211B] shadow-sm">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#774936] text-white shadow-sm">
               <Truck className="h-5 w-5" />
             </div>
             <div className="min-w-0">
@@ -449,7 +449,7 @@ export default function OwnerDashboard({
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#D6C7BC] bg-[#F7F2EE] hover:border-[#CB997E] hover:text-[#8E5D43] px-3 py-2 text-xs sm:text-sm font-medium text-[#2B211B] transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#D6C7BC] bg-[#F7F2EE] hover:border-[#774936] hover:text-[#774936] px-3 py-2 text-xs sm:text-sm font-medium text-[#2B211B] transition-colors"
             >
               <ExternalLink className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
               <span className="hidden sm:inline">View Live Site</span>
@@ -478,8 +478,8 @@ export default function OwnerDashboard({
         {/* Page Heading & Save Toolbar */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
           <div>
-            <div className="inline-flex items-center gap-2 rounded-full bg-[#F5EBE2] border border-[#CB997E]/50 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-[#7A4B33] mb-3">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#CB997E]" />
+            <div className="inline-flex items-center gap-2 rounded-full bg-[#EFE5DD] border border-[#774936]/35 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-[#774936] mb-3">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#774936]" />
               Live Pricing Control
             </div>
             <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#2B211B]">
@@ -493,8 +493,8 @@ export default function OwnerDashboard({
 
           <div className="flex flex-wrap items-center gap-2.5">
             {hasDirtyChanges && (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F5EBE2] border border-[#CB997E]/60 px-3 py-1.5 text-xs font-semibold text-[#7A4B33]">
-                <span className="h-2 w-2 rounded-full bg-[#CB997E] animate-pulse" />
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EFE5DD] border border-[#774936]/40 px-3 py-1.5 text-xs font-semibold text-[#774936]">
+                <span className="h-2 w-2 rounded-full bg-[#774936] animate-pulse" />
                 {dirtyIds.size} unsaved {dirtyIds.size === 1 ? "change" : "changes"}
               </span>
             )}
@@ -504,7 +504,7 @@ export default function OwnerDashboard({
                 type="button"
                 onClick={handleReset}
                 disabled={isSaving}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[#D6C7BC] bg-white hover:border-[#CB997E] hover:text-[#2B211B] disabled:opacity-50 px-3.5 py-2.5 text-sm font-medium text-[#4A3B32] transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[#D6C7BC] bg-white hover:border-[#774936] hover:text-[#2B211B] disabled:opacity-50 px-3.5 py-2.5 text-sm font-medium text-[#4A3B32] transition-colors cursor-pointer"
               >
                 <RotateCcw className="h-4 w-4" />
                 <span>Reset</span>
@@ -515,7 +515,7 @@ export default function OwnerDashboard({
               type="button"
               onClick={handleSaveAll}
               disabled={isSaving || !hasDirtyChanges}
-              className="inline-flex items-center gap-2 rounded-lg bg-[#CB997E] hover:bg-[#B88469] disabled:bg-[#D6C7BC] disabled:text-[#6E5D52] disabled:cursor-not-allowed px-5 py-2.5 text-sm font-bold text-[#2B211B] transition-colors cursor-pointer shadow-md shadow-[#CB997E]/25 disabled:shadow-none"
+              className="inline-flex items-center gap-2 rounded-lg bg-[#774936] hover:bg-[#613A2A] disabled:bg-[#D6C7BC] disabled:text-[#6E5D52] disabled:cursor-not-allowed px-5 py-2.5 text-sm font-bold text-white transition-colors cursor-pointer shadow-md shadow-[#774936]/25 disabled:shadow-none"
             >
               {isSaving ? (
                 <>
@@ -559,7 +559,7 @@ export default function OwnerDashboard({
                     key={material.id}
                     className={`transition-colors ${
                       isDirty
-                        ? "bg-[#F5EBE2]/70"
+                        ? "bg-[#EFE5DD]/75"
                         : "hover:bg-[#F7F2EE]"
                     }`}
                   >
@@ -567,7 +567,7 @@ export default function OwnerDashboard({
                       <div className="flex items-center gap-2.5">
                         <span
                           className={`h-2 w-2 rounded-full shrink-0 ${
-                            isDirty ? "bg-[#CB997E]" : "bg-[#D6C7BC]"
+                            isDirty ? "bg-[#774936]" : "bg-[#D6C7BC]"
                           }`}
                           title={isDirty ? "Modified" : "Unchanged"}
                         />
@@ -584,7 +584,7 @@ export default function OwnerDashboard({
 
                     <td className="py-4 px-4">
                       <div className="relative">
-                        <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm font-semibold text-[#8E5D43]">
+                        <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm font-semibold text-[#774936]">
                           ₹
                         </span>
                         <input
@@ -601,8 +601,8 @@ export default function OwnerDashboard({
                             rowErr?.price
                               ? "border-red-500 focus:border-red-500 focus:ring-2 focus:ring-red-500/20"
                               : isDirty
-                                ? "border-[#CB997E] bg-white focus:border-[#A5755B] focus:ring-2 focus:ring-[#CB997E]/30"
-                                : "border-[#D6C7BC] focus:border-[#CB997E] focus:bg-white focus:ring-2 focus:ring-[#CB997E]/30"
+                                ? "border-[#774936] bg-white focus:border-[#613A2A] focus:ring-2 focus:ring-[#774936]/25"
+                                : "border-[#D6C7BC] focus:border-[#774936] focus:bg-white focus:ring-2 focus:ring-[#774936]/25"
                           }`}
                         />
                       </div>
@@ -626,8 +626,8 @@ export default function OwnerDashboard({
                           rowErr?.unit
                             ? "border-red-500 focus:border-red-500 focus:ring-2 focus:ring-red-500/20"
                             : isDirty
-                              ? "border-[#CB997E] bg-white focus:border-[#A5755B] focus:ring-2 focus:ring-[#CB997E]/30"
-                              : "border-[#D6C7BC] focus:border-[#CB997E] focus:bg-white focus:ring-2 focus:ring-[#CB997E]/30"
+                              ? "border-[#774936] bg-white focus:border-[#613A2A] focus:ring-2 focus:ring-[#774936]/25"
+                              : "border-[#D6C7BC] focus:border-[#774936] focus:bg-white focus:ring-2 focus:ring-[#774936]/25"
                         }`}
                       />
                       {rowErr?.unit && (
@@ -642,8 +642,8 @@ export default function OwnerDashboard({
                         <span
                           className={`inline-flex items-center rounded-lg border px-3 py-1.5 text-sm font-mono font-semibold ${
                             isDirty
-                              ? "bg-[#F5EBE2] border-[#CB997E]/60 text-[#7A4B33]"
-                              : "bg-[#F7F2EE] border-[#E3D5CA] text-[#8E5D43]"
+                              ? "bg-[#EFE5DD] border-[#774936]/40 text-[#774936]"
+                              : "bg-[#F7F2EE] border-[#E3D5CA] text-[#774936]"
                           }`}
                         >
                           {preview}
@@ -686,7 +686,7 @@ export default function OwnerDashboard({
                 key={material.id}
                 className={`rounded-xl border p-4 sm:p-5 transition-colors shadow-sm ${
                   isDirty
-                    ? "bg-[#F5EBE2]/70 border-[#CB997E]"
+                    ? "bg-[#EFE5DD]/75 border-[#774936]"
                     : "bg-white border-[#D6C7BC]"
                 }`}
               >
@@ -700,7 +700,7 @@ export default function OwnerDashboard({
                     </p>
                   </div>
                   {isDirty && (
-                    <span className="shrink-0 rounded-full bg-[#F5EBE2] border border-[#CB997E]/60 px-2.5 py-0.5 text-[11px] font-semibold text-[#7A4B33]">
+                    <span className="shrink-0 rounded-full bg-[#EFE5DD] border border-[#774936]/40 px-2.5 py-0.5 text-[11px] font-semibold text-[#774936]">
                       Edited
                     </span>
                   )}
@@ -715,7 +715,7 @@ export default function OwnerDashboard({
                       Price (₹)
                     </label>
                     <div className="relative">
-                      <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm font-semibold text-[#8E5D43]">
+                      <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm font-semibold text-[#774936]">
                         ₹
                       </span>
                       <input
@@ -731,7 +731,7 @@ export default function OwnerDashboard({
                         className={`w-full rounded-lg bg-[#F7F2EE] border pl-7 pr-3 py-2.5 text-sm font-mono font-semibold text-[#2B211B] outline-none transition-colors ${
                           rowErr?.price
                             ? "border-red-500 focus:border-red-500"
-                            : "border-[#D6C7BC] focus:border-[#CB997E] focus:bg-white"
+                            : "border-[#D6C7BC] focus:border-[#774936] focus:bg-white"
                         }`}
                       />
                     </div>
@@ -760,7 +760,7 @@ export default function OwnerDashboard({
                       className={`w-full rounded-lg bg-[#F7F2EE] border px-3 py-2.5 text-sm text-[#2B211B] placeholder:text-[#9B8B80] outline-none transition-colors ${
                         rowErr?.unit
                           ? "border-red-500 focus:border-red-500"
-                          : "border-[#D6C7BC] focus:border-[#CB997E] focus:bg-white"
+                          : "border-[#D6C7BC] focus:border-[#774936] focus:bg-white"
                       }`}
                     />
                     {rowErr?.unit && (
@@ -774,8 +774,8 @@ export default function OwnerDashboard({
                     <span
                       className={`inline-flex items-center rounded-lg border px-2.5 py-1 text-xs font-mono font-semibold ${
                         isDirty
-                          ? "bg-[#F5EBE2] border-[#CB997E]/60 text-[#7A4B33]"
-                          : "bg-[#F7F2EE] border-[#E3D5CA] text-[#8E5D43]"
+                          ? "bg-[#EFE5DD] border-[#774936]/40 text-[#774936]"
+                          : "bg-[#F7F2EE] border-[#E3D5CA] text-[#774936]"
                       }`}
                     >
                       {preview}

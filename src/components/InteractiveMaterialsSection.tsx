@@ -45,7 +45,7 @@ export function InteractiveMaterialsSection({
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
-            <p className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-[#8E5D43]">
+            <p className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-[#774936]">
               Our Products &amp; Daily Rate Board
             </p>
             <h2 className="mt-2 font-display text-3xl font-extrabold tracking-tight text-[#2B211B] sm:text-4xl">
@@ -74,8 +74,8 @@ export function InteractiveMaterialsSection({
                 onClick={() => setActiveFilter(tab.id)}
                 className={`rounded-full px-4 py-2 text-xs font-semibold transition-all cursor-pointer sm:text-sm ${
                   active
-                    ? "bg-[#CB997E] text-[#2B211B] shadow-md shadow-[#CB997E]/30"
-                    : "border border-[#D6C7BC] bg-white text-[#4A3B32] hover:border-[#CB997E] hover:text-[#2B211B]"
+                    ? "bg-[#774936] text-white shadow-md shadow-[#774936]/30"
+                    : "border border-[#D6C7BC] bg-white text-[#4A3B32] hover:border-[#774936] hover:text-[#2B211B]"
                 }`}
               >
                 {tab.label}

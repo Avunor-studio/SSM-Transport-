@@ -81,18 +81,18 @@ export default async function HomePage() {
           <div className="flex flex-wrap items-center gap-4">
             <a
               href={telHref}
-              className="inline-flex items-center gap-1.5 font-semibold text-[#2B211B] transition hover:text-[#8E5D43]"
+              className="inline-flex items-center gap-1.5 font-semibold text-[#2B211B] transition hover:text-[#774936]"
             >
-              <Phone className="h-3.5 w-3.5 text-[#8E5D43]" />
+              <Phone className="h-3.5 w-3.5 text-[#774936]" />
               {phone}
             </a>
             <span className="hidden items-center gap-1.5 text-[#5C4D43] sm:inline-flex">
-              <Clock className="h-3.5 w-3.5 text-[#8E5D43]" />
+              <Clock className="h-3.5 w-3.5 text-[#774936]" />
               Mon – Sun: 6:00 AM – 8:00 PM
             </span>
           </div>
-          <div className="flex items-center gap-2 font-medium text-[#7A4B33]">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#CB997E]" />
+          <div className="flex items-center gap-2 font-medium text-[#774936]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#774936]" />
             Direct Quarry-to-Site Delivery • Rates Updated {formattedUpdated}
           </div>
         </div>
@@ -102,7 +102,7 @@ export default async function HomePage() {
       <header className="sticky top-0 z-50 border-b border-[#D6C7BC] bg-white/95 shadow-xs backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           <a href="#home" className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#CB997E] text-[#2B211B] shadow-sm shadow-[#CB997E]/30">
+            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#774936] text-white shadow-sm shadow-[#774936]/30">
               <Truck className="h-5 w-5" strokeWidth={2.3} />
             </span>
             <span className="font-display text-lg font-extrabold tracking-tight text-[#2B211B]">
@@ -111,16 +111,16 @@ export default async function HomePage() {
           </a>
 
           <nav className="hidden items-center gap-7 text-sm font-medium text-[#5C4D43] md:flex">
-            <a href="#home" className="transition hover:text-[#8E5D43]">
+            <a href="#home" className="transition hover:text-[#774936]">
               Home
             </a>
-            <a href="#about" className="transition hover:text-[#8E5D43]">
+            <a href="#about" className="transition hover:text-[#774936]">
               About Us
             </a>
-            <a href="#materials" className="transition hover:text-[#8E5D43]">
+            <a href="#materials" className="transition hover:text-[#774936]">
               Products &amp; Rates
             </a>
-            <a href="#quote" className="transition hover:text-[#8E5D43]">
+            <a href="#quote" className="transition hover:text-[#774936]">
               Quick Quote
             </a>
           </nav>
@@ -128,16 +128,16 @@ export default async function HomePage() {
           <div className="flex items-center gap-2">
             <a
               href={telHref}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#D6C7BC] bg-[#F7F2EE] px-3 py-2 text-xs font-semibold text-[#2B211B] transition hover:border-[#CB997E] hover:bg-[#E3D5CA] sm:text-sm"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#D6C7BC] bg-[#F7F2EE] px-3 py-2 text-xs font-semibold text-[#2B211B] transition hover:border-[#774936] hover:bg-[#E3D5CA] sm:text-sm"
             >
-              <Phone className="h-3.5 w-3.5 text-[#8E5D43] sm:h-4 sm:w-4" />
+              <Phone className="h-3.5 w-3.5 text-[#774936] sm:h-4 sm:w-4" />
               <span className="hidden sm:inline">Call Now</span>
             </a>
             <a
               href={defaultWaUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#CB997E] px-3.5 py-2 text-xs font-bold text-[#2B211B] shadow-sm shadow-[#CB997E]/30 transition hover:bg-[#B88469] sm:text-sm"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#774936] px-3.5 py-2 text-xs font-bold text-white shadow-sm shadow-[#774936]/25 transition hover:bg-[#613A2A] sm:text-sm"
             >
               <MessageCircle className="h-3.5 w-3.5 sm:h-4 sm:w-4" strokeWidth={2.3} />
               <span>WhatsApp</span>
@@ -157,14 +157,14 @@ export default async function HomePage() {
 
           <div className="relative mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-24">
             <div className="max-w-2xl">
-              <div className="inline-flex items-center gap-2 rounded-full border border-[#CB997E]/60 bg-[#F5EBE2]/95 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-wider text-[#7A4B33] shadow-xs backdrop-blur-sm">
-                <span className="h-2 w-2 rounded-full bg-[#CB997E]" />
+              <div className="inline-flex items-center gap-2 rounded-full border border-[#774936]/35 bg-[#EFE5DD]/95 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-wider text-[#774936] shadow-xs backdrop-blur-sm">
+                <span className="h-2 w-2 rounded-full bg-[#774936]" />
                 Direct Quarry &amp; Yard Supply • {formattedUpdated}
               </div>
 
               <h1 className="mt-5 font-display text-4xl font-extrabold leading-[1.08] tracking-tight text-[#2B211B] sm:text-5xl lg:text-6xl">
                 Reliable Tipper Transport &amp;{" "}
-                <span className="text-[#9A664C]">Building Materials</span>
+                <span className="text-[#774936]">Building Materials</span>
               </h1>
 
               <p className="mt-5 max-w-xl text-base leading-relaxed text-[#4A3B32] sm:text-lg">
@@ -181,23 +181,23 @@ export default async function HomePage() {
                   href={defaultWaUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#CB997E] px-6 py-3.5 text-sm font-bold text-[#2B211B] shadow-lg shadow-[#CB997E]/30 transition hover:bg-[#B88469]"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#774936] px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-[#774936]/25 transition hover:bg-[#613A2A]"
                 >
                   <MessageCircle className="h-4 w-4" strokeWidth={2.3} />
                   Order on WhatsApp
                 </a>
                 <a
                   href={telHref}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#D6C7BC] bg-white/95 px-6 py-3.5 text-sm font-semibold text-[#2B211B] shadow-sm backdrop-blur-sm transition hover:border-[#CB997E] hover:bg-[#F7F2EE]"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#D6C7BC] bg-white/95 px-6 py-3.5 text-sm font-semibold text-[#2B211B] shadow-sm backdrop-blur-sm transition hover:border-[#774936] hover:bg-[#F7F2EE]"
                 >
-                  <Phone className="h-4 w-4 text-[#8E5D43]" />
+                  <Phone className="h-4 w-4 text-[#774936]" />
                   Call {phone}
                 </a>
               </div>
 
               <a
                 href="#materials"
-                className="mt-5 inline-flex items-center gap-1 text-sm font-semibold text-[#8E5D43] transition hover:text-[#6E442E]"
+                className="mt-5 inline-flex items-center gap-1 text-sm font-semibold text-[#774936] transition hover:text-[#613A2A]"
               >
                 Explore all material rates &amp; specs
                 <ChevronRight className="h-4 w-4" />
@@ -212,7 +212,7 @@ export default async function HomePage() {
                   <p className="text-xs text-[#5C4D43]">Daily Capacity</p>
                 </div>
                 <div className="border-x border-[#E3D5CA] px-3">
-                  <p className="font-display text-xl font-extrabold text-[#9A664C] sm:text-2xl">
+                  <p className="font-display text-xl font-extrabold text-[#774936] sm:text-2xl">
                     Same Day
                   </p>
                   <p className="text-xs text-[#5C4D43]">Site Dispatch</p>
@@ -248,14 +248,14 @@ export default async function HomePage() {
                 </div>
                 <div className="absolute bottom-6 left-6 right-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E3D5CA] bg-white/95 px-5 py-4 shadow-lg backdrop-blur-md">
                   <div>
-                    <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#8E5D43]">
+                    <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#774936]">
                       Direct Quarry Supply
                     </p>
                     <p className="font-display text-base font-bold text-[#2B211B]">
                       Zero Brokers • Honest Unit Loads
                     </p>
                   </div>
-                  <span className="rounded-full border border-[#CB997E]/50 bg-[#F5EBE2] px-3 py-1 text-xs font-bold text-[#7A4B33]">
+                  <span className="rounded-full border border-[#774936]/35 bg-[#EFE5DD] px-3 py-1 text-xs font-bold text-[#774936]">
                     1–6+ Units
                   </span>
                 </div>
@@ -263,7 +263,7 @@ export default async function HomePage() {
             </div>
 
             <div className="lg:col-span-6">
-              <p className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-[#8E5D43]">
+              <p className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-[#774936]">
                 About {companyName}
               </p>
               <h2 className="mt-2 font-display text-3xl font-extrabold tracking-tight text-[#2B211B] sm:text-4xl">
@@ -285,10 +285,10 @@ export default async function HomePage() {
                   return (
                     <div
                       key={item.title}
-                      className="rounded-2xl border border-[#E3D5CA] bg-[#F7F2EE] p-4 transition hover:-translate-y-0.5 hover:border-[#CB997E] hover:bg-white hover:shadow-md"
+                      className="rounded-2xl border border-[#E3D5CA] bg-[#F7F2EE] p-4 transition hover:-translate-y-0.5 hover:border-[#774936] hover:bg-white hover:shadow-md"
                     >
                       <div className="flex items-center gap-3">
-                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#CB997E]/50 bg-[#F5EBE2] text-[#8E5D43]">
+                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#774936]/35 bg-[#EFE5DD] text-[#774936]">
                           <Icon className="h-4.5 w-4.5" strokeWidth={2} />
                         </span>
                         <h3 className="font-display text-base font-bold text-[#2B211B]">
@@ -317,7 +317,7 @@ export default async function HomePage() {
         <section id="quote" className="scroll-mt-16 border-t border-[#D6C7BC] bg-[#EDE2D9] py-16 sm:py-24">
           <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
             <div className="flex flex-col justify-center lg:col-span-5">
-              <p className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-[#8E5D43]">
+              <p className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-[#774936]">
                 Instant Estimate
               </p>
               <h2 className="mt-2 font-display text-3xl font-extrabold tracking-tight text-[#2B211B] sm:text-4xl">
@@ -331,14 +331,14 @@ export default async function HomePage() {
 
               <div className="mt-8 space-y-4">
                 <div className="flex items-start gap-3.5 rounded-xl border border-[#D6C7BC] bg-white p-4 shadow-xs">
-                  <Phone className="mt-0.5 h-5 w-5 shrink-0 text-[#8E5D43]" />
+                  <Phone className="mt-0.5 h-5 w-5 shrink-0 text-[#774936]" />
                   <div>
                     <p className="text-xs font-semibold uppercase tracking-wider text-[#6E5D52]">
                       Direct Dispatch Phone
                     </p>
                     <a
                       href={telHref}
-                      className="mt-0.5 inline-block font-display text-lg font-bold text-[#2B211B] transition hover:text-[#8E5D43]"
+                      className="mt-0.5 inline-block font-display text-lg font-bold text-[#2B211B] transition hover:text-[#774936]"
                     >
                       {phone}
                     </a>
@@ -346,7 +346,7 @@ export default async function HomePage() {
                 </div>
 
                 <div className="flex items-start gap-3.5 rounded-xl border border-[#D6C7BC] bg-white p-4 shadow-xs">
-                  <Clock className="mt-0.5 h-5 w-5 shrink-0 text-[#8E5D43]" />
+                  <Clock className="mt-0.5 h-5 w-5 shrink-0 text-[#774936]" />
                   <div>
                     <p className="text-xs font-semibold uppercase tracking-wider text-[#6E5D52]">
                       Dispatch Hours
@@ -377,7 +377,7 @@ export default async function HomePage() {
           <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
             <div>
               <div className="flex items-center gap-2.5">
-                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#CB997E] text-[#2B211B]">
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#774936] text-white">
                   <Truck className="h-4 w-4" strokeWidth={2.4} />
                 </span>
                 <span className="font-display text-lg font-extrabold text-[#2B211B]">
@@ -397,18 +397,18 @@ export default async function HomePage() {
               <div className="mt-3 flex flex-col gap-2 text-sm">
                 <a
                   href={telHref}
-                  className="inline-flex items-center gap-2 font-medium text-[#2B211B] transition hover:text-[#8E5D43]"
+                  className="inline-flex items-center gap-2 font-medium text-[#2B211B] transition hover:text-[#774936]"
                 >
-                  <Phone className="h-4 w-4 text-[#8E5D43]" />
+                  <Phone className="h-4 w-4 text-[#774936]" />
                   {phone}
                 </a>
                 <a
                   href={defaultWaUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 font-medium text-[#2B211B] transition hover:text-[#8E5D43]"
+                  className="inline-flex items-center gap-2 font-medium text-[#2B211B] transition hover:text-[#774936]"
                 >
-                  <MessageCircle className="h-4 w-4 text-[#8E5D43]" />
+                  <MessageCircle className="h-4 w-4 text-[#774936]" />
                   Chat on WhatsApp
                 </a>
               </div>
@@ -433,7 +433,7 @@ export default async function HomePage() {
             </p>
             <Link
               href="/owner"
-              className="inline-flex items-center gap-1.5 text-[#6E5D52] transition hover:text-[#8E5D43]"
+              className="inline-flex items-center gap-1.5 text-[#6E5D52] transition hover:text-[#774936]"
             >
               <Lock className="h-3.5 w-3.5" />
               Owner Login

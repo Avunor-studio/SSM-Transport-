@@ -96,12 +96,12 @@ export function ParallaxBackdrop3D({
       {/* Light Grey / White / Gold Architectural Scrim */}
       <div className={`absolute inset-0 ${overlayClassName}`} />
 
-      {/* Subtle Terracotta & Sand Depth Accent */}
+      {/* Subtle Espresso & Sand Depth Accent */}
       <div
-        className="absolute inset-0 opacity-35"
+        className="absolute inset-0 opacity-30"
         style={{
           backgroundImage:
-            "radial-gradient(circle at 80% 20%, rgba(203, 153, 126, 0.35), transparent 45%), radial-gradient(circle at 15% 85%, rgba(227, 213, 202, 0.70), transparent 50%)",
+            "radial-gradient(circle at 80% 20%, rgba(119, 73, 54, 0.25), transparent 45%), radial-gradient(circle at 15% 85%, rgba(227, 213, 202, 0.70), transparent 50%)",
         }}
       />
     </div>
