@@ -21,6 +21,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import type { Material } from "@/lib/materials";
+import { SsmLogo } from "@/components/SsmLogo";
 
 interface OwnerDashboardProps {
   initialMaterials: Material[];
@@ -433,9 +434,7 @@ export default function OwnerDashboard({
       <header className="sticky top-0 z-30 border-b border-[#D6C7BC] bg-white/95 backdrop-blur-md">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#774936] text-white shadow-sm">
-              <Truck className="h-5 w-5" />
-            </div>
+            <SsmLogo size="md" className="shadow-sm" />
             <div className="min-w-0">
               <h1 className="font-display text-base sm:text-lg font-bold tracking-tight text-[#2B211B] truncate">
                 SSM Owner Dashboard

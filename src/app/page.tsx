@@ -15,6 +15,7 @@ import { InteractiveMaterialsSection } from "@/components/InteractiveMaterialsSe
 import { MotionGallery3D } from "@/components/MotionGallery3D";
 import { ParallaxBackdrop3D } from "@/components/ParallaxBackdrop3D";
 import { QuoteForm } from "@/components/QuoteForm";
+import { SsmLogo } from "@/components/SsmLogo";
 
 export const instant = false;
 
@@ -102,9 +103,7 @@ export default async function HomePage() {
       <header className="sticky top-0 z-50 border-b border-[#D6C7BC] bg-white/95 shadow-xs backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           <a href="#home" className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#774936] text-white shadow-sm shadow-[#774936]/30">
-              <Truck className="h-5 w-5" strokeWidth={2.3} />
-            </span>
+            <SsmLogo size="md" className="shadow-sm shadow-[#774936]/30" />
             <span className="font-display text-lg font-extrabold tracking-tight text-[#2B211B]">
               {companyName}
             </span>
@@ -377,9 +376,7 @@ export default async function HomePage() {
           <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
             <div>
               <div className="flex items-center gap-2.5">
-                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#774936] text-white">
-                  <Truck className="h-4 w-4" strokeWidth={2.4} />
-                </span>
+                <SsmLogo size="sm" />
                 <span className="font-display text-lg font-extrabold text-[#2B211B]">
                   {companyName}
                 </span>
