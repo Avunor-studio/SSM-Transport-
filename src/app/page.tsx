@@ -101,10 +101,10 @@ export default async function HomePage() {
 
       {/* Sticky Navbar */}
       <header className="sticky top-0 z-50 border-b border-[#D6C7BC] bg-white/95 shadow-xs backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-          <a href="#home" className="flex items-center gap-2.5">
-            <SsmLogo size="md" className="shadow-sm shadow-[#774936]/30" />
-            <span className="font-display text-lg font-extrabold tracking-tight text-[#2B211B]">
+        <div className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+          <a href="#home" className="flex items-center gap-3">
+            <SsmLogo size="md" className="shadow-sm shadow-[#774936]/20" />
+            <span className="font-display text-xl font-extrabold tracking-tight text-[#2B211B]">
               {companyName}
             </span>
           </a>
@@ -156,9 +156,12 @@ export default async function HomePage() {
 
           <div className="relative mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-24">
             <div className="max-w-2xl">
-              <div className="inline-flex items-center gap-2 rounded-full border border-[#774936]/35 bg-[#EFE5DD]/95 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-wider text-[#774936] shadow-xs backdrop-blur-sm">
-                <span className="h-2 w-2 rounded-full bg-[#774936]" />
-                Direct Quarry &amp; Yard Supply • {formattedUpdated}
+              <div className="flex flex-wrap items-center gap-4">
+                <SsmLogo size="xl" className="shadow-md" />
+                <div className="inline-flex items-center gap-2 rounded-full border border-[#774936]/35 bg-[#EFE5DD]/95 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-wider text-[#774936] shadow-xs backdrop-blur-sm">
+                  <span className="h-2 w-2 rounded-full bg-[#774936]" />
+                  Direct Quarry &amp; Yard Supply • {formattedUpdated}
+                </div>
               </div>
 
               <h1 className="mt-5 font-display text-4xl font-extrabold leading-[1.08] tracking-tight text-[#2B211B] sm:text-5xl lg:text-6xl">
@@ -375,9 +378,9 @@ export default async function HomePage() {
         <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
             <div>
-              <div className="flex items-center gap-2.5">
-                <SsmLogo size="sm" />
-                <span className="font-display text-lg font-extrabold text-[#2B211B]">
+              <div className="flex items-center gap-3.5">
+                <SsmLogo size="lg" />
+                <span className="font-display text-xl font-extrabold text-[#2B211B]">
                   {companyName}
                 </span>
               </div>
