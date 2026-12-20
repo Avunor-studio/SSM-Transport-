@@ -2,6 +2,8 @@ import { promises as fs } from "fs";
 import path from "path";
 import crypto from "crypto";
 
+export type MaterialCategory = "sand" | "aggregate" | "masonry" | "other";
+
 export interface MaterialVariant {
   id: string;
   name: string;
@@ -18,6 +20,7 @@ export interface Material {
   unit: string;
   price: number;
   updatedAt: string;
+  category?: MaterialCategory;
   variants?: MaterialVariant[];
 }
 
@@ -27,8 +30,63 @@ export interface MaterialUpdate {
   unit: string;
 }
 
+export interface CreateMaterialInput {
+  mode: "material" | "variant";
+  parentId?: string;
+  name: string;
+  subtitle: string;
+  unit: string;
+  price: number;
+  category?: MaterialCategory;
+}
+
 const DATA_DIR = path.join(process.cwd(), "data");
 const MATERIALS_FILE = path.join(DATA_DIR, "materials.json");
+
+function slugify(value: string): string {
+  const base = value
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+  return base || "item";
+}
+
+function collectAllIds(materials: Material[]): Set<string> {
+  const ids = new Set<string>();
+  for (const m of materials) {
+    ids.add(m.id);
+    for (const v of m.variants ?? []) {
+      ids.add(v.id);
+    }
+  }
+  return ids;
+}
+
+function makeUniqueId(baseSlug: string, existingIds: Set<string>): string {
+  if (!existingIds.has(baseSlug)) return baseSlug;
+  let suffix = 2;
+  while (existingIds.has(`${baseSlug}-${suffix}`)) {
+    suffix += 1;
+  }
+  return `${baseSlug}-${suffix}`;
+}
+
+async function writeMaterialsAtomically(materials: Material[]): Promise<void> {
+  await fs.mkdir(DATA_DIR, { recursive: true });
+  const tmpFile = path.join(
+    DATA_DIR,
+    `.materials.${process.pid}.${crypto.randomBytes(6).toString("hex")}.tmp`
+  );
+  const payload = JSON.stringify(materials, null, 2) + "\n";
+  await fs.writeFile(tmpFile, payload, "utf8");
+  try {
+    await fs.rename(tmpFile, MATERIALS_FILE);
+  } catch (err) {
+    await fs.unlink(tmpFile).catch(() => {});
+    throw err;
+  }
+}
 
 export async function getMaterials(): Promise<Material[]> {
   const raw = await fs.readFile(MATERIALS_FILE, "utf8");
@@ -47,17 +105,11 @@ export async function updateMaterialPrices(
   }
 
   const materials = await getMaterials();
-  const topIds = new Set(materials.map((m) => m.id));
-  const variantIds = new Set<string>();
-  for (const m of materials) {
-    for (const v of m.variants ?? []) {
-      variantIds.add(v.id);
-    }
-  }
+  const existingIds = collectAllIds(materials);
 
   const updateMap = new Map<string, { price: number; unit: string }>();
   for (const update of updates) {
-    if (!topIds.has(update.id) && !variantIds.has(update.id)) {
+    if (!existingIds.has(update.id)) {
       throw new Error(`Unknown material id: ${update.id}`);
     }
     if (
@@ -118,20 +170,147 @@ export async function updateMaterialPrices(
     };
   });
 
-  // Atomic write: write to temp file in same directory, then rename.
-  await fs.mkdir(DATA_DIR, { recursive: true });
-  const tmpFile = path.join(
-    DATA_DIR,
-    `.materials.${process.pid}.${crypto.randomBytes(6).toString("hex")}.tmp`
-  );
-  const payload = JSON.stringify(updated, null, 2) + "\n";
-  await fs.writeFile(tmpFile, payload, "utf8");
-  try {
-    await fs.rename(tmpFile, MATERIALS_FILE);
-  } catch (err) {
-    await fs.unlink(tmpFile).catch(() => {});
-    throw err;
+  await writeMaterialsAtomically(updated);
+  return updated;
+}
+
+export async function addMaterialItem(
+  input: CreateMaterialInput
+): Promise<Material[]> {
+  const name = input.name.trim();
+  const subtitle = input.subtitle.trim();
+  const unit = input.unit.trim();
+  const price = input.price;
+
+  if (!name) throw new Error("Item name is required");
+  if (!unit) throw new Error("Unit is required");
+  if (typeof price !== "number" || !Number.isFinite(price) || price <= 0) {
+    throw new Error("Price must be a positive number");
   }
 
+  const materials = await getMaterials();
+  const existingIds = collectAllIds(materials);
+  const now = new Date().toISOString();
+
+  if (input.mode === "variant") {
+    const parentId = input.parentId?.trim();
+    if (!parentId) {
+      throw new Error("Parent material is required for a variant");
+    }
+    const parent = materials.find((m) => m.id === parentId);
+    if (!parent) {
+      throw new Error(`Unknown material id: ${parentId}`);
+    }
+
+    const variantId = makeUniqueId(
+      `${parent.id}-${slugify(name)}`,
+      existingIds
+    );
+    const newVariant: MaterialVariant = {
+      id: variantId,
+      name,
+      subtitle: subtitle || `${parent.name} • ${unit}`,
+      unit,
+      price,
+      updatedAt: now,
+    };
+
+    const updated = materials.map((m) => {
+      if (m.id !== parentId) return m;
+      const baseVariants: MaterialVariant[] =
+        m.variants && m.variants.length > 0
+          ? m.variants
+          : [
+              {
+                id: makeUniqueId(`${m.id}-standard`, existingIds),
+                name: m.name,
+                subtitle: m.subtitle,
+                unit: m.unit,
+                price: m.price,
+                updatedAt: m.updatedAt,
+              },
+            ];
+      return {
+        ...m,
+        updatedAt: now,
+        variants: [...baseVariants, newVariant],
+      };
+    });
+
+    await writeMaterialsAtomically(updated);
+    return updated;
+  }
+
+  const newId = makeUniqueId(slugify(name), existingIds);
+  const category: MaterialCategory =
+    input.category &&
+    ["sand", "aggregate", "masonry", "other"].includes(input.category)
+      ? input.category
+      : "other";
+
+  const newMaterial: Material = {
+    id: newId,
+    name,
+    subtitle: subtitle || `Direct quarry & yard supply • ${unit}`,
+    unit,
+    price,
+    updatedAt: now,
+    category,
+  };
+
+  const updated = [...materials, newMaterial];
+  await writeMaterialsAtomically(updated);
+  return updated;
+}
+
+export async function deleteMaterialItem(id: string): Promise<Material[]> {
+  const targetId = id.trim();
+  if (!targetId) {
+    throw new Error("Material id is required");
+  }
+
+  const materials = await getMaterials();
+  const isTopLevel = materials.some((m) => m.id === targetId);
+
+  if (isTopLevel) {
+    if (materials.length <= 1) {
+      throw new Error("At least one material must remain on the storefront");
+    }
+    const updated = materials.filter((m) => m.id !== targetId);
+    await writeMaterialsAtomically(updated);
+    return updated;
+  }
+
+  let foundVariant = false;
+  const updated = materials.map((m) => {
+    if (!m.variants || m.variants.length === 0) return m;
+    if (!m.variants.some((v) => v.id === targetId)) return m;
+    foundVariant = true;
+    const remaining = m.variants.filter((v) => v.id !== targetId);
+    if (remaining.length === 0) {
+      return {
+        id: m.id,
+        name: m.name,
+        subtitle: m.subtitle,
+        unit: m.unit,
+        price: m.price,
+        updatedAt: new Date().toISOString(),
+        ...(m.category ? { category: m.category } : {}),
+      };
+    }
+    return {
+      ...m,
+      price: remaining[0].price,
+      unit: remaining[0].unit,
+      updatedAt: new Date().toISOString(),
+      variants: remaining,
+    };
+  });
+
+  if (!foundVariant) {
+    throw new Error(`Unknown material id: ${targetId}`);
+  }
+
+  await writeMaterialsAtomically(updated);
   return updated;
 }

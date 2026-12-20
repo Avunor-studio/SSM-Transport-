@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { ShieldCheck } from "lucide-react";
-import type { Material } from "@/lib/materials";
+import type { Material, MaterialCategory } from "@/lib/materials";
 import { MaterialCard } from "@/components/MaterialCard";
 
 interface InteractiveMaterialsSectionProps {
@@ -11,21 +11,19 @@ interface InteractiveMaterialsSectionProps {
   formattedUpdated: string;
 }
 
-type CategoryFilter = "all" | "sand" | "aggregate" | "masonry";
+type CategoryFilter = "all" | MaterialCategory;
 
-const filterTabs: { id: CategoryFilter; label: string }[] = [
-  { id: "all", label: "All Materials (5)" },
-  { id: "sand", label: "M-Sand & P-Sand" },
-  { id: "aggregate", label: "Gravel & Aggregates" },
-  { id: "masonry", label: "Bricks & Cement" },
-];
+function resolveCategory(material: Material): MaterialCategory {
+  if (material.category) return material.category;
+  if (material.id === "m-sand" || material.id === "p-sand") return "sand";
+  if (material.id === "gravel") return "aggregate";
+  if (material.id === "bricks" || material.id === "cement") return "masonry";
+  return "other";
+}
 
-function matchesFilter(id: string, filter: CategoryFilter): boolean {
+function matchesFilter(material: Material, filter: CategoryFilter): boolean {
   if (filter === "all") return true;
-  if (filter === "sand") return id === "m-sand" || id === "p-sand";
-  if (filter === "aggregate") return id === "gravel";
-  if (filter === "masonry") return id === "bricks" || id === "cement";
-  return true;
+  return resolveCategory(material) === filter;
 }
 
 export function InteractiveMaterialsSection({
@@ -35,8 +33,21 @@ export function InteractiveMaterialsSection({
 }: InteractiveMaterialsSectionProps) {
   const [activeFilter, setActiveFilter] = useState<CategoryFilter>("all");
 
+  const filterTabs = useMemo<{ id: CategoryFilter; label: string }[]>(() => {
+    const tabs: { id: CategoryFilter; label: string }[] = [
+      { id: "all", label: `All Materials (${materials.length})` },
+      { id: "sand", label: "M-Sand & P-Sand" },
+      { id: "aggregate", label: "Gravel & Aggregates" },
+      { id: "masonry", label: "Bricks & Cement" },
+    ];
+    if (materials.some((m) => resolveCategory(m) === "other")) {
+      tabs.push({ id: "other", label: "Other Supplies" });
+    }
+    return tabs;
+  }, [materials]);
+
   const filtered = useMemo(
-    () => materials.filter((m) => matchesFilter(m.id, activeFilter)),
+    () => materials.filter((m) => matchesFilter(m, activeFilter)),
     [materials, activeFilter]
   );
 
