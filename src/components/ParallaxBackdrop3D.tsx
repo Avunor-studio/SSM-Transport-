@@ -11,7 +11,7 @@ interface ParallaxBackdrop3DProps {
 export function ParallaxBackdrop3D({
   src,
   alt,
-  overlayClassName = "bg-gradient-to-r from-[#F3F4F6]/95 via-white/85 to-white/45",
+  overlayClassName = "bg-gradient-to-r from-[#E3D5CA]/95 via-[#F7F2EE]/85 to-white/40",
 }: ParallaxBackdrop3DProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [transform, setTransform] = useState({
@@ -96,12 +96,12 @@ export function ParallaxBackdrop3D({
       {/* Light Grey / White / Gold Architectural Scrim */}
       <div className={`absolute inset-0 ${overlayClassName}`} />
 
-      {/* Subtle Gold & White Depth Accent */}
+      {/* Subtle Terracotta & Sand Depth Accent */}
       <div
         className="absolute inset-0 opacity-35"
         style={{
           backgroundImage:
-            "radial-gradient(circle at 80% 20%, rgba(212, 175, 55, 0.30), transparent 45%), radial-gradient(circle at 15% 85%, rgba(255, 255, 255, 0.65), transparent 50%)",
+            "radial-gradient(circle at 80% 20%, rgba(203, 153, 126, 0.35), transparent 45%), radial-gradient(circle at 15% 85%, rgba(227, 213, 202, 0.70), transparent 50%)",
         }}
       />
     </div>

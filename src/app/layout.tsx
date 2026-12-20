@@ -24,7 +24,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${inter.variable} ${spaceGrotesk.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-[#F3F4F6] text-neutral-900 font-sans">
+      <body className="min-h-full flex flex-col bg-[#E3D5CA] text-[#2B211B] font-sans">
         {children}
       </body>
     </html>

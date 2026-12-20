@@ -302,18 +302,18 @@ export default function OwnerDashboard({
 
   if (!authenticated) {
     return (
-      <div className="min-h-screen bg-[#F3F4F6] text-neutral-900 flex flex-col">
-        {/* Subtle top gold accent stripe */}
-        <div className="h-1 w-full bg-gradient-to-r from-[#B8860B] via-[#D4AF37] to-[#E5C158]" />
+      <div className="min-h-screen bg-[#E3D5CA] text-[#2B211B] flex flex-col">
+        {/* Subtle top terracotta accent stripe */}
+        <div className="h-1 w-full bg-gradient-to-r from-[#A5755B] via-[#CB997E] to-[#DFB8A2]" />
 
         <div className="flex-1 flex items-center justify-center px-4 py-12 relative overflow-hidden">
           {/* Background grid texture */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 opacity-[0.45]"
+            className="pointer-events-none absolute inset-0 opacity-[0.35]"
             style={{
               backgroundImage:
-                "linear-gradient(to right, #e5e7eb 1px, transparent 1px), linear-gradient(to bottom, #e5e7eb 1px, transparent 1px)",
+                "linear-gradient(to right, #d6c7bc 1px, transparent 1px), linear-gradient(to bottom, #d6c7bc 1px, transparent 1px)",
               backgroundSize: "40px 40px",
             }}
           />
@@ -321,28 +321,28 @@ export default function OwnerDashboard({
           <div className="relative w-full max-w-md">
             {/* Brand Header */}
             <div className="flex flex-col items-center text-center mb-8">
-              <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-[#FAF6E8] border border-[#D4AF37]/40 text-[#9A7209] mb-4 shadow-md shadow-[#D4AF37]/10">
+              <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-[#F5EBE2] border border-[#CB997E]/60 text-[#8E5D43] mb-4 shadow-md shadow-[#CB997E]/15">
                 <Lock className="h-7 w-7" />
               </div>
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#9A7209] mb-1.5">
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#8E5D43] mb-1.5">
                 SSM Transport
               </p>
-              <h1 className="font-display text-3xl font-bold tracking-tight text-neutral-900">
+              <h1 className="font-display text-3xl font-bold tracking-tight text-[#2B211B]">
                 Owner Login
               </h1>
-              <p className="mt-2 text-sm text-neutral-600 max-w-xs">
+              <p className="mt-2 text-sm text-[#5C4D43] max-w-xs">
                 Enter your owner password to manage live bulk pricing for
                 materials.
               </p>
             </div>
 
             {/* Login Card */}
-            <div className="rounded-2xl bg-white border border-neutral-200 p-6 sm:p-8 shadow-xl shadow-neutral-900/5">
+            <div className="rounded-2xl bg-white border border-[#D6C7BC] p-6 sm:p-8 shadow-xl shadow-[#2B211B]/5">
               <form onSubmit={handleLogin} className="space-y-5" noValidate>
                 <div>
                   <label
                     htmlFor="owner-password"
-                    className="block text-xs font-semibold uppercase tracking-wider text-neutral-700 mb-2"
+                    className="block text-xs font-semibold uppercase tracking-wider text-[#4A3B32] mb-2"
                   >
                     Owner Password
                   </label>
@@ -358,17 +358,17 @@ export default function OwnerDashboard({
                       autoComplete="current-password"
                       autoFocus
                       placeholder="Enter password"
-                      className={`w-full rounded-lg bg-[#F9FAFB] border px-4 py-3 pr-11 text-sm text-neutral-900 placeholder:text-neutral-400 outline-none transition-colors ${
+                      className={`w-full rounded-lg bg-[#F7F2EE] border px-4 py-3 pr-11 text-sm text-[#2B211B] placeholder:text-[#9B8B80] outline-none transition-colors ${
                         loginError
                           ? "border-red-500 focus:border-red-500 focus:ring-2 focus:ring-red-500/20"
-                          : "border-neutral-300 focus:border-[#D4AF37] focus:bg-white focus:ring-2 focus:ring-[#D4AF37]/25"
+                          : "border-[#D6C7BC] focus:border-[#CB997E] focus:bg-white focus:ring-2 focus:ring-[#CB997E]/30"
                       }`}
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword((prev) => !prev)}
                       aria-label={showPassword ? "Hide password" : "Show password"}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-[#9A7209] transition-colors cursor-pointer"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-[#8E7D72] hover:text-[#8E5D43] transition-colors cursor-pointer"
                     >
                       {showPassword ? (
                         <EyeOff className="h-4.5 w-4.5" />
@@ -392,7 +392,7 @@ export default function OwnerDashboard({
                 <button
                   type="submit"
                   disabled={isLoggingIn}
-                  className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-[#D4AF37] hover:bg-[#C59B27] disabled:bg-[#D4AF37]/60 disabled:cursor-not-allowed px-4 py-3 text-sm font-bold text-neutral-950 transition-colors cursor-pointer shadow-md shadow-[#D4AF37]/20"
+                  className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-[#CB997E] hover:bg-[#B88469] disabled:bg-[#CB997E]/60 disabled:cursor-not-allowed px-4 py-3 text-sm font-bold text-[#2B211B] transition-colors cursor-pointer shadow-md shadow-[#CB997E]/25"
                 >
                   {isLoggingIn ? (
                     <>
@@ -408,10 +408,10 @@ export default function OwnerDashboard({
                 </button>
               </form>
 
-              <div className="mt-6 pt-5 border-t border-neutral-200 flex justify-center">
+              <div className="mt-6 pt-5 border-t border-[#E3D5CA] flex justify-center">
                 <Link
                   href="/"
-                  className="inline-flex items-center gap-2 text-sm font-medium text-neutral-500 hover:text-[#9A7209] transition-colors"
+                  className="inline-flex items-center gap-2 text-sm font-medium text-[#6E5D52] hover:text-[#8E5D43] transition-colors"
                 >
                   <ArrowLeft className="h-4 w-4" />
                   <span>Back to Public Website</span>
@@ -425,22 +425,22 @@ export default function OwnerDashboard({
   }
 
   return (
-    <div className="min-h-screen bg-[#F3F4F6] text-neutral-900 flex flex-col">
+    <div className="min-h-screen bg-[#E3D5CA] text-[#2B211B] flex flex-col">
       {/* Accent bar */}
-      <div className="h-1 w-full bg-gradient-to-r from-[#B8860B] via-[#D4AF37] to-[#E5C158]" />
+      <div className="h-1 w-full bg-gradient-to-r from-[#A5755B] via-[#CB997E] to-[#DFB8A2]" />
 
       {/* Top Header */}
-      <header className="sticky top-0 z-30 border-b border-neutral-200 bg-white/95 backdrop-blur-md">
+      <header className="sticky top-0 z-30 border-b border-[#D6C7BC] bg-white/95 backdrop-blur-md">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#D4AF37] text-neutral-950 shadow-sm">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#CB997E] text-[#2B211B] shadow-sm">
               <Truck className="h-5 w-5" />
             </div>
             <div className="min-w-0">
-              <h1 className="font-display text-base sm:text-lg font-bold tracking-tight text-neutral-900 truncate">
+              <h1 className="font-display text-base sm:text-lg font-bold tracking-tight text-[#2B211B] truncate">
                 SSM Owner Dashboard
               </h1>
-              <p className="hidden sm:block text-xs text-neutral-500">
+              <p className="hidden sm:block text-xs text-[#6E5D52]">
                 Daily Bulk Price Control Panel
               </p>
             </div>
@@ -449,7 +449,7 @@ export default function OwnerDashboard({
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-300 bg-neutral-100 hover:border-[#D4AF37] hover:text-[#9A7209] px-3 py-2 text-xs sm:text-sm font-medium text-neutral-800 transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#D6C7BC] bg-[#F7F2EE] hover:border-[#CB997E] hover:text-[#8E5D43] px-3 py-2 text-xs sm:text-sm font-medium text-[#2B211B] transition-colors"
             >
               <ExternalLink className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
               <span className="hidden sm:inline">View Live Site</span>
@@ -460,7 +460,7 @@ export default function OwnerDashboard({
               type="button"
               onClick={handleLogout}
               disabled={isLoggingOut}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-300 bg-neutral-100 hover:border-red-300 hover:bg-red-50 hover:text-red-700 disabled:opacity-60 px-3 py-2 text-xs sm:text-sm font-medium text-neutral-800 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#D6C7BC] bg-[#F7F2EE] hover:border-red-300 hover:bg-red-50 hover:text-red-700 disabled:opacity-60 px-3 py-2 text-xs sm:text-sm font-medium text-[#2B211B] transition-colors cursor-pointer"
             >
               {isLoggingOut ? (
                 <Loader2 className="h-3.5 w-3.5 sm:h-4 sm:w-4 animate-spin" />
@@ -478,14 +478,14 @@ export default function OwnerDashboard({
         {/* Page Heading & Save Toolbar */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
           <div>
-            <div className="inline-flex items-center gap-2 rounded-full bg-[#FAF6E8] border border-[#D4AF37]/40 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-[#8A6300] mb-3">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#D4AF37]" />
+            <div className="inline-flex items-center gap-2 rounded-full bg-[#F5EBE2] border border-[#CB997E]/50 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-[#7A4B33] mb-3">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#CB997E]" />
               Live Pricing Control
             </div>
-            <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-neutral-900">
+            <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#2B211B]">
               Material Prices
             </h2>
-            <p className="mt-1 text-sm text-neutral-600">
+            <p className="mt-1 text-sm text-[#5C4D43]">
               Update prices or units below. Changes appear immediately on the
               public website once saved.
             </p>
@@ -493,8 +493,8 @@ export default function OwnerDashboard({
 
           <div className="flex flex-wrap items-center gap-2.5">
             {hasDirtyChanges && (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FAF6E8] border border-[#D4AF37]/50 px-3 py-1.5 text-xs font-semibold text-[#8A6300]">
-                <span className="h-2 w-2 rounded-full bg-[#D4AF37] animate-pulse" />
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F5EBE2] border border-[#CB997E]/60 px-3 py-1.5 text-xs font-semibold text-[#7A4B33]">
+                <span className="h-2 w-2 rounded-full bg-[#CB997E] animate-pulse" />
                 {dirtyIds.size} unsaved {dirtyIds.size === 1 ? "change" : "changes"}
               </span>
             )}
@@ -504,7 +504,7 @@ export default function OwnerDashboard({
                 type="button"
                 onClick={handleReset}
                 disabled={isSaving}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-300 bg-white hover:border-neutral-400 hover:text-neutral-900 disabled:opacity-50 px-3.5 py-2.5 text-sm font-medium text-neutral-700 transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[#D6C7BC] bg-white hover:border-[#CB997E] hover:text-[#2B211B] disabled:opacity-50 px-3.5 py-2.5 text-sm font-medium text-[#4A3B32] transition-colors cursor-pointer"
               >
                 <RotateCcw className="h-4 w-4" />
                 <span>Reset</span>
@@ -515,7 +515,7 @@ export default function OwnerDashboard({
               type="button"
               onClick={handleSaveAll}
               disabled={isSaving || !hasDirtyChanges}
-              className="inline-flex items-center gap-2 rounded-lg bg-[#D4AF37] hover:bg-[#C59B27] disabled:bg-neutral-200 disabled:text-neutral-400 disabled:cursor-not-allowed px-5 py-2.5 text-sm font-bold text-neutral-950 transition-colors cursor-pointer shadow-md shadow-[#D4AF37]/20 disabled:shadow-none"
+              className="inline-flex items-center gap-2 rounded-lg bg-[#CB997E] hover:bg-[#B88469] disabled:bg-[#D6C7BC] disabled:text-[#6E5D52] disabled:cursor-not-allowed px-5 py-2.5 text-sm font-bold text-[#2B211B] transition-colors cursor-pointer shadow-md shadow-[#CB997E]/25 disabled:shadow-none"
             >
               {isSaving ? (
                 <>
@@ -533,10 +533,10 @@ export default function OwnerDashboard({
         </div>
 
         {/* Desktop Table */}
-        <div className="hidden lg:block rounded-2xl border border-neutral-200 bg-white overflow-hidden shadow-lg shadow-neutral-900/5">
+        <div className="hidden lg:block rounded-2xl border border-[#D6C7BC] bg-white overflow-hidden shadow-lg shadow-[#2B211B]/5">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-neutral-200 bg-[#F9FAFB] text-xs font-semibold uppercase tracking-wider text-neutral-500">
+              <tr className="border-b border-[#E3D5CA] bg-[#F7F2EE] text-xs font-semibold uppercase tracking-wider text-[#6E5D52]">
                 <th className="py-3.5 px-6">Material</th>
                 <th className="py-3.5 px-4 w-44">Price (₹)</th>
                 <th className="py-3.5 px-4 w-44">Unit</th>
@@ -544,7 +544,7 @@ export default function OwnerDashboard({
                 <th className="py-3.5 px-6 w-52">Last Updated</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-neutral-200">
+            <tbody className="divide-y divide-[#E3D5CA]">
               {materials.map((material) => {
                 const draft = drafts[material.id] ?? {
                   price: String(material.price),
@@ -559,23 +559,23 @@ export default function OwnerDashboard({
                     key={material.id}
                     className={`transition-colors ${
                       isDirty
-                        ? "bg-[#FAF6E8]/70"
-                        : "hover:bg-[#F9FAFB]"
+                        ? "bg-[#F5EBE2]/70"
+                        : "hover:bg-[#F7F2EE]"
                     }`}
                   >
                     <td className="py-4 px-6">
                       <div className="flex items-center gap-2.5">
                         <span
                           className={`h-2 w-2 rounded-full shrink-0 ${
-                            isDirty ? "bg-[#D4AF37]" : "bg-neutral-300"
+                            isDirty ? "bg-[#CB997E]" : "bg-[#D6C7BC]"
                           }`}
                           title={isDirty ? "Modified" : "Unchanged"}
                         />
                         <div>
-                          <div className="font-display text-base font-bold text-neutral-900">
+                          <div className="font-display text-base font-bold text-[#2B211B]">
                             {material.name}
                           </div>
-                          <div className="text-xs text-neutral-500">
+                          <div className="text-xs text-[#6E5D52]">
                             {material.subtitle}
                           </div>
                         </div>
@@ -584,7 +584,7 @@ export default function OwnerDashboard({
 
                     <td className="py-4 px-4">
                       <div className="relative">
-                        <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm font-semibold text-[#9A7209]">
+                        <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm font-semibold text-[#8E5D43]">
                           ₹
                         </span>
                         <input
@@ -597,12 +597,12 @@ export default function OwnerDashboard({
                           onChange={(e) =>
                             updateDraft(material.id, "price", e.target.value)
                           }
-                          className={`w-full rounded-lg bg-[#F9FAFB] border pl-7 pr-3 py-2 text-sm font-mono font-semibold text-neutral-900 outline-none transition-colors ${
+                          className={`w-full rounded-lg bg-[#F7F2EE] border pl-7 pr-3 py-2 text-sm font-mono font-semibold text-[#2B211B] outline-none transition-colors ${
                             rowErr?.price
                               ? "border-red-500 focus:border-red-500 focus:ring-2 focus:ring-red-500/20"
                               : isDirty
-                                ? "border-[#D4AF37] bg-white focus:border-[#B8860B] focus:ring-2 focus:ring-[#D4AF37]/25"
-                                : "border-neutral-300 focus:border-[#D4AF37] focus:bg-white focus:ring-2 focus:ring-[#D4AF37]/25"
+                                ? "border-[#CB997E] bg-white focus:border-[#A5755B] focus:ring-2 focus:ring-[#CB997E]/30"
+                                : "border-[#D6C7BC] focus:border-[#CB997E] focus:bg-white focus:ring-2 focus:ring-[#CB997E]/30"
                           }`}
                         />
                       </div>
@@ -622,12 +622,12 @@ export default function OwnerDashboard({
                           updateDraft(material.id, "unit", e.target.value)
                         }
                         placeholder="e.g. 1 Unit"
-                        className={`w-full rounded-lg bg-[#F9FAFB] border px-3 py-2 text-sm text-neutral-900 placeholder:text-neutral-400 outline-none transition-colors ${
+                        className={`w-full rounded-lg bg-[#F7F2EE] border px-3 py-2 text-sm text-[#2B211B] placeholder:text-[#9B8B80] outline-none transition-colors ${
                           rowErr?.unit
                             ? "border-red-500 focus:border-red-500 focus:ring-2 focus:ring-red-500/20"
                             : isDirty
-                              ? "border-[#D4AF37] bg-white focus:border-[#B8860B] focus:ring-2 focus:ring-[#D4AF37]/25"
-                              : "border-neutral-300 focus:border-[#D4AF37] focus:bg-white focus:ring-2 focus:ring-[#D4AF37]/25"
+                              ? "border-[#CB997E] bg-white focus:border-[#A5755B] focus:ring-2 focus:ring-[#CB997E]/30"
+                              : "border-[#D6C7BC] focus:border-[#CB997E] focus:bg-white focus:ring-2 focus:ring-[#CB997E]/30"
                         }`}
                       />
                       {rowErr?.unit && (
@@ -642,8 +642,8 @@ export default function OwnerDashboard({
                         <span
                           className={`inline-flex items-center rounded-lg border px-3 py-1.5 text-sm font-mono font-semibold ${
                             isDirty
-                              ? "bg-[#FAF6E8] border-[#D4AF37]/50 text-[#8A6300]"
-                              : "bg-[#F9FAFB] border-neutral-200 text-[#9A7209]"
+                              ? "bg-[#F5EBE2] border-[#CB997E]/60 text-[#7A4B33]"
+                              : "bg-[#F7F2EE] border-[#E3D5CA] text-[#8E5D43]"
                           }`}
                         >
                           {preview}
@@ -656,8 +656,8 @@ export default function OwnerDashboard({
                     </td>
 
                     <td className="py-4 px-6">
-                      <div className="flex items-center gap-1.5 text-xs text-neutral-500">
-                        <Clock className="h-3.5 w-3.5 shrink-0 text-neutral-400" />
+                      <div className="flex items-center gap-1.5 text-xs text-[#6E5D52]">
+                        <Clock className="h-3.5 w-3.5 shrink-0 text-[#8E7D72]" />
                         <span suppressHydrationWarning>
                           {formatTimestamp(material.updatedAt)}
                         </span>
@@ -686,21 +686,21 @@ export default function OwnerDashboard({
                 key={material.id}
                 className={`rounded-xl border p-4 sm:p-5 transition-colors shadow-sm ${
                   isDirty
-                    ? "bg-[#FAF6E8]/60 border-[#D4AF37]"
-                    : "bg-white border-neutral-200"
+                    ? "bg-[#F5EBE2]/70 border-[#CB997E]"
+                    : "bg-white border-[#D6C7BC]"
                 }`}
               >
                 <div className="flex items-start justify-between gap-3 mb-4">
                   <div>
-                    <h3 className="font-display text-lg font-bold text-neutral-900">
+                    <h3 className="font-display text-lg font-bold text-[#2B211B]">
                       {material.name}
                     </h3>
-                    <p className="text-xs text-neutral-500">
+                    <p className="text-xs text-[#6E5D52]">
                       {material.subtitle}
                     </p>
                   </div>
                   {isDirty && (
-                    <span className="shrink-0 rounded-full bg-[#FAF6E8] border border-[#D4AF37]/50 px-2.5 py-0.5 text-[11px] font-semibold text-[#8A6300]">
+                    <span className="shrink-0 rounded-full bg-[#F5EBE2] border border-[#CB997E]/60 px-2.5 py-0.5 text-[11px] font-semibold text-[#7A4B33]">
                       Edited
                     </span>
                   )}
@@ -710,12 +710,12 @@ export default function OwnerDashboard({
                   <div>
                     <label
                       htmlFor={`price-${material.id}`}
-                      className="block text-xs font-semibold uppercase tracking-wider text-neutral-600 mb-1.5"
+                      className="block text-xs font-semibold uppercase tracking-wider text-[#5C4D43] mb-1.5"
                     >
                       Price (₹)
                     </label>
                     <div className="relative">
-                      <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm font-semibold text-[#9A7209]">
+                      <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm font-semibold text-[#8E5D43]">
                         ₹
                       </span>
                       <input
@@ -728,10 +728,10 @@ export default function OwnerDashboard({
                         onChange={(e) =>
                           updateDraft(material.id, "price", e.target.value)
                         }
-                        className={`w-full rounded-lg bg-[#F9FAFB] border pl-7 pr-3 py-2.5 text-sm font-mono font-semibold text-neutral-900 outline-none transition-colors ${
+                        className={`w-full rounded-lg bg-[#F7F2EE] border pl-7 pr-3 py-2.5 text-sm font-mono font-semibold text-[#2B211B] outline-none transition-colors ${
                           rowErr?.price
                             ? "border-red-500 focus:border-red-500"
-                            : "border-neutral-300 focus:border-[#D4AF37] focus:bg-white"
+                            : "border-[#D6C7BC] focus:border-[#CB997E] focus:bg-white"
                         }`}
                       />
                     </div>
@@ -745,7 +745,7 @@ export default function OwnerDashboard({
                   <div>
                     <label
                       htmlFor={`unit-${material.id}`}
-                      className="block text-xs font-semibold uppercase tracking-wider text-neutral-600 mb-1.5"
+                      className="block text-xs font-semibold uppercase tracking-wider text-[#5C4D43] mb-1.5"
                     >
                       Unit
                     </label>
@@ -757,10 +757,10 @@ export default function OwnerDashboard({
                         updateDraft(material.id, "unit", e.target.value)
                       }
                       placeholder="e.g. 1 Unit"
-                      className={`w-full rounded-lg bg-[#F9FAFB] border px-3 py-2.5 text-sm text-neutral-900 placeholder:text-neutral-400 outline-none transition-colors ${
+                      className={`w-full rounded-lg bg-[#F7F2EE] border px-3 py-2.5 text-sm text-[#2B211B] placeholder:text-[#9B8B80] outline-none transition-colors ${
                         rowErr?.unit
                           ? "border-red-500 focus:border-red-500"
-                          : "border-neutral-300 focus:border-[#D4AF37] focus:bg-white"
+                          : "border-[#D6C7BC] focus:border-[#CB997E] focus:bg-white"
                       }`}
                     />
                     {rowErr?.unit && (
@@ -769,13 +769,13 @@ export default function OwnerDashboard({
                   </div>
                 </div>
 
-                <div className="mt-4 pt-3.5 border-t border-neutral-200 flex flex-wrap items-center justify-between gap-2">
+                <div className="mt-4 pt-3.5 border-t border-[#E3D5CA] flex flex-wrap items-center justify-between gap-2">
                   {preview ? (
                     <span
                       className={`inline-flex items-center rounded-lg border px-2.5 py-1 text-xs font-mono font-semibold ${
                         isDirty
-                          ? "bg-[#FAF6E8] border-[#D4AF37]/50 text-[#8A6300]"
-                          : "bg-[#F9FAFB] border-neutral-200 text-[#9A7209]"
+                          ? "bg-[#F5EBE2] border-[#CB997E]/60 text-[#7A4B33]"
+                          : "bg-[#F7F2EE] border-[#E3D5CA] text-[#8E5D43]"
                       }`}
                     >
                       {preview}
@@ -787,10 +787,10 @@ export default function OwnerDashboard({
                   )}
 
                   <span
-                    className="inline-flex items-center gap-1.5 text-xs text-neutral-500"
+                    className="inline-flex items-center gap-1.5 text-xs text-[#6E5D52]"
                     suppressHydrationWarning
                   >
-                    <Clock className="h-3.5 w-3.5 text-neutral-400" />
+                    <Clock className="h-3.5 w-3.5 text-[#8E7D72]" />
                     {formatTimestamp(material.updatedAt)}
                   </span>
                 </div>
@@ -800,9 +800,9 @@ export default function OwnerDashboard({
         </div>
 
         {/* Bottom hint */}
-        <p className="mt-5 text-xs text-neutral-500">
+        <p className="mt-5 text-xs text-[#5C4D43]">
           Tip: Prices use Indian numbering format (e.g.{" "}
-          <span className="font-mono text-neutral-700">₹5,500 / 1 Unit</span>) in
+          <span className="font-mono text-[#2B211B]">₹5,500 / 1 Unit</span>) in
           the live preview and on the public storefront.
         </p>
       </main>

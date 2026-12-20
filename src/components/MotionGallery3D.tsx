@@ -82,15 +82,15 @@ export function MotionGallery3D() {
     setActiveIndex((prev) => (prev + 1) % slides.length);
 
   return (
-    <section className="relative overflow-hidden border-b border-neutral-200 bg-gradient-to-b from-[#F3F4F6] via-white to-[#F3F4F6] py-16 sm:py-20">
+    <section className="relative overflow-hidden border-b border-[#D6C7BC] bg-gradient-to-b from-[#E3D5CA] via-[#F7F2EE] to-[#E3D5CA] py-16 sm:py-20">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
-            <p className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold uppercase tracking-[0.2em] text-[#9A7209]">
+            <p className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold uppercase tracking-[0.2em] text-[#8E5D43]">
               <Sparkles className="h-3.5 w-3.5" />
               3D Motion Material &amp; Fleet Showcase
             </p>
-            <h2 className="mt-2 font-display text-3xl font-extrabold tracking-tight text-neutral-900 sm:text-4xl">
+            <h2 className="mt-2 font-display text-3xl font-extrabold tracking-tight text-[#2B211B] sm:text-4xl">
               Real Materials. Real Lorries. In Motion.
             </h2>
           </div>
@@ -100,16 +100,16 @@ export function MotionGallery3D() {
               type="button"
               onClick={() => setIsPlaying((p) => !p)}
               aria-label={isPlaying ? "Pause 3D motion" : "Play 3D motion"}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-neutral-300 bg-white px-3.5 py-2 text-xs font-semibold text-neutral-700 shadow-xs transition hover:border-[#D4AF37] hover:text-neutral-900 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#D6C7BC] bg-white px-3.5 py-2 text-xs font-semibold text-[#4A3B32] shadow-xs transition hover:border-[#CB997E] hover:text-[#2B211B] cursor-pointer"
             >
               {isPlaying ? (
                 <>
-                  <Pause className="h-3.5 w-3.5 text-[#9A7209]" />
+                  <Pause className="h-3.5 w-3.5 text-[#9A664C]" />
                   <span>Pause</span>
                 </>
               ) : (
                 <>
-                  <Play className="h-3.5 w-3.5 text-[#9A7209]" />
+                  <Play className="h-3.5 w-3.5 text-[#9A664C]" />
                   <span>Play</span>
                 </>
               )}
@@ -118,7 +118,7 @@ export function MotionGallery3D() {
               type="button"
               onClick={goPrev}
               aria-label="Previous slide"
-              className="flex h-9 w-9 items-center justify-center rounded-xl border border-neutral-300 bg-white text-neutral-800 shadow-xs transition hover:border-[#D4AF37] hover:bg-[#FAF6E8] cursor-pointer"
+              className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#D6C7BC] bg-white text-[#2B211B] shadow-xs transition hover:border-[#CB997E] hover:bg-[#F5EBE2] cursor-pointer"
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
@@ -126,7 +126,7 @@ export function MotionGallery3D() {
               type="button"
               onClick={goNext}
               aria-label="Next slide"
-              className="flex h-9 w-9 items-center justify-center rounded-xl border border-neutral-300 bg-white text-neutral-800 shadow-xs transition hover:border-[#D4AF37] hover:bg-[#FAF6E8] cursor-pointer"
+              className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#D6C7BC] bg-white text-[#2B211B] shadow-xs transition hover:border-[#CB997E] hover:bg-[#F5EBE2] cursor-pointer"
             >
               <ChevronRight className="h-4 w-4" />
             </button>
@@ -169,8 +169,8 @@ export function MotionGallery3D() {
                   }}
                   className={`absolute w-[84%] max-w-[460px] overflow-hidden rounded-3xl border bg-white text-left shadow-2xl transition-all duration-700 ease-out cursor-pointer ${
                     isCenter
-                      ? "border-[#D4AF37] shadow-[#D4AF37]/20 ring-2 ring-[#D4AF37]/30"
-                      : "border-neutral-200/90 shadow-neutral-900/10"
+                      ? "border-[#CB997E] shadow-[#CB997E]/25 ring-2 ring-[#CB997E]/35"
+                      : "border-[#D6C7BC] shadow-[#2B211B]/10"
                   }`}
                 >
                   <div className="relative h-52 w-full overflow-hidden sm:h-64">
@@ -182,16 +182,16 @@ export function MotionGallery3D() {
                       }`}
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/15 to-transparent" />
-                    <span className="absolute left-4 top-4 rounded-full border border-[#D4AF37]/60 bg-white/95 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#8A6300] shadow-xs">
+                    <span className="absolute left-4 top-4 rounded-full border border-[#CB997E]/60 bg-[#F5EBE2]/95 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#7A4B33] shadow-xs">
                       {slide.tag}
                     </span>
                   </div>
 
                   <div className="p-5">
-                    <h3 className="font-display text-lg font-bold text-neutral-900 sm:text-xl">
+                    <h3 className="font-display text-lg font-bold text-[#2B211B] sm:text-xl">
                       {slide.title}
                     </h3>
-                    <p className="mt-1 text-xs leading-relaxed text-neutral-600 sm:text-sm">
+                    <p className="mt-1 text-xs leading-relaxed text-[#5C4D43] sm:text-sm">
                       {slide.subtitle}
                     </p>
                   </div>
@@ -211,8 +211,8 @@ export function MotionGallery3D() {
               aria-label={`Go to ${s.title}`}
               className={`h-2 rounded-full transition-all cursor-pointer ${
                 idx === activeIndex
-                  ? "w-7 bg-[#D4AF37]"
-                  : "w-2 bg-neutral-300 hover:bg-neutral-400"
+                  ? "w-7 bg-[#CB997E]"
+                  : "w-2 bg-[#C8B8AC] hover:bg-[#B09D90]"
               }`}
             />
           ))}

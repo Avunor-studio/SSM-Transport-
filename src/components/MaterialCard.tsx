@@ -121,27 +121,27 @@ export function MaterialCard({ material, whatsappNumber }: MaterialCardProps) {
       onMouseLeave={handleMouseLeave}
     >
       <article
-        className="relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-neutral-200 bg-white p-6 shadow-md shadow-neutral-900/5 transition-[transform,border-color,box-shadow] duration-200 ease-out hover:border-[#D4AF37] hover:shadow-xl hover:shadow-[#D4AF37]/15"
+        className="relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-[#D6C7BC] bg-white p-6 shadow-md shadow-[#2B211B]/5 transition-[transform,border-color,box-shadow] duration-200 ease-out hover:border-[#CB997E] hover:shadow-xl hover:shadow-[#CB997E]/20"
         style={{
           transform: `rotateX(${tilt.rotateX}deg) rotateY(${tilt.rotateY}deg)`,
           transformStyle: "preserve-3d",
         }}
       >
-        {/* Dynamic gold glare */}
+        {/* Dynamic terracotta glare */}
         <div
           className="pointer-events-none absolute inset-0 transition-opacity duration-200"
           style={{
             opacity: glare.opacity,
-            background: `radial-gradient(circle at ${glare.x}% ${glare.y}%, rgba(212, 175, 55, 0.25), transparent 60%)`,
+            background: `radial-gradient(circle at ${glare.x}% ${glare.y}%, rgba(203, 153, 126, 0.28), transparent 60%)`,
           }}
         />
 
-        {/* Top gold accent strip */}
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-[#D4AF37]/0 via-[#D4AF37] to-[#D4AF37]/0 opacity-80 transition-opacity group-hover:opacity-100" />
+        {/* Top terracotta accent strip */}
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-[#CB997E]/0 via-[#CB997E] to-[#CB997E]/0 opacity-85 transition-opacity group-hover:opacity-100" />
 
         {/* Real Material Photo Banner */}
         <div
-          className="relative -mx-6 -mt-6 mb-5 h-44 overflow-hidden border-b border-neutral-200"
+          className="relative -mx-6 -mt-6 mb-5 h-44 overflow-hidden border-b border-[#D6C7BC]"
           style={{ transform: "translateZ(14px)" }}
         >
           <img
@@ -150,14 +150,14 @@ export function MaterialCard({ material, whatsappNumber }: MaterialCardProps) {
             className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/15 to-transparent" />
-          <div className="absolute left-4 top-4 flex h-10 w-10 items-center justify-center rounded-xl border border-white/60 bg-white/90 text-[#9A7209] shadow-md backdrop-blur-sm">
+          <div className="absolute left-4 top-4 flex h-10 w-10 items-center justify-center rounded-xl border border-white/60 bg-white/95 text-[#8E5D43] shadow-md backdrop-blur-sm">
             <Icon className="h-5 w-5" strokeWidth={2} />
           </div>
           <div className="absolute right-4 top-4 flex items-center gap-1.5">
-            <span className="rounded-full bg-white/90 px-2.5 py-0.5 font-mono text-[11px] font-semibold tracking-wider text-neutral-700 backdrop-blur-sm">
+            <span className="rounded-full bg-white/90 px-2.5 py-0.5 font-mono text-[11px] font-semibold tracking-wider text-[#4A3B32] backdrop-blur-sm">
               {code}
             </span>
-            <span className="rounded-full border border-[#D4AF37]/50 bg-[#FAF6E8]/95 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-[#8A6300] backdrop-blur-sm">
+            <span className="rounded-full border border-[#CB997E]/50 bg-[#F5EBE2]/95 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-[#7A4B33] backdrop-blur-sm">
               {tag}
             </span>
           </div>
@@ -165,17 +165,17 @@ export function MaterialCard({ material, whatsappNumber }: MaterialCardProps) {
 
         {/* Name, subtitle & expandable spec */}
         <div className="relative mt-5" style={{ transform: "translateZ(16px)" }}>
-          <h3 className="font-display text-2xl font-bold tracking-tight text-neutral-900">
+          <h3 className="font-display text-2xl font-bold tracking-tight text-[#2B211B]">
             {material.name}
           </h3>
-          <p className="mt-1.5 text-sm leading-relaxed text-neutral-600">
+          <p className="mt-1.5 text-sm leading-relaxed text-[#5C4D43]">
             {material.subtitle}
           </p>
 
           <button
             type="button"
             onClick={() => setShowSpecs((v) => !v)}
-            className="mt-2.5 inline-flex items-center gap-1 text-xs font-semibold text-[#9A7209] transition hover:text-[#7A5905] cursor-pointer"
+            className="mt-2.5 inline-flex items-center gap-1 text-xs font-semibold text-[#8E5D43] transition hover:text-[#6E442E] cursor-pointer"
           >
             <span>{showSpecs ? "Hide specs" : "Specs & applications"}</span>
             <ChevronDown
@@ -186,7 +186,7 @@ export function MaterialCard({ material, whatsappNumber }: MaterialCardProps) {
           </button>
 
           {showSpecs && (
-            <p className="mt-2 rounded-xl border border-neutral-200 bg-[#F9FAFB] p-3 text-xs leading-relaxed text-neutral-600">
+            <p className="mt-2 rounded-xl border border-[#E3D5CA] bg-[#F7F2EE] p-3 text-xs leading-relaxed text-[#5C4D43]">
               {specs}
             </p>
           )}
@@ -194,12 +194,12 @@ export function MaterialCard({ material, whatsappNumber }: MaterialCardProps) {
 
         {/* Live Price + Interactive Qty Stepper */}
         <div
-          className="relative mt-5 rounded-xl border border-neutral-200 bg-[#F9FAFB] p-4"
+          className="relative mt-5 rounded-xl border border-[#E3D5CA] bg-[#F7F2EE] p-4"
           style={{ transform: "translateZ(22px)" }}
         >
-          <div className="flex items-center justify-between text-[11px] font-medium uppercase tracking-wider text-neutral-500">
+          <div className="flex items-center justify-between text-[11px] font-medium uppercase tracking-wider text-[#6E5D52]">
             <span>Today&apos;s Rate</span>
-            <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-600">
+            <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-700">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
               In Stock
             </span>
@@ -207,32 +207,32 @@ export function MaterialCard({ material, whatsappNumber }: MaterialCardProps) {
 
           <div className="mt-1.5 flex items-baseline justify-between gap-2">
             <div>
-              <span className="font-display text-2xl font-extrabold tracking-tight text-[#9A7209]">
+              <span className="font-display text-2xl font-extrabold tracking-tight text-[#8E5D43]">
                 {unitPrice}
               </span>
-              <span className="ml-1 text-xs font-medium text-neutral-500">
+              <span className="ml-1 text-xs font-medium text-[#6E5D52]">
                 / {material.unit}
               </span>
             </div>
 
             {/* Qty Stepper */}
-            <div className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-200 bg-white p-0.5 shadow-xs">
+            <div className="inline-flex items-center gap-1.5 rounded-lg border border-[#D6C7BC] bg-white p-0.5 shadow-xs">
               <button
                 type="button"
                 aria-label={`Decrease ${material.name} quantity`}
                 onClick={() => setQty((q) => Math.max(1, q - step))}
-                className="flex h-7 w-7 items-center justify-center rounded-md text-neutral-700 transition hover:bg-neutral-100 cursor-pointer"
+                className="flex h-7 w-7 items-center justify-center rounded-md text-[#2B211B] transition hover:bg-[#E3D5CA]/50 cursor-pointer"
               >
                 <Minus className="h-3.5 w-3.5" />
               </button>
-              <span className="min-w-[2rem] text-center font-mono text-xs font-bold text-neutral-900">
+              <span className="min-w-[2rem] text-center font-mono text-xs font-bold text-[#2B211B]">
                 {qty}
               </span>
               <button
                 type="button"
                 aria-label={`Increase ${material.name} quantity`}
                 onClick={() => setQty((q) => q + step)}
-                className="flex h-7 w-7 items-center justify-center rounded-md text-neutral-700 transition hover:bg-neutral-100 cursor-pointer"
+                className="flex h-7 w-7 items-center justify-center rounded-md text-[#2B211B] transition hover:bg-[#E3D5CA]/50 cursor-pointer"
               >
                 <Plus className="h-3.5 w-3.5" />
               </button>
@@ -240,11 +240,11 @@ export function MaterialCard({ material, whatsappNumber }: MaterialCardProps) {
           </div>
 
           {qty > 1 && (
-            <div className="mt-2.5 flex items-center justify-between border-t border-neutral-200/80 pt-2 text-xs">
-              <span className="text-neutral-500">
+            <div className="mt-2.5 flex items-center justify-between border-t border-[#D6C7BC]/70 pt-2 text-xs">
+              <span className="text-[#6E5D52]">
                 Total ({qty} × {material.unit})
               </span>
-              <span className="font-display font-bold text-neutral-900">
+              <span className="font-display font-bold text-[#2B211B]">
                 {totalPrice}
               </span>
             </div>
@@ -257,7 +257,7 @@ export function MaterialCard({ material, whatsappNumber }: MaterialCardProps) {
             href={waUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#D4AF37] px-4 py-3 text-sm font-bold text-neutral-950 shadow-md shadow-[#D4AF37]/25 transition-all hover:bg-[#C59B27] focus:outline-none focus:ring-2 focus:ring-[#D4AF37] focus:ring-offset-2 focus:ring-offset-white"
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#CB997E] px-4 py-3 text-sm font-bold text-[#2B211B] shadow-md shadow-[#CB997E]/30 transition-all hover:bg-[#B88469] focus:outline-none focus:ring-2 focus:ring-[#CB997E] focus:ring-offset-2 focus:ring-offset-white"
           >
             <MessageCircle className="h-4 w-4" strokeWidth={2.2} />
             <span>
