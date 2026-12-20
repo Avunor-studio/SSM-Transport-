@@ -141,7 +141,20 @@ export function MaterialCard({ material, whatsappNumber }: MaterialCardProps) {
 
   const cleanWa = whatsappNumber.replace(/\D/g, "");
   const waMessage = encodeURIComponent(
-    `Hello! I would like to order *${qty} × ${activeUnit}* of *${displayName}* (${unitPrice} / ${activeUnit}). Estimated total: *${totalPrice}*. Please share delivery availability.`
+    [
+      `*SSM TRANSPORT — MATERIAL ORDER INQUIRY*`,
+      `━━━━━━━━━━━━━━━━━━━━━━━━━━`,
+      `*Stock Yard:* Moolapalayam, Erode`,
+      `*Service Area:* Erode, Tirupur & Namakkal`,
+      ``,
+      `*SELECTED MATERIAL*`,
+      `• *Item:* ${displayName}`,
+      `• *Unit Rate:* ${unitPrice} / ${activeUnit}`,
+      `• *Quantity:* ${qty} × ${activeUnit}`,
+      `• *Estimated Total:* *${totalPrice}*`,
+      `━━━━━━━━━━━━━━━━━━━━━━━━━━`,
+      `Please confirm tipper slot & delivery charges for my site.`,
+    ].join("\n")
   );
   const waUrl = `https://wa.me/${cleanWa}?text=${waMessage}`;
 

@@ -529,6 +529,8 @@ export default async function HomePage() {
                 phone={phone}
                 whatsappNumber={whatsappNumber}
                 companyName={companyName}
+                stockAddress={stockAddress}
+                serviceAreas="Erode, Tirupur & Namakkal"
               />
             </div>
           </div>
