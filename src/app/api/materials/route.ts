@@ -2,7 +2,9 @@ import { NextResponse } from "next/server";
 import {
   addMaterialItem,
   deleteMaterialItem,
+  editMaterialItem,
   getMaterials,
+  reorderMaterials,
   updateMaterialPrices,
   type MaterialCategory,
   type MaterialUpdate,
@@ -12,13 +14,6 @@ import { isOwnerAuthenticated } from "@/lib/auth";
 const NO_STORE_HEADERS = {
   "Cache-Control": "no-store",
 };
-
-const VALID_CATEGORIES = new Set<MaterialCategory>([
-  "sand",
-  "aggregate",
-  "masonry",
-  "other",
-]);
 
 export async function GET() {
   try {
@@ -95,11 +90,16 @@ export async function POST(request: Request) {
     typeof subtitle === "string" ? subtitle.trim().slice(0, 140) : "";
   const safeParentId =
     typeof parentId === "string" ? parentId.trim() : undefined;
-  const safeCategory: MaterialCategory =
-    typeof category === "string" &&
-    VALID_CATEGORIES.has(category as MaterialCategory)
-      ? (category as MaterialCategory)
-      : "other";
+  let safeCategory: MaterialCategory = "other";
+  if (category !== undefined && category !== null && category !== "") {
+    if (typeof category !== "string" || !category.trim() || category.trim().length > 50) {
+      return NextResponse.json(
+        { error: "Category must be between 1 and 50 characters" },
+        { status: 400, headers: NO_STORE_HEADERS }
+      );
+    }
+    safeCategory = category.trim();
+  }
 
   try {
     const updated = await addMaterialItem({
@@ -147,6 +147,149 @@ export async function PATCH(request: Request) {
       { error: "Invalid JSON body" },
       { status: 400, headers: NO_STORE_HEADERS }
     );
+  }
+
+  if (
+    body &&
+    typeof body === "object" &&
+    !Array.isArray(body) &&
+    "edit" in body
+  ) {
+    const rawEdit = (body as { edit: unknown }).edit;
+    if (!rawEdit || typeof rawEdit !== "object") {
+      return NextResponse.json(
+        { error: "edit must be an object" },
+        { status: 400, headers: NO_STORE_HEADERS }
+      );
+    }
+
+    const { id, name, subtitle, unit, price, category } = rawEdit as Record<
+      string,
+      unknown
+    >;
+
+    if (typeof id !== "string" || !id.trim()) {
+      return NextResponse.json(
+        { error: "Material id is required" },
+        { status: 400, headers: NO_STORE_HEADERS }
+      );
+    }
+    if (typeof name !== "string" || !name.trim() || name.trim().length > 80) {
+      return NextResponse.json(
+        { error: "Item name must be between 1 and 80 characters" },
+        { status: 400, headers: NO_STORE_HEADERS }
+      );
+    }
+    if (typeof unit !== "string" || !unit.trim() || unit.trim().length > 40) {
+      return NextResponse.json(
+        { error: "Unit must be between 1 and 40 characters" },
+        { status: 400, headers: NO_STORE_HEADERS }
+      );
+    }
+    const numericPrice = typeof price === "number" ? price : Number(price);
+    if (!Number.isFinite(numericPrice) || numericPrice <= 0) {
+      return NextResponse.json(
+        { error: "Price must be a positive number" },
+        { status: 400, headers: NO_STORE_HEADERS }
+      );
+    }
+
+    let safeCategory: string | undefined;
+    if (category !== undefined) {
+      if (
+        typeof category !== "string" ||
+        !category.trim() ||
+        category.trim().length > 50
+      ) {
+        return NextResponse.json(
+          { error: "Category must be between 1 and 50 characters" },
+          { status: 400, headers: NO_STORE_HEADERS }
+        );
+      }
+      safeCategory = category.trim();
+    }
+
+    const safeSubtitle =
+      typeof subtitle === "string" ? subtitle.trim().slice(0, 140) : "";
+
+    try {
+      const updated = await editMaterialItem({
+        id: id.trim(),
+        name: name.trim(),
+        subtitle: safeSubtitle,
+        unit: unit.trim(),
+        price: numericPrice,
+        ...(safeCategory !== undefined ? { category: safeCategory } : {}),
+      });
+      return NextResponse.json(updated, { headers: NO_STORE_HEADERS });
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : "Failed to edit material";
+      const status =
+        message.startsWith("Unknown material id") ||
+        message.includes("required") ||
+        message.includes("between 1 and") ||
+        message.includes("positive number")
+          ? 400
+          : 500;
+      return NextResponse.json(
+        { error: message },
+        { status, headers: NO_STORE_HEADERS }
+      );
+    }
+  }
+
+  if (
+    body &&
+    typeof body === "object" &&
+    !Array.isArray(body) &&
+    "reorder" in body
+  ) {
+    const rawReorder = (body as { reorder: unknown }).reorder;
+    if (!rawReorder || typeof rawReorder !== "object") {
+      return NextResponse.json(
+        { error: "reorder must be an object" },
+        { status: 400, headers: NO_STORE_HEADERS }
+      );
+    }
+
+    const { orderedIds, parentId } = rawReorder as Record<string, unknown>;
+    if (
+      !Array.isArray(orderedIds) ||
+      !orderedIds.every((item) => typeof item === "string" && item.trim())
+    ) {
+      return NextResponse.json(
+        { error: "orderedIds must be an array of non-empty strings" },
+        { status: 400, headers: NO_STORE_HEADERS }
+      );
+    }
+
+    if (parentId !== undefined && typeof parentId !== "string") {
+      return NextResponse.json(
+        { error: "parentId must be a string" },
+        { status: 400, headers: NO_STORE_HEADERS }
+      );
+    }
+
+    try {
+      const updated = await reorderMaterials({
+        orderedIds: orderedIds.map((item) => item.trim()),
+        parentId: typeof parentId === "string" ? parentId.trim() : undefined,
+      });
+      return NextResponse.json(updated, { headers: NO_STORE_HEADERS });
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : "Failed to reorder materials";
+      const status =
+        message.startsWith("Unknown material id") ||
+        message.includes("orderedIds must contain")
+          ? 400
+          : 500;
+      return NextResponse.json(
+        { error: message },
+        { status, headers: NO_STORE_HEADERS }
+      );
+    }
   }
 
   const rawUpdates = Array.isArray(body)

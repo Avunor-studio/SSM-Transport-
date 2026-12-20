@@ -2,7 +2,7 @@ import { promises as fs } from "fs";
 import path from "path";
 import crypto from "crypto";
 
-export type MaterialCategory = "sand" | "aggregate" | "masonry" | "other";
+export type MaterialCategory = string;
 
 export interface MaterialVariant {
   id: string;
@@ -38,6 +38,20 @@ export interface CreateMaterialInput {
   unit: string;
   price: number;
   category?: MaterialCategory;
+}
+
+export interface EditMaterialInput {
+  id: string;
+  name: string;
+  subtitle: string;
+  unit: string;
+  price: number;
+  category?: string;
+}
+
+export interface ReorderMaterialsInput {
+  orderedIds: string[];
+  parentId?: string;
 }
 
 const DATA_DIR = path.join(process.cwd(), "data");
@@ -174,6 +188,165 @@ export async function updateMaterialPrices(
   return updated;
 }
 
+export async function editMaterialItem(
+  input: EditMaterialInput
+): Promise<Material[]> {
+  const id = typeof input.id === "string" ? input.id.trim() : "";
+  const name = typeof input.name === "string" ? input.name.trim() : "";
+  const subtitle =
+    typeof input.subtitle === "string" ? input.subtitle.trim().slice(0, 140) : "";
+  const unit = typeof input.unit === "string" ? input.unit.trim() : "";
+  const price = input.price;
+
+  if (!id) throw new Error("Material id is required");
+  if (!name || name.length > 80) {
+    throw new Error("Item name must be between 1 and 80 characters");
+  }
+  if (!unit || unit.length > 40) {
+    throw new Error("Unit must be between 1 and 40 characters");
+  }
+  if (typeof price !== "number" || !Number.isFinite(price) || price <= 0) {
+    throw new Error("Price must be a positive number");
+  }
+
+  let safeCategory: string | undefined;
+  if (input.category !== undefined) {
+    const trimmedCategory =
+      typeof input.category === "string" ? input.category.trim() : "";
+    if (!trimmedCategory || trimmedCategory.length > 50) {
+      throw new Error("Category must be between 1 and 50 characters");
+    }
+    safeCategory = trimmedCategory;
+  }
+
+  const materials = await getMaterials();
+  const now = new Date().toISOString();
+  let found = false;
+
+  const updated = materials.map((m) => {
+    if (m.id === id) {
+      found = true;
+      return {
+        ...m,
+        name,
+        subtitle,
+        unit,
+        price,
+        updatedAt: now,
+        ...(safeCategory !== undefined ? { category: safeCategory } : {}),
+      };
+    }
+
+    if (m.variants && m.variants.length > 0) {
+      const variantIndex = m.variants.findIndex((v) => v.id === id);
+      if (variantIndex !== -1) {
+        found = true;
+        const nextVariants = m.variants.map((v, idx) =>
+          idx === variantIndex
+            ? { ...v, name, subtitle, unit, price, updatedAt: now }
+            : v
+        );
+        if (variantIndex === 0) {
+          return {
+            ...m,
+            price: nextVariants[0].price,
+            unit: nextVariants[0].unit,
+            updatedAt: now,
+            variants: nextVariants,
+          };
+        }
+        return {
+          ...m,
+          updatedAt: now,
+          variants: nextVariants,
+        };
+      }
+    }
+
+    return m;
+  });
+
+  if (!found) {
+    throw new Error(`Unknown material id: ${id}`);
+  }
+
+  await writeMaterialsAtomically(updated);
+  return updated;
+}
+
+function validateExactPermutation(
+  orderedIds: string[],
+  currentIds: string[],
+  label: string
+): void {
+  if (!Array.isArray(orderedIds) || orderedIds.length !== currentIds.length) {
+    throw new Error(`orderedIds must contain all ${label} ids exactly once`);
+  }
+  const currentSet = new Set(currentIds);
+  const seen = new Set<string>();
+  for (const id of orderedIds) {
+    if (typeof id !== "string" || !currentSet.has(id) || seen.has(id)) {
+      throw new Error(`orderedIds must contain all ${label} ids exactly once`);
+    }
+    seen.add(id);
+  }
+}
+
+export async function reorderMaterials(
+  input: ReorderMaterialsInput
+): Promise<Material[]> {
+  const { orderedIds } = input;
+  const parentId =
+    typeof input.parentId === "string" ? input.parentId.trim() : "";
+
+  const materials = await getMaterials();
+  const now = new Date().toISOString();
+
+  if (parentId) {
+    const parent = materials.find((m) => m.id === parentId);
+    if (!parent) {
+      throw new Error(`Unknown material id: ${parentId}`);
+    }
+    const currentVariants = parent.variants ?? [];
+    validateExactPermutation(
+      orderedIds,
+      currentVariants.map((v) => v.id),
+      "variant"
+    );
+
+    const variantMap = new Map(currentVariants.map((v) => [v.id, v]));
+    const reorderedVariants = orderedIds.map((id) => variantMap.get(id)!);
+
+    const updated = materials.map((m) => {
+      if (m.id !== parentId) return m;
+      if (reorderedVariants.length === 0) {
+        return { ...m, updatedAt: now };
+      }
+      return {
+        ...m,
+        price: reorderedVariants[0].price,
+        unit: reorderedVariants[0].unit,
+        updatedAt: now,
+        variants: reorderedVariants,
+      };
+    });
+
+    await writeMaterialsAtomically(updated);
+    return updated;
+  }
+
+  validateExactPermutation(
+    orderedIds,
+    materials.map((m) => m.id),
+    "material"
+  );
+  const materialMap = new Map(materials.map((m) => [m.id, m]));
+  const reordered = orderedIds.map((id) => materialMap.get(id)!);
+
+  await writeMaterialsAtomically(reordered);
+  return reordered;
+}
+
 export async function addMaterialItem(
   input: CreateMaterialInput
 ): Promise<Material[]> {
@@ -242,11 +415,9 @@ export async function addMaterialItem(
   }
 
   const newId = makeUniqueId(slugify(name), existingIds);
-  const category: MaterialCategory =
-    input.category &&
-    ["sand", "aggregate", "masonry", "other"].includes(input.category)
-      ? input.category
-      : "other";
+  const rawCategory =
+    typeof input.category === "string" ? input.category.trim() : "";
+  const category: MaterialCategory = rawCategory || "other";
 
   const newMaterial: Material = {
     id: newId,

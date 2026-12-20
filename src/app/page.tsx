@@ -9,6 +9,7 @@ import {
   Zap,
 } from "lucide-react";
 import { FAQ_ITEMS } from "@/lib/faq";
+import { getCategories } from "@/lib/categories";
 import { getMaterials } from "@/lib/materials";
 import { FaqSection } from "@/components/FaqSection";
 import { InteractiveMaterialsSection } from "@/components/InteractiveMaterialsSection";
@@ -47,7 +48,10 @@ const whyChooseUs = [
 ];
 
 export default async function HomePage() {
-  const materials = await getMaterials();
+  const [materials, categories] = await Promise.all([
+    getMaterials(),
+    getCategories(),
+  ]);
 
   const companyName =
     process.env.NEXT_PUBLIC_COMPANY_NAME?.trim() || "SSM Transport";
@@ -424,6 +428,7 @@ export default async function HomePage() {
         {/* 4. Interactive Material Price Grid with Category Filter & Qty Steppers */}
         <InteractiveMaterialsSection
           materials={materials}
+          categories={categories}
           whatsappNumber={whatsappNumber}
           formattedUpdated={formattedUpdated}
         />

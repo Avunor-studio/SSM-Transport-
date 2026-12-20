@@ -5,16 +5,19 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
+  ArrowUp,
+  ArrowDown,
   CheckCircle2,
   AlertCircle,
   Eye,
   EyeOff,
   ExternalLink,
+  FolderPlus,
   Lock,
   LogOut,
+  Pencil,
   RotateCcw,
   Save,
-  Truck,
   X,
   Clock,
   Loader2,
@@ -23,10 +26,12 @@ import {
   Trash2,
 } from "lucide-react";
 import type { Material, MaterialCategory } from "@/lib/materials";
+import type { CategoryItem } from "@/lib/categories";
 import { SsmLogo } from "@/components/SsmLogo";
 
 interface OwnerDashboardProps {
   initialMaterials: Material[];
+  initialCategories: CategoryItem[];
   initialAuthenticated: boolean;
 }
 
@@ -38,6 +43,18 @@ interface EditableRow {
   price: number;
   updatedAt: string;
   parentName?: string;
+}
+
+interface EditTarget {
+  id: string;
+  isTopLevel: boolean;
+  hasVariants: boolean;
+  parentName?: string;
+  name: string;
+  subtitle: string;
+  unit: string;
+  price: string;
+  category: string;
 }
 
 interface DraftEntry {
@@ -53,13 +70,6 @@ interface ToastState {
 const inrFormatter = new Intl.NumberFormat("en-IN", {
   maximumFractionDigits: 2,
 });
-
-const CATEGORY_OPTIONS: { value: MaterialCategory; label: string }[] = [
-  { value: "sand", label: "M-Sand & P-Sand" },
-  { value: "aggregate", label: "Gravel & Aggregates" },
-  { value: "masonry", label: "Bricks & Cement" },
-  { value: "other", label: "Other Supply" },
-];
 
 function flattenMaterials(materials: Material[]): EditableRow[] {
   const rows: EditableRow[] = [];
@@ -125,12 +135,14 @@ function formatTimestamp(iso: string): string {
 
 export default function OwnerDashboard({
   initialMaterials,
+  initialCategories,
   initialAuthenticated,
 }: OwnerDashboardProps) {
   const router = useRouter();
 
   const [authenticated, setAuthenticated] = useState(initialAuthenticated);
   const [materials, setMaterials] = useState<Material[]>(initialMaterials);
+  const [categories, setCategories] = useState<CategoryItem[]>(initialCategories);
   const [drafts, setDrafts] = useState<Record<string, DraftEntry>>(() =>
     buildDrafts(initialMaterials)
   );
@@ -145,11 +157,22 @@ export default function OwnerDashboard({
   const [isSaving, setIsSaving] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [toast, setToast] = useState<ToastState | null>(null);
+  const [reorderingKey, setReorderingKey] = useState<string | null>(null);
+
+  // Category panel state
+  const [isCategoryOpen, setIsCategoryOpen] = useState(false);
+  const [newCategoryLabel, setNewCategoryLabel] = useState("");
+  const [categoryError, setCategoryError] = useState<string | null>(null);
+  const [isCreatingCategory, setIsCreatingCategory] = useState(false);
+  const [confirmDeleteCategoryId, setConfirmDeleteCategoryId] = useState<string | null>(null);
+  const [deletingCategoryId, setDeletingCategoryId] = useState<string | null>(null);
 
   // Add item form state
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [addMode, setAddMode] = useState<"material" | "variant">("material");
-  const [addCategory, setAddCategory] = useState<MaterialCategory>("sand");
+  const [addCategory, setAddCategory] = useState<MaterialCategory>(
+    initialCategories[0]?.id ?? "other"
+  );
   const [addParentId, setAddParentId] = useState<string>(
     initialMaterials[0]?.id ?? ""
   );
@@ -160,15 +183,24 @@ export default function OwnerDashboard({
   const [addError, setAddError] = useState<string | null>(null);
   const [isAdding, setIsAdding] = useState(false);
 
-  // Delete confirmation state
+  // Delete confirmation state (materials & variants)
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
-  // Sync if server refreshes initialMaterials
+  // Edit modal state
+  const [editTarget, setEditTarget] = useState<EditTarget | null>(null);
+  const [editError, setEditError] = useState<string | null>(null);
+  const [isEditing, setIsEditing] = useState(false);
+
+  // Sync if server refreshes initial props
   useEffect(() => {
     setMaterials(initialMaterials);
     setDrafts(buildDrafts(initialMaterials));
   }, [initialMaterials]);
+
+  useEffect(() => {
+    setCategories(initialCategories);
+  }, [initialCategories]);
 
   useEffect(() => {
     setAuthenticated(initialAuthenticated);
@@ -181,12 +213,55 @@ export default function OwnerDashboard({
     }
   }, [materials, addParentId]);
 
+  // Keep selected add category valid if categories change
+  useEffect(() => {
+    if (categories.length === 0) {
+      if (addCategory !== "other") setAddCategory("other");
+      return;
+    }
+    if (
+      addCategory !== "other" &&
+      !categories.some((c) => c.id === addCategory)
+    ) {
+      setAddCategory(categories[0].id);
+    }
+  }, [categories, addCategory]);
+
+  // Close edit modal on Escape key
+  useEffect(() => {
+    if (!editTarget) return;
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape" && !isEditing) {
+        setEditTarget(null);
+        setEditError(null);
+      }
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [editTarget, isEditing]);
+
   // Auto-dismiss success toast
   useEffect(() => {
     if (!toast || toast.type !== "success") return;
     const timer = setTimeout(() => setToast(null), 4500);
     return () => clearTimeout(timer);
   }, [toast]);
+
+  const categoryLabelMap = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const c of categories) {
+      map.set(c.id, c.label);
+    }
+    return map;
+  }, [categories]);
+
+  function getCategoryLabel(catId?: string): string {
+    if (!catId) return "Other";
+    const found = categoryLabelMap.get(catId);
+    if (found) return found;
+    if (catId === "other") return "Other";
+    return catId;
+  }
 
   const editableRows = useMemo(() => flattenMaterials(materials), [materials]);
 
@@ -230,6 +305,16 @@ export default function OwnerDashboard({
 
   const hasDirtyChanges = dirtyIds.size > 0;
   const hasValidationErrors = Object.keys(validationErrors).length > 0;
+
+  function handleUnauthorized() {
+    setAuthenticated(false);
+    setLoginError("Your session expired. Please sign in again.");
+    setToast(null);
+    setConfirmDeleteId(null);
+    setConfirmDeleteCategoryId(null);
+    setEditTarget(null);
+    router.refresh();
+  }
 
   async function handleLogin(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -283,7 +368,10 @@ export default function OwnerDashboard({
       setPassword("");
       setLoginError(null);
       setIsAddOpen(false);
+      setIsCategoryOpen(false);
       setConfirmDeleteId(null);
+      setConfirmDeleteCategoryId(null);
+      setEditTarget(null);
       router.refresh();
     } catch {
       setToast({
@@ -308,13 +396,117 @@ export default function OwnerDashboard({
 
   function resetAddForm() {
     setAddMode("material");
-    setAddCategory("sand");
+    setAddCategory(categories[0]?.id ?? "other");
     setAddParentId(materials[0]?.id ?? "");
     setAddName("");
     setAddSubtitle("");
     setAddPrice("");
     setAddUnit("");
     setAddError(null);
+  }
+
+  async function handleCreateCategory(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setCategoryError(null);
+    setToast(null);
+
+    const trimmed = newCategoryLabel.trim();
+    if (!trimmed) {
+      setCategoryError("Category name is required.");
+      return;
+    }
+
+    setIsCreatingCategory(true);
+    try {
+      const res = await fetch("/api/categories", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ label: trimmed }),
+      });
+
+      const data = (await res.json().catch(() => null)) as
+        | CategoryItem[]
+        | { error?: string }
+        | null;
+
+      if (res.status === 401) {
+        handleUnauthorized();
+        return;
+      }
+
+      if (!res.ok) {
+        const msg =
+          data && !Array.isArray(data) && data.error
+            ? data.error
+            : "Failed to create category. Please try again.";
+        setCategoryError(msg);
+        return;
+      }
+
+      if (Array.isArray(data)) {
+        setCategories(data);
+        const created = data[data.length - 1];
+        if (created) setAddCategory(created.id);
+      }
+
+      setNewCategoryLabel("");
+      setToast({
+        type: "success",
+        message: `Category "${trimmed}" created.`,
+      });
+      router.refresh();
+    } catch {
+      setCategoryError("Network error while creating category. Please try again.");
+    } finally {
+      setIsCreatingCategory(false);
+    }
+  }
+
+  async function handleDeleteCategory(category: CategoryItem) {
+    setCategoryError(null);
+    setToast(null);
+    setDeletingCategoryId(category.id);
+
+    try {
+      const res = await fetch(
+        `/api/categories?id=${encodeURIComponent(category.id)}`,
+        { method: "DELETE" }
+      );
+
+      const data = (await res.json().catch(() => null)) as
+        | CategoryItem[]
+        | { error?: string }
+        | null;
+
+      if (res.status === 401) {
+        handleUnauthorized();
+        return;
+      }
+
+      if (!res.ok) {
+        const msg =
+          data && !Array.isArray(data) && data.error
+            ? data.error
+            : "Failed to delete category. Please try again.";
+        setCategoryError(msg);
+        return;
+      }
+
+      if (Array.isArray(data)) {
+        setCategories(data);
+      }
+
+      setConfirmDeleteCategoryId(null);
+      setToast({
+        type: "success",
+        message: `Removed category "${category.label}".`,
+      });
+      router.refresh();
+    } catch {
+      setCategoryError("Network error while removing category. Please try again.");
+    } finally {
+      setDeletingCategoryId(null);
+    }
   }
 
   async function handleAddItem(e: FormEvent<HTMLFormElement>) {
@@ -348,7 +540,7 @@ export default function OwnerDashboard({
       addMode === "material"
         ? {
             mode: "material" as const,
-            category: addCategory,
+            category: addCategory || "other",
             name: trimmedName,
             subtitle: trimmedSubtitle,
             price: numericPrice,
@@ -377,10 +569,7 @@ export default function OwnerDashboard({
         | null;
 
       if (res.status === 401) {
-        setAuthenticated(false);
-        setLoginError("Your session expired. Please sign in again.");
-        setToast(null);
-        router.refresh();
+        handleUnauthorized();
         return;
       }
 
@@ -415,13 +604,13 @@ export default function OwnerDashboard({
     }
   }
 
-  async function handleDeleteItem(row: EditableRow) {
+  async function handleDeleteItem(id: string, name: string) {
     setToast(null);
-    setDeletingId(row.id);
+    setDeletingId(id);
 
     try {
       const res = await fetch(
-        `/api/materials?id=${encodeURIComponent(row.id)}`,
+        `/api/materials?id=${encodeURIComponent(id)}`,
         { method: "DELETE" }
       );
 
@@ -431,11 +620,7 @@ export default function OwnerDashboard({
         | null;
 
       if (res.status === 401) {
-        setAuthenticated(false);
-        setLoginError("Your session expired. Please sign in again.");
-        setToast(null);
-        setConfirmDeleteId(null);
-        router.refresh();
+        handleUnauthorized();
         return;
       }
 
@@ -456,7 +641,7 @@ export default function OwnerDashboard({
       setConfirmDeleteId(null);
       setToast({
         type: "success",
-        message: `Removed "${row.name}" from live pricing.`,
+        message: `Removed "${name}" from live pricing.`,
       });
       router.refresh();
     } catch {
@@ -466,6 +651,178 @@ export default function OwnerDashboard({
       });
     } finally {
       setDeletingId(null);
+    }
+  }
+
+  async function handleReorder(
+    index: number,
+    direction: "up" | "down",
+    parentId?: string
+  ) {
+    const swapIndex = direction === "up" ? index - 1 : index + 1;
+    let orderedIds: string[];
+
+    if (parentId) {
+      const parent = materials.find((m) => m.id === parentId);
+      const variants = parent?.variants ?? [];
+      if (swapIndex < 0 || swapIndex >= variants.length) return;
+      const ids = variants.map((v) => v.id);
+      [ids[index], ids[swapIndex]] = [ids[swapIndex], ids[index]];
+      orderedIds = ids;
+    } else {
+      if (swapIndex < 0 || swapIndex >= materials.length) return;
+      const ids = materials.map((m) => m.id);
+      [ids[index], ids[swapIndex]] = [ids[swapIndex], ids[index]];
+      orderedIds = ids;
+    }
+
+    const busyKey = parentId ?? "__root__";
+    setReorderingKey(busyKey);
+    setToast(null);
+
+    try {
+      const res = await fetch("/api/materials", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          reorder: parentId ? { orderedIds, parentId } : { orderedIds },
+        }),
+      });
+
+      const data = (await res.json().catch(() => null)) as
+        | Material[]
+        | { error?: string }
+        | null;
+
+      if (res.status === 401) {
+        handleUnauthorized();
+        return;
+      }
+
+      if (!res.ok) {
+        const msg =
+          data && !Array.isArray(data) && data.error
+            ? data.error
+            : "Failed to update order. Please try again.";
+        setToast({ type: "error", message: msg });
+        return;
+      }
+
+      if (Array.isArray(data)) {
+        setMaterials(data);
+        setDrafts(buildDrafts(data));
+      }
+
+      setToast({
+        type: "success",
+        message: "Order updated live.",
+      });
+      router.refresh();
+    } catch {
+      setToast({
+        type: "error",
+        message: "Network error while reordering. Please try again.",
+      });
+    } finally {
+      setReorderingKey(null);
+    }
+  }
+
+  function openEditModal(target: EditTarget) {
+    setEditError(null);
+    setEditTarget(target);
+  }
+
+  async function handleSaveEdit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (!editTarget) return;
+    setEditError(null);
+    setToast(null);
+
+    const trimmedName = editTarget.name.trim();
+    const trimmedSubtitle = editTarget.subtitle.trim();
+    const trimmedUnit = editTarget.unit.trim();
+    const numericPrice = Number(editTarget.price);
+
+    if (!trimmedName) {
+      setEditError("Item name is required.");
+      return;
+    }
+    if (!trimmedUnit) {
+      setEditError("Unit is required.");
+      return;
+    }
+    if (
+      !editTarget.price.trim() ||
+      !Number.isFinite(numericPrice) ||
+      numericPrice <= 0
+    ) {
+      setEditError("Enter a valid positive price.");
+      return;
+    }
+
+    const editPayload: {
+      id: string;
+      name: string;
+      subtitle: string;
+      unit: string;
+      price: number;
+      category?: string;
+    } = {
+      id: editTarget.id,
+      name: trimmedName,
+      subtitle: trimmedSubtitle,
+      unit: trimmedUnit,
+      price: numericPrice,
+    };
+
+    if (editTarget.isTopLevel) {
+      editPayload.category = editTarget.category.trim() || "other";
+    }
+
+    setIsEditing(true);
+    try {
+      const res = await fetch("/api/materials", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ edit: editPayload }),
+      });
+
+      const data = (await res.json().catch(() => null)) as
+        | Material[]
+        | { error?: string }
+        | null;
+
+      if (res.status === 401) {
+        handleUnauthorized();
+        return;
+      }
+
+      if (!res.ok) {
+        const msg =
+          data && !Array.isArray(data) && data.error
+            ? data.error
+            : "Failed to save changes. Please try again.";
+        setEditError(msg);
+        return;
+      }
+
+      if (Array.isArray(data)) {
+        setMaterials(data);
+        setDrafts(buildDrafts(data));
+      }
+
+      setEditTarget(null);
+      setEditError(null);
+      setToast({
+        type: "success",
+        message: `Updated "${trimmedName}" live.`,
+      });
+      router.refresh();
+    } catch {
+      setEditError("Network error while saving changes. Please try again.");
+    } finally {
+      setIsEditing(false);
     }
   }
 
@@ -505,10 +862,7 @@ export default function OwnerDashboard({
         | null;
 
       if (res.status === 401) {
-        setAuthenticated(false);
-        setLoginError("Your session expired. Please sign in again.");
-        setToast(null);
-        router.refresh();
+        handleUnauthorized();
         return;
       }
 
@@ -665,6 +1019,124 @@ export default function OwnerDashboard({
     );
   }
 
+  const isRootReordering = reorderingKey === "__root__";
+
+  function renderOrderButtons(
+    index: number,
+    total: number,
+    label: string,
+    parentId?: string
+  ) {
+    const busyKey = parentId ?? "__root__";
+    const isBusy = reorderingKey === busyKey || reorderingKey !== null;
+    return (
+      <div className="inline-flex flex-col gap-0.5 shrink-0">
+        <button
+          type="button"
+          onClick={() => handleReorder(index, "up", parentId)}
+          disabled={index === 0 || isBusy}
+          aria-label={`Move ${label} up`}
+          title={`Move ${label} up`}
+          className="inline-flex h-6 w-6 items-center justify-center rounded border border-[#D6C7BC] bg-[#F7F2EE] text-[#5C4D43] hover:border-[#774936] hover:bg-white hover:text-[#774936] disabled:opacity-35 disabled:hover:border-[#D6C7BC] disabled:hover:bg-[#F7F2EE] disabled:hover:text-[#5C4D43] disabled:cursor-not-allowed transition-colors cursor-pointer"
+        >
+          <ArrowUp className="h-3.5 w-3.5" />
+        </button>
+        <button
+          type="button"
+          onClick={() => handleReorder(index, "down", parentId)}
+          disabled={index === total - 1 || isBusy}
+          aria-label={`Move ${label} down`}
+          title={`Move ${label} down`}
+          className="inline-flex h-6 w-6 items-center justify-center rounded border border-[#D6C7BC] bg-[#F7F2EE] text-[#5C4D43] hover:border-[#774936] hover:bg-white hover:text-[#774936] disabled:opacity-35 disabled:hover:border-[#D6C7BC] disabled:hover:bg-[#F7F2EE] disabled:hover:text-[#5C4D43] disabled:cursor-not-allowed transition-colors cursor-pointer"
+        >
+          <ArrowDown className="h-3.5 w-3.5" />
+        </button>
+      </div>
+    );
+  }
+
+  function renderDeleteControl(id: string, name: string, labelPrefix: string, compact = false) {
+    if (confirmDeleteId === id) {
+      return (
+        <div className="inline-flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => handleDeleteItem(id, name)}
+            disabled={deletingId === id}
+            className="inline-flex items-center gap-1 rounded-lg bg-red-600 hover:bg-red-700 disabled:opacity-60 px-2.5 py-1.5 text-xs font-semibold text-white transition-colors cursor-pointer whitespace-nowrap"
+          >
+            {deletingId === id ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            ) : (
+              "Confirm?"
+            )}
+          </button>
+          <button
+            type="button"
+            onClick={() => setConfirmDeleteId(null)}
+            disabled={deletingId === id}
+            className="rounded-lg border border-[#D6C7BC] bg-white hover:bg-[#F7F2EE] disabled:opacity-60 px-2 py-1.5 text-xs font-medium text-[#5C4D43] transition-colors cursor-pointer"
+          >
+            Cancel
+          </button>
+        </div>
+      );
+    }
+
+    return (
+      <button
+        type="button"
+        onClick={() => setConfirmDeleteId(id)}
+        disabled={deletingId !== null}
+        aria-label={`Remove ${labelPrefix}`}
+        title={`Remove ${labelPrefix}`}
+        className={`inline-flex items-center justify-center gap-1 rounded-lg border transition-colors cursor-pointer disabled:opacity-50 ${
+          compact
+            ? "border-[#E3D5CA] bg-[#F7F2EE] hover:border-red-200 hover:bg-red-50 p-1.5 text-[#8E7D72] hover:text-red-600"
+            : "border-transparent hover:border-red-200 hover:bg-red-50 px-2 py-1.5 text-xs font-medium text-[#8E7D72] hover:text-red-600"
+        }`}
+      >
+        <Trash2 className="h-4 w-4" />
+        {!compact && <span className="sr-only xl:not-sr-only">Remove</span>}
+      </button>
+    );
+  }
+
+  function renderEditButton(target: EditTarget, labelPrefix: string, compact = false) {
+    return (
+      <button
+        type="button"
+        onClick={() => openEditModal(target)}
+        disabled={deletingId !== null}
+        aria-label={`Edit ${labelPrefix}`}
+        title={`Edit ${labelPrefix}`}
+        className={`inline-flex items-center justify-center gap-1 rounded-lg border transition-colors cursor-pointer disabled:opacity-50 ${
+          compact
+            ? "border-[#E3D5CA] bg-[#F7F2EE] hover:border-[#774936]/50 hover:bg-[#EFE5DD] p-1.5 text-[#5C4D43] hover:text-[#774936]"
+            : "border-transparent hover:border-[#774936]/35 hover:bg-[#EFE5DD] px-2 py-1.5 text-xs font-medium text-[#5C4D43] hover:text-[#774936]"
+        }`}
+      >
+        <Pencil className="h-3.5 w-3.5" />
+        {!compact && <span className="sr-only xl:not-sr-only">Edit</span>}
+      </button>
+    );
+  }
+
+  // Category options for Edit Modal (include current value if it's "other" or a removed category)
+  const editCategoryOptions = editTarget?.isTopLevel
+    ? (() => {
+        const list = [...categories];
+        if (
+          editTarget.category &&
+          editTarget.category !== "other" &&
+          !list.some((c) => c.id === editTarget.category)
+        ) {
+          list.push({ id: editTarget.category, label: editTarget.category });
+        }
+        return list;
+      })()
+    : [];
+
   return (
     <div className="min-h-screen overflow-x-clip bg-[#E3D5CA] text-[#2B211B] flex flex-col">
       {/* Accent bar */}
@@ -713,9 +1185,9 @@ export default function OwnerDashboard({
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+      <main className="flex-1 mx-auto w-full max-w-6xl px-3 sm:px-6 lg:px-8 py-6 sm:py-10">
         {/* Page Heading & Save Toolbar */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-6">
           <div>
             <div className="inline-flex items-center gap-2 rounded-full bg-[#EFE5DD] border border-[#774936]/35 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-[#774936] mb-3">
               <span className="h-1.5 w-1.5 rounded-full bg-[#774936]" />
@@ -725,12 +1197,12 @@ export default function OwnerDashboard({
               Material Prices
             </h2>
             <p className="mt-1 text-sm text-[#5C4D43]">
-              Update prices or units below. Changes appear immediately on the
-              public website once saved.
+              Reorder items, manage categories, edit details, or update prices.
+              Changes sync immediately with the public website.
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2">
             {hasDirtyChanges && (
               <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EFE5DD] border border-[#774936]/40 px-3 py-1.5 text-xs font-semibold text-[#774936]">
                 <span className="h-2 w-2 rounded-full bg-[#774936] animate-pulse" />
@@ -743,7 +1215,7 @@ export default function OwnerDashboard({
                 type="button"
                 onClick={handleReset}
                 disabled={isSaving}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[#D6C7BC] bg-white hover:border-[#774936] hover:text-[#2B211B] disabled:opacity-50 px-3.5 py-2.5 text-sm font-medium text-[#4A3B32] transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[#D6C7BC] bg-white hover:border-[#774936] hover:text-[#2B211B] disabled:opacity-50 px-3 py-2 text-xs sm:text-sm font-medium text-[#4A3B32] transition-colors cursor-pointer"
               >
                 <RotateCcw className="h-4 w-4" />
                 <span>Reset</span>
@@ -753,10 +1225,35 @@ export default function OwnerDashboard({
             <button
               type="button"
               onClick={() => {
+                setCategoryError(null);
+                setIsCategoryOpen((prev) => !prev);
+              }}
+              className={`inline-flex items-center gap-1.5 rounded-lg border px-3 sm:px-3.5 py-2 sm:py-2.5 text-xs sm:text-sm font-bold transition-colors cursor-pointer whitespace-nowrap ${
+                isCategoryOpen
+                  ? "border-[#774936] bg-[#774936] text-white"
+                  : "border-[#774936]/40 bg-[#EFE5DD] hover:bg-[#E3D5CA] text-[#774936]"
+              }`}
+            >
+              {isCategoryOpen ? (
+                <>
+                  <X className="h-4 w-4" />
+                  <span>Close Categories</span>
+                </>
+              ) : (
+                <>
+                  <FolderPlus className="h-4 w-4" />
+                  <span>+ New Category</span>
+                </>
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
                 setAddError(null);
                 setIsAddOpen((prev) => !prev);
               }}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#774936]/40 bg-[#E3D5CA] hover:bg-[#D8C6B8] text-[#774936] px-4 py-2.5 text-sm font-bold transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#774936]/40 bg-[#E3D5CA] hover:bg-[#D8C6B8] text-[#774936] px-3 sm:px-4 py-2 sm:py-2.5 text-xs sm:text-sm font-bold transition-colors cursor-pointer whitespace-nowrap"
             >
               {isAddOpen ? (
                 <>
@@ -775,7 +1272,7 @@ export default function OwnerDashboard({
               type="button"
               onClick={handleSaveAll}
               disabled={isSaving || !hasDirtyChanges}
-              className="inline-flex items-center gap-2 rounded-lg bg-[#774936] hover:bg-[#613A2A] disabled:bg-[#D6C7BC] disabled:text-[#6E5D52] disabled:cursor-not-allowed px-5 py-2.5 text-sm font-bold text-white transition-colors cursor-pointer shadow-md shadow-[#774936]/25 disabled:shadow-none"
+              className="inline-flex items-center gap-2 rounded-lg bg-[#774936] hover:bg-[#613A2A] disabled:bg-[#D6C7BC] disabled:text-[#6E5D52] disabled:cursor-not-allowed px-4 sm:px-5 py-2 sm:py-2.5 text-xs sm:text-sm font-bold text-white transition-colors cursor-pointer shadow-md shadow-[#774936]/25 disabled:shadow-none whitespace-nowrap"
             >
               {isSaving ? (
                 <>
@@ -792,11 +1289,149 @@ export default function OwnerDashboard({
           </div>
         </div>
 
+        {/* New Category Management Panel */}
+        {isCategoryOpen && (
+          <section
+            aria-label="Manage categories"
+            className="mb-6 rounded-2xl border border-[#D6C7BC] bg-white p-4 sm:p-6 shadow-lg shadow-[#2B211B]/5"
+          >
+            <div className="flex items-start justify-between gap-3 mb-4">
+              <div>
+                <h3 className="font-display text-lg font-bold text-[#2B211B]">
+                  Manage Categories
+                </h3>
+                <p className="text-xs text-[#6E5D52] mt-0.5">
+                  Create custom tabs for the storefront filter bar and material
+                  grouping.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsCategoryOpen(false);
+                  setCategoryError(null);
+                  setConfirmDeleteCategoryId(null);
+                }}
+                aria-label="Close categories panel"
+                className="rounded-lg p-1.5 text-[#8E7D72] hover:bg-[#F7F2EE] hover:text-[#2B211B] transition-colors cursor-pointer"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <form
+              onSubmit={handleCreateCategory}
+              className="flex flex-col sm:flex-row gap-2.5 sm:items-end"
+              noValidate
+            >
+              <div className="flex-1 min-w-0">
+                <label
+                  htmlFor="new-category-label"
+                  className="block text-xs font-semibold uppercase tracking-wider text-[#5C4D43] mb-1.5"
+                >
+                  Category Name
+                </label>
+                <input
+                  id="new-category-label"
+                  type="text"
+                  maxLength={50}
+                  value={newCategoryLabel}
+                  onChange={(e) => {
+                    setNewCategoryLabel(e.target.value);
+                    if (categoryError) setCategoryError(null);
+                  }}
+                  placeholder='e.g. "Red Soil", "TMT Steel"'
+                  className="w-full rounded-lg bg-[#F7F2EE] border border-[#D6C7BC] px-3 py-2.5 text-base sm:text-sm text-[#2B211B] placeholder:text-[#9B8B80] outline-none transition-colors focus:border-[#774936] focus:bg-white focus:ring-2 focus:ring-[#774936]/25"
+                />
+              </div>
+              <button
+                type="submit"
+                disabled={isCreatingCategory}
+                className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#774936] hover:bg-[#613A2A] disabled:bg-[#774936]/60 disabled:cursor-not-allowed px-4 py-2.5 text-sm font-bold text-white transition-colors cursor-pointer shadow-sm whitespace-nowrap"
+              >
+                {isCreatingCategory ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <span>Creating...</span>
+                  </>
+                ) : (
+                  <>
+                    <Plus className="h-4 w-4" />
+                    <span>Create Category</span>
+                  </>
+                )}
+              </button>
+            </form>
+
+            {categoryError && (
+              <div
+                role="alert"
+                className="mt-3 flex items-start gap-2.5 rounded-lg bg-red-50 border border-red-200 px-3.5 py-2.5 text-sm text-red-700"
+              >
+                <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-red-500" />
+                <span>{categoryError}</span>
+              </div>
+            )}
+
+            <div className="mt-4 pt-4 border-t border-[#E3D5CA]">
+              <p className="text-xs font-semibold uppercase tracking-wider text-[#6E5D52] mb-2.5">
+                Existing Categories ({categories.length})
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {categories.map((cat) => (
+                  <div
+                    key={cat.id}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-[#D6C7BC] bg-[#F7F2EE] pl-3 pr-1.5 py-1 text-xs sm:text-sm font-medium text-[#2B211B] max-w-full"
+                  >
+                    <span className="truncate">{cat.label}</span>
+                    {categories.length > 1 &&
+                      (confirmDeleteCategoryId === cat.id ? (
+                        <div className="inline-flex items-center gap-1 ml-1">
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteCategory(cat)}
+                            disabled={deletingCategoryId === cat.id}
+                            className="rounded-full bg-red-600 hover:bg-red-700 disabled:opacity-60 px-2 py-0.5 text-[11px] font-semibold text-white cursor-pointer"
+                          >
+                            {deletingCategoryId === cat.id ? (
+                              <Loader2 className="h-3 w-3 animate-spin" />
+                            ) : (
+                              "Confirm?"
+                            )}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setConfirmDeleteCategoryId(null)}
+                            disabled={deletingCategoryId === cat.id}
+                            className="rounded-full border border-[#D6C7BC] bg-white hover:bg-[#EFE5DD] px-2 py-0.5 text-[11px] font-medium text-[#5C4D43] cursor-pointer"
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setConfirmDeleteCategoryId(cat.id)}
+                          disabled={deletingCategoryId !== null}
+                          aria-label={`Delete category ${cat.label}`}
+                          title={`Delete category ${cat.label}`}
+                          className="inline-flex h-5 w-5 items-center justify-center rounded-full text-[#8E7D72] hover:bg-red-100 hover:text-red-600 disabled:opacity-40 transition-colors cursor-pointer"
+                        >
+                          <X className="h-3.5 w-3.5" />
+                        </button>
+                      ))}
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
+
         {/* Add Material / Variant Form Card */}
         {isAddOpen && (
           <section
             aria-label="Add new material or variant"
-            className="mb-6 rounded-2xl border border-[#D6C7BC] bg-white p-5 sm:p-6 shadow-lg shadow-[#2B211B]/5"
+            className="mb-6 rounded-2xl border border-[#D6C7BC] bg-white p-4 sm:p-6 shadow-lg shadow-[#2B211B]/5"
           >
             <div className="flex flex-wrap items-start justify-between gap-3 mb-5">
               <div>
@@ -862,25 +1497,36 @@ export default function OwnerDashboard({
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {addMode === "material" ? (
                   <div>
-                    <label
-                      htmlFor="add-category"
-                      className="block text-xs font-semibold uppercase tracking-wider text-[#5C4D43] mb-1.5"
-                    >
-                      Category
-                    </label>
+                    <div className="flex items-center justify-between gap-2 mb-1.5">
+                      <label
+                        htmlFor="add-category"
+                        className="block text-xs font-semibold uppercase tracking-wider text-[#5C4D43]"
+                      >
+                        Category
+                      </label>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setCategoryError(null);
+                          setIsCategoryOpen(true);
+                        }}
+                        className="text-xs font-semibold text-[#774936] hover:text-[#613A2A] hover:underline cursor-pointer"
+                      >
+                        + New Category
+                      </button>
+                    </div>
                     <select
                       id="add-category"
                       value={addCategory}
-                      onChange={(e) =>
-                        setAddCategory(e.target.value as MaterialCategory)
-                      }
+                      onChange={(e) => setAddCategory(e.target.value)}
                       className="w-full rounded-lg bg-[#F7F2EE] border border-[#D6C7BC] px-3 py-2.5 text-base sm:text-sm text-[#2B211B] outline-none transition-colors focus:border-[#774936] focus:bg-white focus:ring-2 focus:ring-[#774936]/25"
                     >
-                      {CATEGORY_OPTIONS.map((opt) => (
-                        <option key={opt.value} value={opt.value}>
-                          {opt.label}
+                      {categories.map((cat) => (
+                        <option key={cat.id} value={cat.id}>
+                          {cat.label}
                         </option>
                       ))}
+                      <option value="other">Other</option>
                     </select>
                   </div>
                 ) : (
@@ -1039,68 +1685,71 @@ export default function OwnerDashboard({
           </section>
         )}
 
-        {/* Desktop Table */}
-        <div className="hidden lg:block rounded-2xl border border-[#D6C7BC] bg-white overflow-hidden shadow-lg shadow-[#2B211B]/5">
-          <table className="w-full text-left border-collapse">
-            <thead>
-              <tr className="border-b border-[#E3D5CA] bg-[#F7F2EE] text-xs font-semibold uppercase tracking-wider text-[#6E5D52]">
-                <th className="py-3.5 px-6">Material</th>
-                <th className="py-3.5 px-4 w-44">Price (₹)</th>
-                <th className="py-3.5 px-4 w-44">Unit</th>
-                <th className="py-3.5 px-4 w-56">Live Preview</th>
-                <th className="py-3.5 px-4 w-48">Last Updated</th>
-                <th className="py-3.5 px-5 w-36 text-right">Action</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#E3D5CA]">
-              {editableRows.map((row) => {
-                const draft = drafts[row.id] ?? {
-                  price: String(row.price),
-                  unit: row.unit,
-                };
-                const isDirty = dirtyIds.has(row.id);
-                const rowErr = validationErrors[row.id];
-                const preview = formatPricePreview(draft.price, draft.unit);
-                const labelPrefix = row.parentName
-                  ? `${row.parentName} ${row.name}`
-                  : row.name;
+        {/* Reordering subtle status bar */}
+        {reorderingKey !== null && (
+          <div className="mb-4 flex items-center gap-2 rounded-lg border border-[#774936]/30 bg-[#EFE5DD] px-3.5 py-2 text-xs font-semibold text-[#774936]">
+            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            <span>Saving new display order...</span>
+          </div>
+        )}
 
-                return (
-                  <tr
-                    key={row.id}
-                    className={`transition-colors ${
-                      isDirty
-                        ? "bg-[#EFE5DD]/75"
-                        : "hover:bg-[#F7F2EE]"
-                    }`}
-                  >
-                    <td className="py-4 px-6">
-                      <div className="flex items-center gap-2.5">
+        {/* Desktop Ordered Material & Variant List */}
+        <div className="hidden lg:block space-y-4">
+          {materials.map((material, mIdx) => {
+            const hasVariants =
+              Array.isArray(material.variants) && material.variants.length > 0;
+            const catLabel = getCategoryLabel(material.category);
+
+            if (!hasVariants) {
+              const draft = drafts[material.id] ?? {
+                price: String(material.price),
+                unit: material.unit,
+              };
+              const isDirty = dirtyIds.has(material.id);
+              const rowErr = validationErrors[material.id];
+              const preview = formatPricePreview(draft.price, draft.unit);
+
+              return (
+                <div
+                  key={material.id}
+                  className={`rounded-2xl border overflow-hidden shadow-sm transition-colors ${
+                    isDirty
+                      ? "bg-[#EFE5DD]/75 border-[#774936]"
+                      : "bg-white border-[#D6C7BC]"
+                  } ${isRootReordering ? "opacity-80" : ""}`}
+                >
+                  <div className="grid grid-cols-[auto_1fr_140px_140px_165px_150px_auto] items-center gap-4 px-5 py-4">
+                    {/* Position + Order Buttons */}
+                    <div className="flex items-center gap-2.5">
+                      <span className="inline-flex h-7 min-w-[2.25rem] items-center justify-center rounded-md bg-[#EFE5DD] border border-[#774936]/25 px-1.5 font-mono text-xs font-bold text-[#774936]">
+                        #{mIdx + 1}
+                      </span>
+                      {renderOrderButtons(mIdx, materials.length, material.name)}
+                    </div>
+
+                    {/* Info */}
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
                         <span
                           className={`h-2 w-2 rounded-full shrink-0 ${
                             isDirty ? "bg-[#774936]" : "bg-[#D6C7BC]"
                           }`}
                           title={isDirty ? "Modified" : "Unchanged"}
                         />
-                        <div>
-                          <div className="flex flex-wrap items-center gap-2">
-                            <span className="font-display text-base font-bold text-[#2B211B]">
-                              {row.name}
-                            </span>
-                            {row.parentName && (
-                              <span className="inline-flex items-center rounded-md bg-[#EFE5DD] border border-[#774936]/30 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#774936]">
-                                {row.parentName}
-                              </span>
-                            )}
-                          </div>
-                          <div className="text-xs text-[#6E5D52]">
-                            {row.subtitle}
-                          </div>
-                        </div>
+                        <span className="font-display text-base font-bold text-[#2B211B] truncate">
+                          {material.name}
+                        </span>
+                        <span className="inline-flex items-center rounded-md bg-[#EFE5DD] border border-[#774936]/25 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#774936]">
+                          {catLabel}
+                        </span>
                       </div>
-                    </td>
+                      <p className="text-xs text-[#6E5D52] mt-0.5 truncate pl-4">
+                        {material.subtitle}
+                      </p>
+                    </div>
 
-                    <td className="py-4 px-4">
+                    {/* Price */}
+                    <div>
                       <div className="relative">
                         <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm font-semibold text-[#774936]">
                           ₹
@@ -1110,12 +1759,12 @@ export default function OwnerDashboard({
                           inputMode="decimal"
                           min="0.01"
                           step="any"
-                          aria-label={`${labelPrefix} price`}
+                          aria-label={`${material.name} price`}
                           value={draft.price}
                           onChange={(e) =>
-                            updateDraft(row.id, "price", e.target.value)
+                            updateDraft(material.id, "price", e.target.value)
                           }
-                          className={`w-full rounded-lg bg-[#F7F2EE] border pl-7 pr-3 py-2 text-base sm:text-sm font-mono font-semibold text-[#2B211B] outline-none transition-colors ${
+                          className={`w-full rounded-lg bg-[#F7F2EE] border pl-7 pr-2.5 py-2 text-sm font-mono font-semibold text-[#2B211B] outline-none transition-colors ${
                             rowErr?.price
                               ? "border-red-500 focus:border-red-500 focus:ring-2 focus:ring-red-500/20"
                               : isDirty
@@ -1125,22 +1774,23 @@ export default function OwnerDashboard({
                         />
                       </div>
                       {rowErr?.price && (
-                        <p className="mt-1 text-xs text-red-600">
+                        <p className="mt-1 text-[11px] text-red-600">
                           {rowErr.price}
                         </p>
                       )}
-                    </td>
+                    </div>
 
-                    <td className="py-4 px-4">
+                    {/* Unit */}
+                    <div>
                       <input
                         type="text"
-                        aria-label={`${labelPrefix} unit`}
+                        aria-label={`${material.name} unit`}
                         value={draft.unit}
                         onChange={(e) =>
-                          updateDraft(row.id, "unit", e.target.value)
+                          updateDraft(material.id, "unit", e.target.value)
                         }
                         placeholder="e.g. 1 Unit"
-                        className={`w-full rounded-lg bg-[#F7F2EE] border px-3 py-2 text-base sm:text-sm text-[#2B211B] placeholder:text-[#9B8B80] outline-none transition-colors ${
+                        className={`w-full rounded-lg bg-[#F7F2EE] border px-2.5 py-2 text-sm text-[#2B211B] placeholder:text-[#9B8B80] outline-none transition-colors ${
                           rowErr?.unit
                             ? "border-red-500 focus:border-red-500 focus:ring-2 focus:ring-red-500/20"
                             : isDirty
@@ -1149,16 +1799,17 @@ export default function OwnerDashboard({
                         }`}
                       />
                       {rowErr?.unit && (
-                        <p className="mt-1 text-xs text-red-600">
+                        <p className="mt-1 text-[11px] text-red-600">
                           {rowErr.unit}
                         </p>
                       )}
-                    </td>
+                    </div>
 
-                    <td className="py-4 px-4">
+                    {/* Live Preview */}
+                    <div>
                       {preview ? (
                         <span
-                          className={`inline-flex items-center rounded-lg border px-3 py-1.5 text-sm font-mono font-semibold ${
+                          className={`inline-flex items-center rounded-lg border px-2.5 py-1.5 text-xs font-mono font-semibold ${
                             isDirty
                               ? "bg-[#EFE5DD] border-[#774936]/40 text-[#774936]"
                               : "bg-[#F7F2EE] border-[#E3D5CA] text-[#774936]"
@@ -1167,230 +1818,646 @@ export default function OwnerDashboard({
                           {preview}
                         </span>
                       ) : (
-                        <span className="inline-flex items-center rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-medium text-red-700">
-                          Invalid value
+                        <span className="inline-flex items-center rounded-lg border border-red-200 bg-red-50 px-2.5 py-1.5 text-xs font-medium text-red-700">
+                          Invalid
                         </span>
                       )}
-                    </td>
+                    </div>
 
-                    <td className="py-4 px-4">
-                      <div className="flex items-center gap-1.5 text-xs text-[#6E5D52]">
-                        <Clock className="h-3.5 w-3.5 shrink-0 text-[#8E7D72]" />
-                        <span suppressHydrationWarning>
-                          {formatTimestamp(row.updatedAt)}
-                        </span>
-                      </div>
-                    </td>
+                    {/* Updated */}
+                    <div className="flex items-center gap-1.5 text-[11px] text-[#6E5D52]">
+                      <Clock className="h-3.5 w-3.5 shrink-0 text-[#8E7D72]" />
+                      <span suppressHydrationWarning>
+                        {formatTimestamp(material.updatedAt)}
+                      </span>
+                    </div>
 
-                    <td className="py-4 px-5 text-right">
-                      {confirmDeleteId === row.id ? (
-                        <div className="inline-flex items-center justify-end gap-1.5">
-                          <button
-                            type="button"
-                            onClick={() => handleDeleteItem(row)}
-                            disabled={deletingId === row.id}
-                            className="inline-flex items-center gap-1 rounded-lg bg-red-600 hover:bg-red-700 disabled:opacity-60 px-2.5 py-1.5 text-xs font-semibold text-white transition-colors cursor-pointer whitespace-nowrap"
-                          >
-                            {deletingId === row.id ? (
-                              <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                            ) : (
-                              "Confirm?"
-                            )}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setConfirmDeleteId(null)}
-                            disabled={deletingId === row.id}
-                            className="rounded-lg border border-[#D6C7BC] bg-white hover:bg-[#F7F2EE] disabled:opacity-60 px-2 py-1.5 text-xs font-medium text-[#5C4D43] transition-colors cursor-pointer"
-                          >
-                            Cancel
-                          </button>
-                        </div>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => setConfirmDeleteId(row.id)}
-                          disabled={deletingId !== null}
-                          aria-label={`Remove ${labelPrefix}`}
-                          title={`Remove ${labelPrefix}`}
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-transparent hover:border-red-200 hover:bg-red-50 px-2.5 py-1.5 text-xs font-medium text-[#8E7D72] hover:text-red-600 disabled:opacity-50 transition-colors cursor-pointer"
-                        >
-                          <Trash2 className="h-4 w-4" />
-                          <span>Remove</span>
-                        </button>
+                    {/* Actions */}
+                    <div className="flex items-center justify-end gap-1">
+                      {renderEditButton(
+                        {
+                          id: material.id,
+                          isTopLevel: true,
+                          hasVariants: false,
+                          name: material.name,
+                          subtitle: material.subtitle,
+                          unit: draft.unit,
+                          price: draft.price,
+                          category: material.category || "other",
+                        },
+                        material.name
                       )}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+                      {renderDeleteControl(material.id, material.name, material.name)}
+                    </div>
+                  </div>
+                </div>
+              );
+            }
 
-        {/* Mobile & Tablet Cards */}
-        <div className="lg:hidden space-y-4">
-          {editableRows.map((row) => {
-            const draft = drafts[row.id] ?? {
-              price: String(row.price),
-              unit: row.unit,
-            };
-            const isDirty = dirtyIds.has(row.id);
-            const rowErr = validationErrors[row.id];
-            const preview = formatPricePreview(draft.price, draft.unit);
+            // Multi-variant material group
+            const variants = material.variants!;
+            const isGroupReordering =
+              isRootReordering || reorderingKey === material.id;
 
             return (
               <div
-                key={row.id}
-                className={`rounded-xl border p-4 sm:p-5 transition-colors shadow-sm ${
-                  isDirty
-                    ? "bg-[#EFE5DD]/75 border-[#774936]"
-                    : "bg-white border-[#D6C7BC]"
+                key={material.id}
+                className={`rounded-2xl border border-[#D6C7BC] bg-white overflow-hidden shadow-sm transition-opacity ${
+                  isGroupReordering ? "opacity-80" : ""
                 }`}
               >
-                <div className="flex items-start justify-between gap-3 mb-4">
-                  <div>
-                    {row.parentName && (
-                      <span className="inline-flex items-center rounded-md bg-[#EFE5DD] border border-[#774936]/30 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#774936] mb-1">
-                        {row.parentName}
-                      </span>
-                    )}
-                    <h3 className="font-display text-lg font-bold text-[#2B211B]">
-                      {row.name}
-                    </h3>
-                    <p className="text-xs text-[#6E5D52]">
-                      {row.subtitle}
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-2 shrink-0">
-                    {isDirty && (
-                      <span className="shrink-0 rounded-full bg-[#EFE5DD] border border-[#774936]/40 px-2.5 py-0.5 text-[11px] font-semibold text-[#774936]">
-                        Edited
-                      </span>
-                    )}
-                    {confirmDeleteId === row.id ? (
-                      <div className="inline-flex items-center gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteItem(row)}
-                          disabled={deletingId === row.id}
-                          className="inline-flex items-center gap-1 rounded-lg bg-red-600 hover:bg-red-700 disabled:opacity-60 px-2.5 py-1.5 text-xs font-semibold text-white transition-colors cursor-pointer"
-                        >
-                          {deletingId === row.id ? (
-                            <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                          ) : (
-                            "Confirm?"
-                          )}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setConfirmDeleteId(null)}
-                          disabled={deletingId === row.id}
-                          className="rounded-lg border border-[#D6C7BC] bg-white hover:bg-[#F7F2EE] disabled:opacity-60 px-2 py-1.5 text-xs font-medium text-[#5C4D43] transition-colors cursor-pointer"
-                        >
-                          Cancel
-                        </button>
+                {/* Parent Header */}
+                <div className="flex items-center justify-between gap-4 border-b border-[#E3D5CA] bg-[#F7F2EE] px-5 py-3.5">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span className="inline-flex h-7 min-w-[2.25rem] items-center justify-center rounded-md bg-[#EFE5DD] border border-[#774936]/30 px-1.5 font-mono text-xs font-bold text-[#774936]">
+                      #{mIdx + 1}
+                    </span>
+                    {renderOrderButtons(mIdx, materials.length, material.name)}
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-display text-base font-bold text-[#2B211B]">
+                          {material.name}
+                        </span>
+                        <span className="inline-flex items-center rounded-md bg-[#EFE5DD] border border-[#774936]/25 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#774936]">
+                          {catLabel}
+                        </span>
+                        <span className="inline-flex items-center rounded-full bg-white border border-[#D6C7BC] px-2 py-0.5 text-[11px] font-medium text-[#5C4D43]">
+                          {variants.length}{" "}
+                          {variants.length === 1 ? "variant" : "variants"}
+                        </span>
                       </div>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => setConfirmDeleteId(row.id)}
-                        disabled={deletingId !== null}
-                        aria-label={`Remove ${row.parentName ? `${row.parentName} ${row.name}` : row.name}`}
-                        className="inline-flex items-center justify-center rounded-lg border border-[#E3D5CA] bg-[#F7F2EE] hover:border-red-200 hover:bg-red-50 p-1.5 text-[#8E7D72] hover:text-red-600 disabled:opacity-50 transition-colors cursor-pointer"
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </button>
+                      {material.subtitle && (
+                        <p className="text-xs text-[#6E5D52] truncate mt-0.5">
+                          {material.subtitle}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-1 shrink-0">
+                    {renderEditButton(
+                      {
+                        id: material.id,
+                        isTopLevel: true,
+                        hasVariants: true,
+                        name: material.name,
+                        subtitle: material.subtitle,
+                        unit: material.unit,
+                        price: String(material.price),
+                        category: material.category || "other",
+                      },
+                      material.name
                     )}
+                    {renderDeleteControl(material.id, material.name, material.name)}
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                  <div>
-                    <label
-                      htmlFor={`price-${row.id}`}
-                      className="block text-xs font-semibold uppercase tracking-wider text-[#5C4D43] mb-1.5"
-                    >
-                      Price (₹)
-                    </label>
-                    <div className="relative">
-                      <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm font-semibold text-[#774936]">
-                        ₹
-                      </span>
+                {/* Indented Variant Rows */}
+                <div className="divide-y divide-[#E3D5CA]">
+                  {variants.map((variant, vIdx) => {
+                    const draft = drafts[variant.id] ?? {
+                      price: String(variant.price),
+                      unit: variant.unit,
+                    };
+                    const isDirty = dirtyIds.has(variant.id);
+                    const rowErr = validationErrors[variant.id];
+                    const preview = formatPricePreview(draft.price, draft.unit);
+                    const labelPrefix = `${material.name} ${variant.name}`;
+
+                    return (
+                      <div
+                        key={variant.id}
+                        className={`grid grid-cols-[auto_1fr_140px_140px_165px_150px_auto] items-center gap-4 pl-10 pr-5 py-3.5 transition-colors ${
+                          isDirty ? "bg-[#EFE5DD]/75" : "hover:bg-[#FAF7F4]"
+                        }`}
+                      >
+                        {/* Variant Move Buttons */}
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs font-mono text-[#8E7D72] w-5 text-right">
+                            {vIdx + 1}.
+                          </span>
+                          {renderOrderButtons(
+                            vIdx,
+                            variants.length,
+                            labelPrefix,
+                            material.id
+                          )}
+                        </div>
+
+                        {/* Info */}
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2">
+                            <span
+                              className={`h-2 w-2 rounded-full shrink-0 ${
+                                isDirty ? "bg-[#774936]" : "bg-[#D6C7BC]"
+                              }`}
+                              title={isDirty ? "Modified" : "Unchanged"}
+                            />
+                            <span className="font-display text-sm font-bold text-[#2B211B] truncate">
+                              {variant.name}
+                            </span>
+                          </div>
+                          <p className="text-xs text-[#6E5D52] truncate pl-4 mt-0.5">
+                            {variant.subtitle}
+                          </p>
+                        </div>
+
+                        {/* Price */}
+                        <div>
+                          <div className="relative">
+                            <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm font-semibold text-[#774936]">
+                              ₹
+                            </span>
+                            <input
+                              type="number"
+                              inputMode="decimal"
+                              min="0.01"
+                              step="any"
+                              aria-label={`${labelPrefix} price`}
+                              value={draft.price}
+                              onChange={(e) =>
+                                updateDraft(variant.id, "price", e.target.value)
+                              }
+                              className={`w-full rounded-lg bg-[#F7F2EE] border pl-7 pr-2.5 py-2 text-sm font-mono font-semibold text-[#2B211B] outline-none transition-colors ${
+                                rowErr?.price
+                                  ? "border-red-500 focus:border-red-500 focus:ring-2 focus:ring-red-500/20"
+                                  : isDirty
+                                    ? "border-[#774936] bg-white focus:border-[#613A2A] focus:ring-2 focus:ring-[#774936]/25"
+                                    : "border-[#D6C7BC] focus:border-[#774936] focus:bg-white focus:ring-2 focus:ring-[#774936]/25"
+                              }`}
+                            />
+                          </div>
+                          {rowErr?.price && (
+                            <p className="mt-1 text-[11px] text-red-600">
+                              {rowErr.price}
+                            </p>
+                          )}
+                        </div>
+
+                        {/* Unit */}
+                        <div>
+                          <input
+                            type="text"
+                            aria-label={`${labelPrefix} unit`}
+                            value={draft.unit}
+                            onChange={(e) =>
+                              updateDraft(variant.id, "unit", e.target.value)
+                            }
+                            placeholder="e.g. 1 Unit"
+                            className={`w-full rounded-lg bg-[#F7F2EE] border px-2.5 py-2 text-sm text-[#2B211B] placeholder:text-[#9B8B80] outline-none transition-colors ${
+                              rowErr?.unit
+                                ? "border-red-500 focus:border-red-500 focus:ring-2 focus:ring-red-500/20"
+                                : isDirty
+                                  ? "border-[#774936] bg-white focus:border-[#613A2A] focus:ring-2 focus:ring-[#774936]/25"
+                                  : "border-[#D6C7BC] focus:border-[#774936] focus:bg-white focus:ring-2 focus:ring-[#774936]/25"
+                            }`}
+                          />
+                          {rowErr?.unit && (
+                            <p className="mt-1 text-[11px] text-red-600">
+                              {rowErr.unit}
+                            </p>
+                          )}
+                        </div>
+
+                        {/* Live Preview */}
+                        <div>
+                          {preview ? (
+                            <span
+                              className={`inline-flex items-center rounded-lg border px-2.5 py-1.5 text-xs font-mono font-semibold ${
+                                isDirty
+                                  ? "bg-[#EFE5DD] border-[#774936]/40 text-[#774936]"
+                                  : "bg-[#F7F2EE] border-[#E3D5CA] text-[#774936]"
+                              }`}
+                            >
+                              {preview}
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center rounded-lg border border-red-200 bg-red-50 px-2.5 py-1.5 text-xs font-medium text-red-700">
+                              Invalid
+                            </span>
+                          )}
+                        </div>
+
+                        {/* Updated */}
+                        <div className="flex items-center gap-1.5 text-[11px] text-[#6E5D52]">
+                          <Clock className="h-3.5 w-3.5 shrink-0 text-[#8E7D72]" />
+                          <span suppressHydrationWarning>
+                            {formatTimestamp(variant.updatedAt)}
+                          </span>
+                        </div>
+
+                        {/* Actions */}
+                        <div className="flex items-center justify-end gap-1">
+                          {renderEditButton(
+                            {
+                              id: variant.id,
+                              isTopLevel: false,
+                              hasVariants: false,
+                              parentName: material.name,
+                              name: variant.name,
+                              subtitle: variant.subtitle,
+                              unit: draft.unit,
+                              price: draft.price,
+                              category: material.category || "other",
+                            },
+                            labelPrefix
+                          )}
+                          {renderDeleteControl(variant.id, variant.name, labelPrefix)}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Mobile & Tablet Ordered Cards */}
+        <div className="lg:hidden space-y-4">
+          {materials.map((material, mIdx) => {
+            const hasVariants =
+              Array.isArray(material.variants) && material.variants.length > 0;
+            const catLabel = getCategoryLabel(material.category);
+
+            if (!hasVariants) {
+              const draft = drafts[material.id] ?? {
+                price: String(material.price),
+                unit: material.unit,
+              };
+              const isDirty = dirtyIds.has(material.id);
+              const rowErr = validationErrors[material.id];
+              const preview = formatPricePreview(draft.price, draft.unit);
+
+              return (
+                <div
+                  key={material.id}
+                  className={`rounded-xl border p-4 sm:p-5 transition-colors shadow-sm ${
+                    isDirty
+                      ? "bg-[#EFE5DD]/75 border-[#774936]"
+                      : "bg-white border-[#D6C7BC]"
+                  }`}
+                >
+                  <div className="flex items-start justify-between gap-2 mb-3.5">
+                    <div className="flex items-start gap-2.5 min-w-0">
+                      <div className="flex flex-col items-center gap-1 shrink-0">
+                        <span className="inline-flex h-6 min-w-[2rem] items-center justify-center rounded bg-[#EFE5DD] border border-[#774936]/25 px-1 font-mono text-[11px] font-bold text-[#774936]">
+                          #{mIdx + 1}
+                        </span>
+                        {renderOrderButtons(mIdx, materials.length, material.name)}
+                      </div>
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-1.5 mb-0.5">
+                          <span className="inline-flex items-center rounded bg-[#EFE5DD] border border-[#774936]/25 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#774936]">
+                            {catLabel}
+                          </span>
+                          {isDirty && (
+                            <span className="rounded-full bg-[#EFE5DD] border border-[#774936]/40 px-2 py-0.5 text-[10px] font-semibold text-[#774936]">
+                              Edited
+                            </span>
+                          )}
+                        </div>
+                        <h3 className="font-display text-base sm:text-lg font-bold text-[#2B211B] break-words">
+                          {material.name}
+                        </h3>
+                        <p className="text-xs text-[#6E5D52] break-words">
+                          {material.subtitle}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      {renderEditButton(
+                        {
+                          id: material.id,
+                          isTopLevel: true,
+                          hasVariants: false,
+                          name: material.name,
+                          subtitle: material.subtitle,
+                          unit: draft.unit,
+                          price: draft.price,
+                          category: material.category || "other",
+                        },
+                        material.name,
+                        true
+                      )}
+                      {renderDeleteControl(material.id, material.name, material.name, true)}
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label
+                        htmlFor={`price-${material.id}`}
+                        className="block text-xs font-semibold uppercase tracking-wider text-[#5C4D43] mb-1.5"
+                      >
+                        Price (₹)
+                      </label>
+                      <div className="relative">
+                        <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm font-semibold text-[#774936]">
+                          ₹
+                        </span>
+                        <input
+                          id={`price-${material.id}`}
+                          type="number"
+                          inputMode="decimal"
+                          min="0.01"
+                          step="any"
+                          value={draft.price}
+                          onChange={(e) =>
+                            updateDraft(material.id, "price", e.target.value)
+                          }
+                          className={`w-full rounded-lg bg-[#F7F2EE] border pl-7 pr-3 py-2.5 text-base sm:text-sm font-mono font-semibold text-[#2B211B] outline-none transition-colors ${
+                            rowErr?.price
+                              ? "border-red-500 focus:border-red-500"
+                              : "border-[#D6C7BC] focus:border-[#774936] focus:bg-white"
+                          }`}
+                        />
+                      </div>
+                      {rowErr?.price && (
+                        <p className="mt-1 text-xs text-red-600">
+                          {rowErr.price}
+                        </p>
+                      )}
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor={`unit-${material.id}`}
+                        className="block text-xs font-semibold uppercase tracking-wider text-[#5C4D43] mb-1.5"
+                      >
+                        Unit
+                      </label>
                       <input
-                        id={`price-${row.id}`}
-                        type="number"
-                        inputMode="decimal"
-                        min="0.01"
-                        step="any"
-                        value={draft.price}
+                        id={`unit-${material.id}`}
+                        type="text"
+                        value={draft.unit}
                         onChange={(e) =>
-                          updateDraft(row.id, "price", e.target.value)
+                          updateDraft(material.id, "unit", e.target.value)
                         }
-                        className={`w-full rounded-lg bg-[#F7F2EE] border pl-7 pr-3 py-2.5 text-base sm:text-sm font-mono font-semibold text-[#2B211B] outline-none transition-colors ${
-                          rowErr?.price
+                        placeholder="e.g. 1 Unit"
+                        className={`w-full rounded-lg bg-[#F7F2EE] border px-3 py-2.5 text-base sm:text-sm text-[#2B211B] placeholder:text-[#9B8B80] outline-none transition-colors ${
+                          rowErr?.unit
                             ? "border-red-500 focus:border-red-500"
                             : "border-[#D6C7BC] focus:border-[#774936] focus:bg-white"
                         }`}
                       />
+                      {rowErr?.unit && (
+                        <p className="mt-1 text-xs text-red-600">
+                          {rowErr.unit}
+                        </p>
+                      )}
                     </div>
-                    {rowErr?.price && (
-                      <p className="mt-1 text-xs text-red-600">
-                        {rowErr.price}
-                      </p>
-                    )}
                   </div>
 
-                  <div>
-                    <label
-                      htmlFor={`unit-${row.id}`}
-                      className="block text-xs font-semibold uppercase tracking-wider text-[#5C4D43] mb-1.5"
-                    >
-                      Unit
-                    </label>
-                    <input
-                      id={`unit-${row.id}`}
-                      type="text"
-                      value={draft.unit}
-                      onChange={(e) =>
-                        updateDraft(row.id, "unit", e.target.value)
-                      }
-                      placeholder="e.g. 1 Unit"
-                      className={`w-full rounded-lg bg-[#F7F2EE] border px-3 py-2.5 text-base sm:text-sm text-[#2B211B] placeholder:text-[#9B8B80] outline-none transition-colors ${
-                        rowErr?.unit
-                          ? "border-red-500 focus:border-red-500"
-                          : "border-[#D6C7BC] focus:border-[#774936] focus:bg-white"
-                      }`}
-                    />
-                    {rowErr?.unit && (
-                      <p className="mt-1 text-xs text-red-600">{rowErr.unit}</p>
+                  <div className="mt-3.5 pt-3 border-t border-[#E3D5CA] flex flex-wrap items-center justify-between gap-2">
+                    {preview ? (
+                      <span
+                        className={`inline-flex items-center rounded-lg border px-2.5 py-1 text-xs font-mono font-semibold ${
+                          isDirty
+                            ? "bg-[#EFE5DD] border-[#774936]/40 text-[#774936]"
+                            : "bg-[#F7F2EE] border-[#E3D5CA] text-[#774936]"
+                        }`}
+                      >
+                        {preview}
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center rounded-lg border border-red-200 bg-red-50 px-2.5 py-1 text-xs font-medium text-red-700">
+                        Invalid value
+                      </span>
                     )}
+
+                    <span
+                      className="inline-flex items-center gap-1.5 text-xs text-[#6E5D52]"
+                      suppressHydrationWarning
+                    >
+                      <Clock className="h-3.5 w-3.5 text-[#8E7D72]" />
+                      {formatTimestamp(material.updatedAt)}
+                    </span>
+                  </div>
+                </div>
+              );
+            }
+
+            // Multi-variant material card
+            const variants = material.variants!;
+
+            return (
+              <div
+                key={material.id}
+                className="rounded-xl border border-[#D6C7BC] bg-white overflow-hidden shadow-sm"
+              >
+                {/* Parent Header */}
+                <div className="flex items-start justify-between gap-2 border-b border-[#E3D5CA] bg-[#F7F2EE] p-3.5 sm:p-4">
+                  <div className="flex items-start gap-2.5 min-w-0">
+                    <div className="flex flex-col items-center gap-1 shrink-0">
+                      <span className="inline-flex h-6 min-w-[2rem] items-center justify-center rounded bg-[#EFE5DD] border border-[#774936]/30 px-1 font-mono text-[11px] font-bold text-[#774936]">
+                        #{mIdx + 1}
+                      </span>
+                      {renderOrderButtons(mIdx, materials.length, material.name)}
+                    </div>
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-1.5 mb-0.5">
+                        <span className="inline-flex items-center rounded bg-[#EFE5DD] border border-[#774936]/25 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#774936]">
+                          {catLabel}
+                        </span>
+                        <span className="inline-flex items-center rounded-full bg-white border border-[#D6C7BC] px-2 py-0.5 text-[10px] font-medium text-[#5C4D43]">
+                          {variants.length}{" "}
+                          {variants.length === 1 ? "variant" : "variants"}
+                        </span>
+                      </div>
+                      <h3 className="font-display text-base sm:text-lg font-bold text-[#2B211B] break-words">
+                        {material.name}
+                      </h3>
+                      {material.subtitle && (
+                        <p className="text-xs text-[#6E5D52] break-words">
+                          {material.subtitle}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    {renderEditButton(
+                      {
+                        id: material.id,
+                        isTopLevel: true,
+                        hasVariants: true,
+                        name: material.name,
+                        subtitle: material.subtitle,
+                        unit: material.unit,
+                        price: String(material.price),
+                        category: material.category || "other",
+                      },
+                      material.name,
+                      true
+                    )}
+                    {renderDeleteControl(material.id, material.name, material.name, true)}
                   </div>
                 </div>
 
-                <div className="mt-4 pt-3.5 border-t border-[#E3D5CA] flex flex-wrap items-center justify-between gap-2">
-                  {preview ? (
-                    <span
-                      className={`inline-flex items-center rounded-lg border px-2.5 py-1 text-xs font-mono font-semibold ${
-                        isDirty
-                          ? "bg-[#EFE5DD] border-[#774936]/40 text-[#774936]"
-                          : "bg-[#F7F2EE] border-[#E3D5CA] text-[#774936]"
-                      }`}
-                    >
-                      {preview}
-                    </span>
-                  ) : (
-                    <span className="inline-flex items-center rounded-lg border border-red-200 bg-red-50 px-2.5 py-1 text-xs font-medium text-red-700">
-                      Invalid value
-                    </span>
-                  )}
+                {/* Variants inside card */}
+                <div className="divide-y divide-[#E3D5CA]">
+                  {variants.map((variant, vIdx) => {
+                    const draft = drafts[variant.id] ?? {
+                      price: String(variant.price),
+                      unit: variant.unit,
+                    };
+                    const isDirty = dirtyIds.has(variant.id);
+                    const rowErr = validationErrors[variant.id];
+                    const preview = formatPricePreview(draft.price, draft.unit);
+                    const labelPrefix = `${material.name} ${variant.name}`;
 
-                  <span
-                    className="inline-flex items-center gap-1.5 text-xs text-[#6E5D52]"
-                    suppressHydrationWarning
-                  >
-                    <Clock className="h-3.5 w-3.5 text-[#8E7D72]" />
-                    {formatTimestamp(row.updatedAt)}
-                  </span>
+                    return (
+                      <div
+                        key={variant.id}
+                        className={`p-3.5 sm:p-4 transition-colors ${
+                          isDirty ? "bg-[#EFE5DD]/75" : "bg-white"
+                        }`}
+                      >
+                        <div className="flex items-start justify-between gap-2 mb-3">
+                          <div className="flex items-start gap-2 min-w-0">
+                            {renderOrderButtons(
+                              vIdx,
+                              variants.length,
+                              labelPrefix,
+                              material.id
+                            )}
+                            <div className="min-w-0">
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                <span className="font-display text-sm sm:text-base font-bold text-[#2B211B] break-words">
+                                  {variant.name}
+                                </span>
+                                {isDirty && (
+                                  <span className="rounded-full bg-[#EFE5DD] border border-[#774936]/40 px-2 py-0.5 text-[10px] font-semibold text-[#774936]">
+                                    Edited
+                                  </span>
+                                )}
+                              </div>
+                              <p className="text-xs text-[#6E5D52] break-words">
+                                {variant.subtitle}
+                              </p>
+                            </div>
+                          </div>
+
+                          <div className="flex items-center gap-1.5 shrink-0">
+                            {renderEditButton(
+                              {
+                                id: variant.id,
+                                isTopLevel: false,
+                                hasVariants: false,
+                                parentName: material.name,
+                                name: variant.name,
+                                subtitle: variant.subtitle,
+                                unit: draft.unit,
+                                price: draft.price,
+                                category: material.category || "other",
+                              },
+                              labelPrefix,
+                              true
+                            )}
+                            {renderDeleteControl(
+                              variant.id,
+                              variant.name,
+                              labelPrefix,
+                              true
+                            )}
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          <div>
+                            <label
+                              htmlFor={`price-${variant.id}`}
+                              className="block text-xs font-semibold uppercase tracking-wider text-[#5C4D43] mb-1"
+                            >
+                              Price (₹)
+                            </label>
+                            <div className="relative">
+                              <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm font-semibold text-[#774936]">
+                                ₹
+                              </span>
+                              <input
+                                id={`price-${variant.id}`}
+                                type="number"
+                                inputMode="decimal"
+                                min="0.01"
+                                step="any"
+                                value={draft.price}
+                                onChange={(e) =>
+                                  updateDraft(variant.id, "price", e.target.value)
+                                }
+                                className={`w-full rounded-lg bg-[#F7F2EE] border pl-7 pr-3 py-2 text-base sm:text-sm font-mono font-semibold text-[#2B211B] outline-none transition-colors ${
+                                  rowErr?.price
+                                    ? "border-red-500 focus:border-red-500"
+                                    : "border-[#D6C7BC] focus:border-[#774936] focus:bg-white"
+                                }`}
+                              />
+                            </div>
+                            {rowErr?.price && (
+                              <p className="mt-1 text-xs text-red-600">
+                                {rowErr.price}
+                              </p>
+                            )}
+                          </div>
+
+                          <div>
+                            <label
+                              htmlFor={`unit-${variant.id}`}
+                              className="block text-xs font-semibold uppercase tracking-wider text-[#5C4D43] mb-1"
+                            >
+                              Unit
+                            </label>
+                            <input
+                              id={`unit-${variant.id}`}
+                              type="text"
+                              value={draft.unit}
+                              onChange={(e) =>
+                                updateDraft(variant.id, "unit", e.target.value)
+                              }
+                              placeholder="e.g. 1 Unit"
+                              className={`w-full rounded-lg bg-[#F7F2EE] border px-3 py-2 text-base sm:text-sm text-[#2B211B] placeholder:text-[#9B8B80] outline-none transition-colors ${
+                                rowErr?.unit
+                                  ? "border-red-500 focus:border-red-500"
+                                  : "border-[#D6C7BC] focus:border-[#774936] focus:bg-white"
+                              }`}
+                            />
+                            {rowErr?.unit && (
+                              <p className="mt-1 text-xs text-red-600">
+                                {rowErr.unit}
+                              </p>
+                            )}
+                          </div>
+                        </div>
+
+                        <div className="mt-3 pt-2.5 border-t border-[#E3D5CA] flex flex-wrap items-center justify-between gap-2">
+                          {preview ? (
+                            <span
+                              className={`inline-flex items-center rounded-lg border px-2.5 py-1 text-xs font-mono font-semibold ${
+                                isDirty
+                                  ? "bg-[#EFE5DD] border-[#774936]/40 text-[#774936]"
+                                  : "bg-[#F7F2EE] border-[#E3D5CA] text-[#774936]"
+                              }`}
+                            >
+                              {preview}
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center rounded-lg border border-red-200 bg-red-50 px-2.5 py-1 text-xs font-medium text-red-700">
+                              Invalid value
+                            </span>
+                          )}
+
+                          <span
+                            className="inline-flex items-center gap-1 text-[11px] text-[#6E5D52]"
+                            suppressHydrationWarning
+                          >
+                            <Clock className="h-3 w-3 text-[#8E7D72]" />
+                            {formatTimestamp(variant.updatedAt)}
+                          </span>
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
             );
@@ -1401,9 +2468,235 @@ export default function OwnerDashboard({
         <p className="mt-5 text-xs text-[#5C4D43]">
           Tip: Prices use Indian numbering format (e.g.{" "}
           <span className="font-mono text-[#2B211B]">₹5,500 / 1 Unit</span>) in
-          the live preview and on the public storefront.
+          the live preview and on the public storefront. Use the up/down arrows
+          to change the display order.
         </p>
       </main>
+
+      {/* Edit Material / Variant Modal */}
+      {editTarget && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="edit-modal-title"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#2B211B]/50 backdrop-blur-xs"
+          onClick={(e) => {
+            if (e.target === e.currentTarget && !isEditing) {
+              setEditTarget(null);
+              setEditError(null);
+            }
+          }}
+        >
+          <div className="w-full max-w-lg rounded-2xl border border-[#D6C7BC] bg-white shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
+            <div className="flex items-start justify-between gap-3 border-b border-[#E3D5CA] bg-[#F7F2EE] px-5 py-4">
+              <div>
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#774936]">
+                  {editTarget.isTopLevel
+                    ? "Edit Material"
+                    : `Edit Variant • ${editTarget.parentName}`}
+                </p>
+                <h3
+                  id="edit-modal-title"
+                  className="font-display text-lg font-bold text-[#2B211B]"
+                >
+                  {editTarget.name || "Untitled Item"}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setEditTarget(null);
+                  setEditError(null);
+                }}
+                disabled={isEditing}
+                aria-label="Close edit dialog"
+                className="rounded-lg p-1.5 text-[#8E7D72] hover:bg-[#EFE5DD] hover:text-[#2B211B] disabled:opacity-50 transition-colors cursor-pointer"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <form
+              onSubmit={handleSaveEdit}
+              className="p-5 space-y-4 overflow-y-auto"
+              noValidate
+            >
+              <div>
+                <label
+                  htmlFor="edit-name"
+                  className="block text-xs font-semibold uppercase tracking-wider text-[#5C4D43] mb-1.5"
+                >
+                  Name <span className="text-red-500">*</span>
+                </label>
+                <input
+                  id="edit-name"
+                  type="text"
+                  required
+                  maxLength={80}
+                  value={editTarget.name}
+                  onChange={(e) =>
+                    setEditTarget((prev) =>
+                      prev ? { ...prev, name: e.target.value } : null
+                    )
+                  }
+                  className="w-full rounded-lg bg-[#F7F2EE] border border-[#D6C7BC] px-3 py-2.5 text-base sm:text-sm text-[#2B211B] outline-none transition-colors focus:border-[#774936] focus:bg-white focus:ring-2 focus:ring-[#774936]/25"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="edit-subtitle"
+                  className="block text-xs font-semibold uppercase tracking-wider text-[#5C4D43] mb-1.5"
+                >
+                  Subtitle / Description
+                </label>
+                <input
+                  id="edit-subtitle"
+                  type="text"
+                  maxLength={140}
+                  value={editTarget.subtitle}
+                  onChange={(e) =>
+                    setEditTarget((prev) =>
+                      prev ? { ...prev, subtitle: e.target.value } : null
+                    )
+                  }
+                  placeholder="Optional spec or description"
+                  className="w-full rounded-lg bg-[#F7F2EE] border border-[#D6C7BC] px-3 py-2.5 text-base sm:text-sm text-[#2B211B] placeholder:text-[#9B8B80] outline-none transition-colors focus:border-[#774936] focus:bg-white focus:ring-2 focus:ring-[#774936]/25"
+                />
+              </div>
+
+              {editTarget.isTopLevel && (
+                <div>
+                  <label
+                    htmlFor="edit-category"
+                    className="block text-xs font-semibold uppercase tracking-wider text-[#5C4D43] mb-1.5"
+                  >
+                    Category
+                  </label>
+                  <select
+                    id="edit-category"
+                    value={editTarget.category}
+                    onChange={(e) =>
+                      setEditTarget((prev) =>
+                        prev ? { ...prev, category: e.target.value } : null
+                      )
+                    }
+                    className="w-full rounded-lg bg-[#F7F2EE] border border-[#D6C7BC] px-3 py-2.5 text-base sm:text-sm text-[#2B211B] outline-none transition-colors focus:border-[#774936] focus:bg-white focus:ring-2 focus:ring-[#774936]/25"
+                  >
+                    {editCategoryOptions.map((cat) => (
+                      <option key={cat.id} value={cat.id}>
+                        {cat.label}
+                      </option>
+                    ))}
+                    <option value="other">Other</option>
+                  </select>
+                </div>
+              )}
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label
+                    htmlFor="edit-price"
+                    className="block text-xs font-semibold uppercase tracking-wider text-[#5C4D43] mb-1.5"
+                  >
+                    Price (₹) <span className="text-red-500">*</span>
+                  </label>
+                  <div className="relative">
+                    <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm font-semibold text-[#774936]">
+                      ₹
+                    </span>
+                    <input
+                      id="edit-price"
+                      type="number"
+                      inputMode="decimal"
+                      min="0.01"
+                      step="any"
+                      required
+                      value={editTarget.price}
+                      onChange={(e) =>
+                        setEditTarget((prev) =>
+                          prev ? { ...prev, price: e.target.value } : null
+                        )
+                      }
+                      className="w-full rounded-lg bg-[#F7F2EE] border border-[#D6C7BC] pl-7 pr-3 py-2.5 text-base sm:text-sm font-mono font-semibold text-[#2B211B] outline-none transition-colors focus:border-[#774936] focus:bg-white focus:ring-2 focus:ring-[#774936]/25"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="edit-unit"
+                    className="block text-xs font-semibold uppercase tracking-wider text-[#5C4D43] mb-1.5"
+                  >
+                    Unit <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    id="edit-unit"
+                    type="text"
+                    required
+                    maxLength={40}
+                    value={editTarget.unit}
+                    onChange={(e) =>
+                      setEditTarget((prev) =>
+                        prev ? { ...prev, unit: e.target.value } : null
+                      )
+                    }
+                    className="w-full rounded-lg bg-[#F7F2EE] border border-[#D6C7BC] px-3 py-2.5 text-base sm:text-sm text-[#2B211B] outline-none transition-colors focus:border-[#774936] focus:bg-white focus:ring-2 focus:ring-[#774936]/25"
+                  />
+                </div>
+              </div>
+
+              {editTarget.hasVariants && (
+                <p className="rounded-lg bg-[#EFE5DD] border border-[#774936]/25 px-3 py-2 text-xs text-[#5C4D43]">
+                  Note: For multi-variant materials, individual variant prices
+                  are managed on each variant row underneath.
+                </p>
+              )}
+
+              {editError && (
+                <div
+                  role="alert"
+                  className="flex items-start gap-2.5 rounded-lg bg-red-50 border border-red-200 px-3.5 py-2.5 text-sm text-red-700"
+                >
+                  <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-red-500" />
+                  <span>{editError}</span>
+                </div>
+              )}
+
+              <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-[#E3D5CA]">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEditTarget(null);
+                    setEditError(null);
+                  }}
+                  disabled={isEditing}
+                  className="rounded-lg border border-[#D6C7BC] bg-white hover:border-[#774936] hover:text-[#2B211B] disabled:opacity-50 px-4 py-2.5 text-sm font-medium text-[#4A3B32] transition-colors cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={isEditing}
+                  className="inline-flex items-center gap-2 rounded-lg bg-[#774936] hover:bg-[#613A2A] disabled:bg-[#774936]/60 disabled:cursor-not-allowed px-5 py-2.5 text-sm font-bold text-white transition-colors cursor-pointer shadow-md shadow-[#774936]/20"
+                >
+                  {isEditing ? (
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      <span>Saving...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Save className="h-4 w-4" />
+                      <span>Save Changes</span>
+                    </>
+                  )}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
 
       {/* Toast Notification */}
       {toast && (

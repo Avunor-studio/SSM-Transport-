@@ -5,7 +5,8 @@
     "subtitle": "Manufactured Sand • Concrete & Masonry Grade",
     "unit": "1 Unit",
     "price": 4800,
-    "updatedAt": "2026-12-19T08:48:00.000Z"
+    "updatedAt": "2026-12-20T12:49:16.500Z",
+    "category": "sand"
   },
   {
     "id": "p-sand",
@@ -13,7 +14,17 @@
     "subtitle": "Plastering Sand • Fine Sieved Finish",
     "unit": "1 Unit",
     "price": 5500,
-    "updatedAt": "2026-12-19T08:53:50.321Z"
+    "updatedAt": "2026-12-20T12:41:30.664Z",
+    "variants": [
+      {
+        "id": "p-sand-standard",
+        "name": "P-Sand",
+        "subtitle": "Plastering Sand • Fine Sieved Finish",
+        "unit": "1 Unit",
+        "price": 5500,
+        "updatedAt": "2026-12-19T08:53:50.321Z"
+      }
+    ]
   },
   {
     "id": "gravel",
@@ -21,7 +32,7 @@
     "subtitle": "1/2 Jelly, 3/4 Jelly & Chips Crushed Aggregate",
     "unit": "1 Unit",
     "price": 4200,
-    "updatedAt": "2026-12-20T08:15:00.000Z",
+    "updatedAt": "2026-12-20T10:47:11.657Z",
     "variants": [
       {
         "id": "gravel-half-jelly",
@@ -46,6 +57,14 @@
         "unit": "1 Unit",
         "price": 3900,
         "updatedAt": "2026-12-20T08:15:00.000Z"
+      },
+      {
+        "id": "gravel-40-mm-jelly",
+        "name": "40 MM Jelly",
+        "subtitle": "Foundation, Flooring",
+        "unit": "1 Unit",
+        "price": 3900,
+        "updatedAt": "2026-12-20T10:47:11.657Z"
       }
     ]
   },
@@ -63,7 +82,7 @@
     "subtitle": "UltraTech, Ramco & Priya • 50kg Bags",
     "unit": "1 Bag",
     "price": 410,
-    "updatedAt": "2026-12-20T10:26:54.710Z",
+    "updatedAt": "2026-12-20T12:49:40.159Z",
     "variants": [
       {
         "id": "cement-ultratech",
@@ -90,5 +109,14 @@
         "updatedAt": "2026-12-20T08:15:00.000Z"
       }
     ]
+  },
+  {
+    "id": "gravel-2",
+    "name": "Gravel",
+    "subtitle": "Filling",
+    "unit": "1 Unit",
+    "price": 2500,
+    "updatedAt": "2026-12-20T10:49:45.325Z",
+    "category": "aggregate"
   }
 ]

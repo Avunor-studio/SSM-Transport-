@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { verifyPortalSecret } from "@/lib/portal";
 import { isOwnerAuthenticated } from "@/lib/auth";
 import { getMaterials } from "@/lib/materials";
+import { getCategories } from "@/lib/categories";
 import OwnerDashboard from "@/components/OwnerDashboard";
 
 export const instant = false;
@@ -23,14 +24,16 @@ export default async function PortalPage({ params }: PortalPageProps) {
     notFound();
   }
 
-  const [authenticated, materials] = await Promise.all([
+  const [authenticated, materials, categories] = await Promise.all([
     isOwnerAuthenticated(),
     getMaterials(),
+    getCategories(),
   ]);
 
   return (
     <OwnerDashboard
       initialMaterials={materials}
+      initialCategories={categories}
       initialAuthenticated={authenticated}
     />
   );
