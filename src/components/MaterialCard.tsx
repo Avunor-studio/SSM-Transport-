@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type MouseEvent } from "react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 import {
   ArrowUpRight,
   Boxes,
@@ -81,10 +81,32 @@ function getMaterialVisual(id: string) {
 }
 
 export function MaterialCard({ material, whatsappNumber }: MaterialCardProps) {
-  const [tilt, setTilt] = useState({ rotateX: 0, rotateY: 0 });
-  const [glare, setGlare] = useState({ x: 50, y: 50, opacity: 0 });
   const [qty, setQty] = useState(material.id === "cement" ? 50 : 1);
   const [showSpecs, setShowSpecs] = useState(false);
+
+  const articleRef = useRef<HTMLElement>(null);
+  const glareRef = useRef<HTMLDivElement>(null);
+  const canHoverTiltRef = useRef(false);
+  const rafRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    const mql = window.matchMedia("(hover: hover) and (pointer: fine)");
+    const update = () => {
+      canHoverTiltRef.current = mql.matches;
+      if (!mql.matches && articleRef.current && glareRef.current) {
+        articleRef.current.style.transform = "rotateX(0deg) rotateY(0deg)";
+        glareRef.current.style.opacity = "0";
+      }
+    };
+    update();
+    mql.addEventListener("change", update);
+    return () => {
+      mql.removeEventListener("change", update);
+      if (rafRef.current !== null) {
+        window.cancelAnimationFrame(rafRef.current);
+      }
+    };
+  }, []);
 
   const { icon: Icon, code, tag, image, specs } = getMaterialVisual(material.id);
   const unitPrice = inrFormatter.format(material.price);
@@ -98,20 +120,46 @@ export function MaterialCard({ material, whatsappNumber }: MaterialCardProps) {
   const waUrl = `https://wa.me/${cleanWa}?text=${waMessage}`;
 
   const handleMouseMove = (e: MouseEvent<HTMLDivElement>) => {
+    if (!canHoverTiltRef.current) return;
     const rect = e.currentTarget.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+
     const px = (e.clientX - rect.left) / rect.width;
     const py = (e.clientY - rect.top) / rect.height;
 
     const rotateY = (px - 0.5) * 10;
     const rotateX = (0.5 - py) * 10;
+    const gx = px * 100;
+    const gy = py * 100;
 
-    setTilt({ rotateX, rotateY });
-    setGlare({ x: px * 100, y: py * 100, opacity: 0.22 });
+    if (rafRef.current !== null) {
+      window.cancelAnimationFrame(rafRef.current);
+    }
+
+    rafRef.current = window.requestAnimationFrame(() => {
+      rafRef.current = null;
+      if (articleRef.current) {
+        articleRef.current.style.transform = `rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg)`;
+      }
+      if (glareRef.current) {
+        glareRef.current.style.opacity = "0.22";
+        glareRef.current.style.background = `radial-gradient(circle at ${gx.toFixed(1)}% ${gy.toFixed(1)}%, rgba(119, 73, 54, 0.22), transparent 60%)`;
+      }
+    });
   };
 
   const handleMouseLeave = () => {
-    setTilt({ rotateX: 0, rotateY: 0 });
-    setGlare((prev) => ({ ...prev, opacity: 0 }));
+    if (!canHoverTiltRef.current) return;
+    if (rafRef.current !== null) {
+      window.cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+    if (articleRef.current) {
+      articleRef.current.style.transform = "rotateX(0deg) rotateY(0deg)";
+    }
+    if (glareRef.current) {
+      glareRef.current.style.opacity = "0";
+    }
   };
 
   return (
@@ -121,18 +169,21 @@ export function MaterialCard({ material, whatsappNumber }: MaterialCardProps) {
       onMouseLeave={handleMouseLeave}
     >
       <article
-        className="relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-[#D6C7BC] bg-white p-6 shadow-md shadow-[#2B211B]/5 transition-[transform,border-color,box-shadow] duration-200 ease-out hover:border-[#774936] hover:shadow-xl hover:shadow-[#774936]/15"
+        ref={articleRef}
+        className="relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-[#D6C7BC] bg-white p-4 shadow-md shadow-[#2B211B]/5 transition-[transform,border-color,box-shadow] duration-200 ease-out hover:border-[#774936] hover:shadow-xl hover:shadow-[#774936]/15 sm:p-6 will-change-transform"
         style={{
-          transform: `rotateX(${tilt.rotateX}deg) rotateY(${tilt.rotateY}deg)`,
+          transform: "rotateX(0deg) rotateY(0deg)",
           transformStyle: "preserve-3d",
         }}
       >
         {/* Dynamic espresso glare */}
         <div
+          ref={glareRef}
           className="pointer-events-none absolute inset-0 transition-opacity duration-200"
           style={{
-            opacity: glare.opacity,
-            background: `radial-gradient(circle at ${glare.x}% ${glare.y}%, rgba(119, 73, 54, 0.22), transparent 60%)`,
+            opacity: 0,
+            background:
+              "radial-gradient(circle at 50% 50%, rgba(119, 73, 54, 0.22), transparent 60%)",
           }}
         />
 
@@ -141,7 +192,7 @@ export function MaterialCard({ material, whatsappNumber }: MaterialCardProps) {
 
         {/* Real Material Photo Banner */}
         <div
-          className="relative -mx-6 -mt-6 mb-5 h-44 overflow-hidden border-b border-[#D6C7BC]"
+          className="relative -mx-4 -mt-4 mb-5 h-44 overflow-hidden border-b border-[#D6C7BC] sm:-mx-6 sm:-mt-6"
           style={{ transform: "translateZ(14px)" }}
         >
           <img
@@ -205,8 +256,8 @@ export function MaterialCard({ material, whatsappNumber }: MaterialCardProps) {
             </span>
           </div>
 
-          <div className="mt-1.5 flex items-baseline justify-between gap-2">
-            <div>
+          <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2">
+            <div className="min-w-0">
               <span className="font-display text-2xl font-extrabold tracking-tight text-[#774936]">
                 {unitPrice}
               </span>
@@ -216,12 +267,12 @@ export function MaterialCard({ material, whatsappNumber }: MaterialCardProps) {
             </div>
 
             {/* Qty Stepper */}
-            <div className="inline-flex items-center gap-1.5 rounded-lg border border-[#D6C7BC] bg-white p-0.5 shadow-xs">
+            <div className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[#D6C7BC] bg-white p-0.5 shadow-xs">
               <button
                 type="button"
                 aria-label={`Decrease ${material.name} quantity`}
                 onClick={() => setQty((q) => Math.max(1, q - step))}
-                className="flex h-7 w-7 items-center justify-center rounded-md text-[#2B211B] transition hover:bg-[#E3D5CA]/50 cursor-pointer"
+                className="flex h-9 w-9 items-center justify-center rounded-md text-[#2B211B] transition hover:bg-[#E3D5CA]/50 sm:h-8 sm:w-8 cursor-pointer"
               >
                 <Minus className="h-3.5 w-3.5" />
               </button>
@@ -232,7 +283,7 @@ export function MaterialCard({ material, whatsappNumber }: MaterialCardProps) {
                 type="button"
                 aria-label={`Increase ${material.name} quantity`}
                 onClick={() => setQty((q) => q + step)}
-                className="flex h-7 w-7 items-center justify-center rounded-md text-[#2B211B] transition hover:bg-[#E3D5CA]/50 cursor-pointer"
+                className="flex h-9 w-9 items-center justify-center rounded-md text-[#2B211B] transition hover:bg-[#E3D5CA]/50 sm:h-8 sm:w-8 cursor-pointer"
               >
                 <Plus className="h-3.5 w-3.5" />
               </button>

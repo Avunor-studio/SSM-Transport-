@@ -10,24 +10,29 @@ interface SessionPayload {
   exp: number;
 }
 
-function getAuthSecret(): string {
-  return process.env.AUTH_SECRET || "avunor-super-secret-hmac-key-2026";
+function getAuthSecret(): string | null {
+  const secret = process.env.AUTH_SECRET?.trim();
+  return secret ? secret : null;
 }
 
-export function getOwnerPassword(): string {
-  return process.env.OWNER_PASSWORD || "avunor123";
+export function getOwnerPassword(): string | null {
+  const password = process.env.OWNER_PASSWORD?.trim();
+  return password ? password : null;
 }
 
 export function verifyOwnerPassword(candidate: string): boolean {
   const expected = getOwnerPassword();
+  if (!expected) return false;
   const a = crypto.createHash("sha256").update(candidate, "utf8").digest();
   const b = crypto.createHash("sha256").update(expected, "utf8").digest();
   return crypto.timingSafeEqual(a, b);
 }
 
-function sign(data: string): string {
+function sign(data: string): string | null {
+  const secret = getAuthSecret();
+  if (!secret) return null;
   return crypto
-    .createHmac("sha256", getAuthSecret())
+    .createHmac("sha256", secret)
     .update(data, "utf8")
     .digest("base64url");
 }
@@ -43,6 +48,9 @@ export function createSessionToken(
     "base64url"
   );
   const signature = sign(encoded);
+  if (!signature) {
+    throw new Error("AUTH_SECRET is not configured");
+  }
   return `${encoded}.${signature}`;
 }
 
@@ -55,6 +63,7 @@ export function verifySessionToken(token: string | undefined): boolean {
   if (!encoded || !providedSig) return false;
 
   const expectedSig = sign(encoded);
+  if (!expectedSig) return false;
   const providedBuf = Buffer.from(providedSig, "utf8");
   const expectedBuf = Buffer.from(expectedSig, "utf8");
   if (providedBuf.length !== expectedBuf.length) return false;

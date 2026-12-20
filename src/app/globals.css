@@ -25,11 +25,13 @@ html {
   scroll-behavior: smooth;
   background-color: var(--background);
   color: var(--foreground);
+  overflow-x: clip;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
+  overflow-x: clip;
 }
 
 h1,
@@ -46,5 +48,25 @@ h4,
   }
   100% {
     transform: scale(1.07) translate3d(-1.5%, -1%, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  [class*="ssmKenBurns"] {
+    animation: none !important;
+    transform: none !important;
   }
 }

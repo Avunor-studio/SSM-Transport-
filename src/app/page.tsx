@@ -1,8 +1,6 @@
-import Link from "next/link";
 import {
   ChevronRight,
   Clock,
-  Lock,
   MessageCircle,
   PackageCheck,
   Phone,
@@ -10,7 +8,9 @@ import {
   Truck,
   Zap,
 } from "lucide-react";
+import { FAQ_ITEMS } from "@/lib/faq";
 import { getMaterials } from "@/lib/materials";
+import { FaqSection } from "@/components/FaqSection";
 import { InteractiveMaterialsSection } from "@/components/InteractiveMaterialsSection";
 import { MotionGallery3D } from "@/components/MotionGallery3D";
 import { ParallaxBackdrop3D } from "@/components/ParallaxBackdrop3D";
@@ -74,11 +74,95 @@ export default async function HomePage() {
       }).format(new Date(latestUpdated))
     : "Today";
 
+  const siteUrl = (
+    process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://ssmtransport.in"
+  ).replace(/\/$/, "");
+
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "LocalBusiness",
+        "@id": `${siteUrl}/#business`,
+        name: companyName,
+        url: `${siteUrl}/`,
+        telephone: phone,
+        image: `${siteUrl}/images/hero-transport.jpg`,
+        description:
+          "Reliable tipper transport and daily bulk supply for M-Sand, P-Sand, 20mm/40mm Gravel, Red Clay & Fly Ash Bricks, and OPC/PPC 53 Grade Cement.",
+        openingHoursSpecification: {
+          "@type": "OpeningHoursSpecification",
+          dayOfWeek: [
+            "Monday",
+            "Tuesday",
+            "Wednesday",
+            "Thursday",
+            "Friday",
+            "Saturday",
+            "Sunday",
+          ],
+          opens: "06:00",
+          closes: "20:00",
+        },
+        priceRange: "₹₹",
+      },
+      {
+        "@type": "ItemList",
+        "@id": `${siteUrl}/#materials`,
+        name: `${companyName} Construction Materials & Daily Rates`,
+        numberOfItems: materials.length,
+        itemListElement: materials.map((material, index) => ({
+          "@type": "ListItem",
+          position: index + 1,
+          item: {
+            "@type": "Product",
+            name: material.name,
+            description: material.subtitle,
+            offers: {
+              "@type": "Offer",
+              priceCurrency: "INR",
+              price: material.price,
+              availability: "https://schema.org/InStock",
+              url: `${siteUrl}/#materials`,
+              priceSpecification: {
+                "@type": "UnitPriceSpecification",
+                priceCurrency: "INR",
+                price: material.price,
+                unitText: material.unit,
+              },
+            },
+          },
+        })),
+      },
+      {
+        "@type": "FAQPage",
+        "@id": `${siteUrl}/#faq`,
+        mainEntity: FAQ_ITEMS.map((item) => ({
+          "@type": "Question",
+          name: item.question,
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: item.answer,
+          },
+        })),
+      },
+    ],
+  };
+
   return (
-    <div id="home" className="min-h-screen bg-[#E3D5CA] text-[#2B211B]">
+    <div
+      id="home"
+      className="min-h-screen overflow-x-clip bg-[#E3D5CA] text-[#2B211B]"
+    >
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+        }}
+      />
       {/* Top Utility Bar */}
       <div className="border-b border-[#D6C7BC] bg-[#EDE2D9] text-xs text-[#4A3B32]">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-2 sm:px-6 lg:px-8">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-3 py-2 sm:px-6 lg:px-8">
           <div className="flex flex-wrap items-center gap-4">
             <a
               href={telHref}
@@ -101,10 +185,13 @@ export default async function HomePage() {
 
       {/* Sticky Navbar */}
       <header className="sticky top-0 z-50 border-b border-[#D6C7BC] bg-white/95 shadow-xs backdrop-blur-md">
-        <div className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-          <a href="#home" className="flex items-center gap-3">
-            <SsmLogo size="md" className="shadow-sm shadow-[#774936]/20" />
-            <span className="font-display text-xl font-extrabold tracking-tight text-[#2B211B]">
+        <div className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-2 px-3 sm:gap-4 sm:px-6 lg:px-8">
+          <a href="#home" className="flex min-w-0 items-center gap-2 sm:gap-3">
+            <SsmLogo
+              size="md"
+              className="shrink-0 shadow-sm shadow-[#774936]/20"
+            />
+            <span className="truncate font-display text-lg font-extrabold tracking-tight text-[#2B211B] sm:text-xl">
               {companyName}
             </span>
           </a>
@@ -119,15 +206,18 @@ export default async function HomePage() {
             <a href="#materials" className="transition hover:text-[#774936]">
               Products &amp; Rates
             </a>
+            <a href="#faq" className="transition hover:text-[#774936]">
+              FAQ
+            </a>
             <a href="#quote" className="transition hover:text-[#774936]">
               Quick Quote
             </a>
           </nav>
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2">
             <a
               href={telHref}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#D6C7BC] bg-[#F7F2EE] px-3 py-2 text-xs font-semibold text-[#2B211B] transition hover:border-[#774936] hover:bg-[#E3D5CA] sm:text-sm"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#D6C7BC] bg-[#F7F2EE] px-2.5 py-2 text-xs font-semibold text-[#2B211B] transition hover:border-[#774936] hover:bg-[#E3D5CA] sm:px-3 sm:text-sm"
             >
               <Phone className="h-3.5 w-3.5 text-[#774936] sm:h-4 sm:w-4" />
               <span className="hidden sm:inline">Call Now</span>
@@ -136,7 +226,7 @@ export default async function HomePage() {
               href={defaultWaUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#774936] px-3.5 py-2 text-xs font-bold text-white shadow-sm shadow-[#774936]/25 transition hover:bg-[#613A2A] sm:text-sm"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#774936] px-3 py-2 text-xs font-bold text-white shadow-sm shadow-[#774936]/25 transition hover:bg-[#613A2A] sm:px-3.5 sm:text-sm"
             >
               <MessageCircle className="h-3.5 w-3.5 sm:h-4 sm:w-4" strokeWidth={2.3} />
               <span>WhatsApp</span>
@@ -154,7 +244,7 @@ export default async function HomePage() {
             overlayClassName="bg-gradient-to-r from-[#E3D5CA]/95 via-[#F7F2EE]/82 to-white/25"
           />
 
-          <div className="relative mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-24">
+          <div className="relative mx-auto max-w-7xl px-3 py-12 sm:px-6 sm:py-14 lg:px-8 lg:py-24">
             <div className="max-w-2xl">
               <div className="inline-flex items-center gap-2 rounded-full border border-[#774936]/35 bg-[#EFE5DD]/95 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-wider text-[#774936] shadow-xs backdrop-blur-sm">
                 <span className="h-2 w-2 rounded-full bg-[#774936]" />
@@ -312,7 +402,10 @@ export default async function HomePage() {
           formattedUpdated={formattedUpdated}
         />
 
-        {/* 5. Quick Quote & Dispatch Contact */}
+        {/* 5. Frequently Asked Questions (AEO Accordion) */}
+        <FaqSection />
+
+        {/* 6. Quick Quote & Dispatch Contact */}
         <section id="quote" className="scroll-mt-16 border-t border-[#D6C7BC] bg-[#EDE2D9] py-16 sm:py-24">
           <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
             <div className="flex flex-col justify-center lg:col-span-5">
@@ -424,17 +517,11 @@ export default async function HomePage() {
             </div>
           </div>
 
-          <div className="mt-10 flex flex-col items-center justify-between gap-4 border-t border-[#E3D5CA] pt-6 text-xs text-[#6E5D52] sm:flex-row">
+          <div className="mt-10 flex flex-col items-center justify-between gap-2 border-t border-[#E3D5CA] pt-6 text-xs text-[#6E5D52] sm:flex-row">
             <p>
               © {new Date().getFullYear()} {companyName}. All rights reserved.
             </p>
-            <Link
-              href="/owner"
-              className="inline-flex items-center gap-1.5 text-[#6E5D52] transition hover:text-[#774936]"
-            >
-              <Lock className="h-3.5 w-3.5" />
-              Owner Login
-            </Link>
+            <p>Direct Quarry-to-Site Tipper Transport</p>
           </div>
         </div>
       </footer>

@@ -1,0 +1,38 @@
+export interface FaqItem {
+  id: string;
+  question: string;
+  answer: string;
+}
+
+export const FAQ_ITEMS: FaqItem[] = [
+  {
+    id: "m-sand-vs-p-sand",
+    question: "What is the difference between M-Sand and P-Sand?",
+    answer:
+      "M-Sand (Manufactured Sand) is coarser with cubical particles ideal for high-strength concrete, RCC slabs, columns, and brick masonry. P-Sand (Plastering Sand) is finer and double-sieved specifically for smooth, crack-resistant interior and exterior wall plastering finishes.",
+  },
+  {
+    id: "live-pricing-units",
+    question: "How are material prices and units calculated?",
+    answer:
+      "Our rates reflect live daily quarry and yard pricing in INR. M-Sand, P-Sand, and 20mm/40mm Gravel are priced per Unit (standardized 100 cu.ft load), Red Clay and Fly Ash Bricks per 1,000 Nos, and OPC/PPC 53 Grade Cement per 50kg bag.",
+  },
+  {
+    id: "delivery-speed-trucks",
+    question: "How fast is delivery and what truck sizes do you operate?",
+    answer:
+      "We offer same-day site dispatch Monday through Sunday from 6:00 AM to 8:00 PM. Our in-house tipper fleet covers compact 1-unit residential deliveries up to 6-unit bulk commercial loads, eliminating middleman delays so your crew stays on schedule.",
+  },
+  {
+    id: "verified-weighbridge",
+    question: "Are load quantities and weights verified on delivery?",
+    answer:
+      "Yes. Every tipper load is dispatched with standardized cubic-foot body measurements and verified weighbridge slips upon request. We supply directly from our quarry partners and yard, guaranteeing honest, full-measure quantities with zero broker short-loading.",
+  },
+  {
+    id: "how-to-order",
+    question: "How do I place an order or request a quote?",
+    answer:
+      "Select your materials and quantities in our Quick Quote calculator to get an instant cost estimate using live rates, then tap Send on WhatsApp. You can also call +919842313766 directly to schedule morning concrete pours or same-day site drops.",
+  },
+];

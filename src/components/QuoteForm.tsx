@@ -191,7 +191,7 @@ export function QuoteForm({
   return (
     <form
       onSubmit={handleSubmit}
-      className="rounded-2xl border border-[#D6C7BC] bg-white p-6 shadow-xl shadow-[#2B211B]/5 sm:p-8"
+      className="rounded-2xl border border-[#D6C7BC] bg-white p-4 shadow-xl shadow-[#2B211B]/5 sm:p-8"
     >
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         {/* Name */}
@@ -207,7 +207,7 @@ export function QuoteForm({
               value={customerName}
               onChange={(e) => setCustomerName(e.target.value)}
               placeholder="e.g. Karthik Kumar"
-              className="w-full rounded-xl border border-[#D6C7BC] bg-[#F7F2EE] py-3 pl-10 pr-4 text-sm text-[#2B211B] placeholder-[#9B8B80] outline-none transition focus:border-[#774936] focus:bg-white focus:ring-2 focus:ring-[#774936]/25"
+              className="w-full rounded-xl border border-[#D6C7BC] bg-[#F7F2EE] py-3 pl-10 pr-4 text-base text-[#2B211B] placeholder-[#9B8B80] outline-none transition focus:border-[#774936] focus:bg-white focus:ring-2 focus:ring-[#774936]/25 sm:text-sm"
             />
           </div>
         </label>
@@ -225,7 +225,7 @@ export function QuoteForm({
               value={customerPhone}
               onChange={(e) => setCustomerPhone(e.target.value)}
               placeholder="+91 98423 13766"
-              className="w-full rounded-xl border border-[#D6C7BC] bg-[#F7F2EE] py-3 pl-10 pr-4 text-sm text-[#2B211B] placeholder-[#9B8B80] outline-none transition focus:border-[#774936] focus:bg-white focus:ring-2 focus:ring-[#774936]/25"
+              className="w-full rounded-xl border border-[#D6C7BC] bg-[#F7F2EE] py-3 pl-10 pr-4 text-base text-[#2B211B] placeholder-[#9B8B80] outline-none transition focus:border-[#774936] focus:bg-white focus:ring-2 focus:ring-[#774936]/25 sm:text-sm"
             />
           </div>
         </label>
@@ -239,7 +239,7 @@ export function QuoteForm({
             value={selectedMaterial?.id ?? ""}
             onChange={(e) => setMaterialId(e.target.value)}
             required
-            className="w-full rounded-xl border border-[#D6C7BC] bg-[#F7F2EE] px-4 py-3 text-sm text-[#2B211B] outline-none transition focus:border-[#774936] focus:bg-white focus:ring-2 focus:ring-[#774936]/25"
+            className="w-full rounded-xl border border-[#D6C7BC] bg-[#F7F2EE] px-4 py-3 text-base text-[#2B211B] outline-none transition focus:border-[#774936] focus:bg-white focus:ring-2 focus:ring-[#774936]/25 sm:text-sm"
           >
             {materials.map((m) => (
               <option key={m.id} value={m.id}>
@@ -261,7 +261,7 @@ export function QuoteForm({
             required
             value={quantity}
             onChange={(e) => setQuantity(e.target.value)}
-            className="w-full rounded-xl border border-[#D6C7BC] bg-[#F7F2EE] px-4 py-3 text-sm text-[#2B211B] outline-none transition focus:border-[#774936] focus:bg-white focus:ring-2 focus:ring-[#774936]/25"
+            className="w-full rounded-xl border border-[#D6C7BC] bg-[#F7F2EE] px-4 py-3 text-base text-[#2B211B] outline-none transition focus:border-[#774936] focus:bg-white focus:ring-2 focus:ring-[#774936]/25 sm:text-sm"
           />
         </label>
 
@@ -278,7 +278,7 @@ export function QuoteForm({
               value={location}
               onChange={(e) => setLocation(e.target.value)}
               placeholder="Area, landmark, or site address for tipper unloading"
-              className="w-full resize-none rounded-xl border border-[#D6C7BC] bg-[#F7F2EE] py-3 pl-10 pr-4 text-sm text-[#2B211B] placeholder-[#9B8B80] outline-none transition focus:border-[#774936] focus:bg-white focus:ring-2 focus:ring-[#774936]/25"
+              className="w-full resize-none rounded-xl border border-[#D6C7BC] bg-[#F7F2EE] py-3 pl-10 pr-4 text-base text-[#2B211B] placeholder-[#9B8B80] outline-none transition focus:border-[#774936] focus:bg-white focus:ring-2 focus:ring-[#774936]/25 sm:text-sm"
             />
           </div>
         </label>
@@ -301,7 +301,7 @@ export function QuoteForm({
             </p>
           </div>
         </div>
-        <div className="font-display text-3xl font-extrabold tracking-tight text-[#774936]">
+        <div className="font-display text-2xl font-extrabold tracking-tight text-[#774936] sm:text-3xl">
           {inrFormatter.format(estimatedTotal)}
         </div>
       </div>

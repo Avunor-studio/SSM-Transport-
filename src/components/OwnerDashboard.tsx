@@ -303,7 +303,7 @@ export default function OwnerDashboard({
 
   if (!authenticated) {
     return (
-      <div className="min-h-screen bg-[#E3D5CA] text-[#2B211B] flex flex-col">
+      <div className="min-h-screen overflow-x-clip bg-[#E3D5CA] text-[#2B211B] flex flex-col">
         {/* Subtle top terracotta accent stripe */}
         <div className="h-1 w-full bg-gradient-to-r from-[#5A3526] via-[#774936] to-[#945D47]" />
 
@@ -359,7 +359,7 @@ export default function OwnerDashboard({
                       autoComplete="current-password"
                       autoFocus
                       placeholder="Enter password"
-                      className={`w-full rounded-lg bg-[#F7F2EE] border px-4 py-3 pr-11 text-sm text-[#2B211B] placeholder:text-[#9B8B80] outline-none transition-colors ${
+                      className={`w-full rounded-lg bg-[#F7F2EE] border px-4 py-3 pr-11 text-base sm:text-sm text-[#2B211B] placeholder:text-[#9B8B80] outline-none transition-colors ${
                         loginError
                           ? "border-red-500 focus:border-red-500 focus:ring-2 focus:ring-red-500/20"
                           : "border-[#D6C7BC] focus:border-[#774936] focus:bg-white focus:ring-2 focus:ring-[#774936]/25"
@@ -426,13 +426,13 @@ export default function OwnerDashboard({
   }
 
   return (
-    <div className="min-h-screen bg-[#E3D5CA] text-[#2B211B] flex flex-col">
+    <div className="min-h-screen overflow-x-clip bg-[#E3D5CA] text-[#2B211B] flex flex-col">
       {/* Accent bar */}
       <div className="h-1 w-full bg-gradient-to-r from-[#5A3526] via-[#774936] to-[#945D47]" />
 
       {/* Top Header */}
       <header className="sticky top-0 z-30 border-b border-[#D6C7BC] bg-white/95 backdrop-blur-md">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+        <div className="mx-auto max-w-6xl px-3 sm:px-6 lg:px-8 min-h-16 py-2.5 sm:h-20 sm:py-0 flex items-center justify-between gap-2 sm:gap-4">
           <div className="flex items-center gap-3 min-w-0">
             <SsmLogo size="md" className="shadow-sm" />
             <div className="min-w-0">
@@ -445,21 +445,21 @@ export default function OwnerDashboard({
             </div>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#D6C7BC] bg-[#F7F2EE] hover:border-[#774936] hover:text-[#774936] px-3 py-2 text-xs sm:text-sm font-medium text-[#2B211B] transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#D6C7BC] bg-[#F7F2EE] hover:border-[#774936] hover:text-[#774936] px-2.5 sm:px-3 py-2 text-xs sm:text-sm font-medium text-[#2B211B] whitespace-nowrap transition-colors"
             >
               <ExternalLink className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
               <span className="hidden sm:inline">View Live Site</span>
-              <span className="sm:hidden">Live Site</span>
+              <span className="sm:hidden">Live</span>
             </Link>
 
             <button
               type="button"
               onClick={handleLogout}
               disabled={isLoggingOut}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#D6C7BC] bg-[#F7F2EE] hover:border-red-300 hover:bg-red-50 hover:text-red-700 disabled:opacity-60 px-3 py-2 text-xs sm:text-sm font-medium text-[#2B211B] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#D6C7BC] bg-[#F7F2EE] hover:border-red-300 hover:bg-red-50 hover:text-red-700 disabled:opacity-60 px-2.5 sm:px-3 py-2 text-xs sm:text-sm font-medium text-[#2B211B] whitespace-nowrap transition-colors cursor-pointer"
             >
               {isLoggingOut ? (
                 <Loader2 className="h-3.5 w-3.5 sm:h-4 sm:w-4 animate-spin" />
@@ -596,7 +596,7 @@ export default function OwnerDashboard({
                           onChange={(e) =>
                             updateDraft(material.id, "price", e.target.value)
                           }
-                          className={`w-full rounded-lg bg-[#F7F2EE] border pl-7 pr-3 py-2 text-sm font-mono font-semibold text-[#2B211B] outline-none transition-colors ${
+                          className={`w-full rounded-lg bg-[#F7F2EE] border pl-7 pr-3 py-2 text-base sm:text-sm font-mono font-semibold text-[#2B211B] outline-none transition-colors ${
                             rowErr?.price
                               ? "border-red-500 focus:border-red-500 focus:ring-2 focus:ring-red-500/20"
                               : isDirty
@@ -621,7 +621,7 @@ export default function OwnerDashboard({
                           updateDraft(material.id, "unit", e.target.value)
                         }
                         placeholder="e.g. 1 Unit"
-                        className={`w-full rounded-lg bg-[#F7F2EE] border px-3 py-2 text-sm text-[#2B211B] placeholder:text-[#9B8B80] outline-none transition-colors ${
+                        className={`w-full rounded-lg bg-[#F7F2EE] border px-3 py-2 text-base sm:text-sm text-[#2B211B] placeholder:text-[#9B8B80] outline-none transition-colors ${
                           rowErr?.unit
                             ? "border-red-500 focus:border-red-500 focus:ring-2 focus:ring-red-500/20"
                             : isDirty
@@ -727,7 +727,7 @@ export default function OwnerDashboard({
                         onChange={(e) =>
                           updateDraft(material.id, "price", e.target.value)
                         }
-                        className={`w-full rounded-lg bg-[#F7F2EE] border pl-7 pr-3 py-2.5 text-sm font-mono font-semibold text-[#2B211B] outline-none transition-colors ${
+                        className={`w-full rounded-lg bg-[#F7F2EE] border pl-7 pr-3 py-2.5 text-base sm:text-sm font-mono font-semibold text-[#2B211B] outline-none transition-colors ${
                           rowErr?.price
                             ? "border-red-500 focus:border-red-500"
                             : "border-[#D6C7BC] focus:border-[#774936] focus:bg-white"
@@ -756,7 +756,7 @@ export default function OwnerDashboard({
                         updateDraft(material.id, "unit", e.target.value)
                       }
                       placeholder="e.g. 1 Unit"
-                      className={`w-full rounded-lg bg-[#F7F2EE] border px-3 py-2.5 text-sm text-[#2B211B] placeholder:text-[#9B8B80] outline-none transition-colors ${
+                      className={`w-full rounded-lg bg-[#F7F2EE] border px-3 py-2.5 text-base sm:text-sm text-[#2B211B] placeholder:text-[#9B8B80] outline-none transition-colors ${
                         rowErr?.unit
                           ? "border-red-500 focus:border-red-500"
                           : "border-[#D6C7BC] focus:border-[#774936] focus:bg-white"
@@ -811,7 +811,7 @@ export default function OwnerDashboard({
         <div
           role={toast.type === "error" ? "alert" : "status"}
           aria-live="polite"
-          className={`fixed bottom-5 right-5 z-50 flex items-center gap-3 rounded-xl border px-4 py-3 text-sm font-medium shadow-xl max-w-sm bg-white ${
+          className={`fixed bottom-4 left-4 right-4 sm:bottom-5 sm:left-auto sm:right-5 z-50 flex items-center gap-3 rounded-xl border px-4 py-3 text-sm font-medium shadow-xl sm:max-w-sm bg-white ${
             toast.type === "success"
               ? "border-emerald-300 text-emerald-800"
               : "border-red-300 text-red-800"

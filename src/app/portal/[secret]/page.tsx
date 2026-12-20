@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { verifyPortalSecret } from "@/lib/portal";
 import { isOwnerAuthenticated } from "@/lib/auth";
 import { getMaterials } from "@/lib/materials";
 import OwnerDashboard from "@/components/OwnerDashboard";
@@ -6,11 +8,21 @@ import OwnerDashboard from "@/components/OwnerDashboard";
 export const instant = false;
 
 export const metadata: Metadata = {
-  title: "Owner Dashboard — Avunor Transport",
-  description: "Manage live bulk pricing for Avunor construction materials.",
+  title: "Yard Console",
+  robots: { index: false, follow: false, nocache: true },
 };
 
-export default async function OwnerPage() {
+interface PortalPageProps {
+  params: Promise<{ secret: string }>;
+}
+
+export default async function PortalPage({ params }: PortalPageProps) {
+  const { secret } = await params;
+
+  if (!verifyPortalSecret(secret)) {
+    notFound();
+  }
+
   const [authenticated, materials] = await Promise.all([
     isOwnerAuthenticated(),
     getMaterials(),
