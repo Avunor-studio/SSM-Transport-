@@ -1,28 +1,211 @@
 [
   {
-    "id": "p-sand",
-    "name": "P SAND",
-    "subtitle": "",
-    "unit": "1",
-    "price": 7000,
-    "updatedAt": "2026-12-20T13:16:08.924Z",
+    "id": "m-sand",
+    "name": "M sand",
+    "subtitle": "M sand • 1 unit",
+    "unit": "1 unit",
+    "price": 5000,
+    "updatedAt": "2026-12-20T13:36:04.152Z",
     "category": "other",
     "variants": [
       {
-        "id": "p-sand-standard",
+        "id": "m-sand-m-sand",
+        "name": "M sand",
+        "subtitle": "M sand • 1 unit",
+        "unit": "1 unit",
+        "price": 5000,
+        "updatedAt": "2026-12-20T13:36:04.152Z"
+      }
+    ]
+  },
+  {
+    "id": "p-sand",
+    "name": "P sand",
+    "subtitle": "P sand, Sepcial P sand • 1 Unit",
+    "unit": "1 Unit",
+    "price": 6000,
+    "updatedAt": "2026-12-20T13:39:49.459Z",
+    "category": "other",
+    "variants": [
+      {
+        "id": "p-sand-p-sand",
         "name": "P sand",
-        "subtitle": "Direct quarry & yard supply • 1",
-        "unit": "1",
-        "price": 7000,
-        "updatedAt": "2026-12-20T13:13:53.309Z"
+        "subtitle": "P sand • 1 Unit",
+        "unit": "1 Unit",
+        "price": 6000,
+        "updatedAt": "2026-12-20T13:39:49.459Z"
       },
       {
-        "id": "p-sand-special-p-sand",
-        "name": "Special P Sand",
-        "subtitle": "",
-        "unit": "1",
-        "price": 7500,
-        "updatedAt": "2026-12-20T13:16:08.924Z"
+        "id": "p-sand-sepcial-p-sand",
+        "name": "Sepcial P sand",
+        "subtitle": "P sand • 1 Unit",
+        "unit": "1 Unit",
+        "price": 7000,
+        "updatedAt": "2026-12-20T13:39:49.459Z"
+      }
+    ]
+  },
+  {
+    "id": "blue-metal",
+    "name": "Blue Metal",
+    "subtitle": "chips, 1/2 Jelly • 1 Unit",
+    "unit": "1 Unit",
+    "price": 4000,
+    "updatedAt": "2026-12-20T13:53:08.476Z",
+    "category": "other",
+    "variants": [
+      {
+        "id": "blue-metal-chips",
+        "name": "chips",
+        "subtitle": "6 mm",
+        "unit": "1 Unit",
+        "price": 4000,
+        "updatedAt": "2026-12-20T13:48:33.125Z"
+      },
+      {
+        "id": "blue-metal-1-2-jelly",
+        "name": "1/2 Jally",
+        "subtitle": "12 mm",
+        "unit": "1 Unit",
+        "price": 4000,
+        "updatedAt": "2026-12-20T13:50:48.323Z"
+      },
+      {
+        "id": "blue-metal-3-4-jally",
+        "name": "3/4 Jally",
+        "subtitle": "20 mm",
+        "unit": "1 Unit",
+        "price": 4000,
+        "updatedAt": "2026-12-20T13:53:08.476Z"
+      },
+      {
+        "id": "blue-metal-1-5-jally",
+        "name": "1.5 Jally",
+        "subtitle": "40 mm",
+        "unit": "1 Unit",
+        "price": 4000,
+        "updatedAt": "2026-12-20T13:53:08.476Z"
+      },
+      {
+        "id": "blue-metal-rough-stone",
+        "name": "Rough Stone",
+        "subtitle": "Blue Metal • 1 Unit",
+        "unit": "1 Unit",
+        "price": 4000,
+        "updatedAt": "2026-12-20T13:53:08.476Z"
+      }
+    ]
+  },
+  {
+    "id": "gravel",
+    "name": "Gravel",
+    "subtitle": "Gravel • 1 Unit",
+    "unit": "1 Unit",
+    "price": 2500,
+    "updatedAt": "2026-12-20T13:54:11.377Z",
+    "category": "other",
+    "variants": [
+      {
+        "id": "gravel-gravel",
+        "name": "Gravel",
+        "subtitle": "gravel sand",
+        "unit": "1 Unit",
+        "price": 2500,
+        "updatedAt": "2026-12-20T13:54:11.377Z"
+      }
+    ]
+  },
+  {
+    "id": "bricks",
+    "name": "Bricks",
+    "subtitle": "Red Bricks, flyash Bricks, Hallow Bricks, Hallow Bricks, Renacon AAC blocks, Renacon AAC blocks • 3000 bricks",
+    "unit": "3000 bricks",
+    "price": 30000,
+    "updatedAt": "2026-12-20T14:01:54.294Z",
+    "category": "other",
+    "variants": [
+      {
+        "id": "bricks-red-bricks",
+        "name": "Red Bricks",
+        "subtitle": "Bricks • 3000 bricks",
+        "unit": "3000 bricks",
+        "price": 30000,
+        "updatedAt": "2026-12-20T14:01:54.294Z"
+      },
+      {
+        "id": "bricks-flyash-bricks",
+        "name": "flyash Bricks",
+        "subtitle": "Bricks • 3000 bricks",
+        "unit": "3000 bricks",
+        "price": 21000,
+        "updatedAt": "2026-12-20T14:01:54.294Z"
+      },
+      {
+        "id": "bricks-hallow-bricks",
+        "name": "Hallow Bricks",
+        "subtitle": "4 inch",
+        "unit": "1 brick",
+        "price": 30,
+        "updatedAt": "2026-12-20T14:01:54.294Z"
+      },
+      {
+        "id": "bricks-hallow-bricks-2",
+        "name": "Hallow Bricks",
+        "subtitle": "6 inch",
+        "unit": "1 brick",
+        "price": 40,
+        "updatedAt": "2026-12-20T14:01:54.294Z"
+      },
+      {
+        "id": "bricks-renacon-aac-blocks",
+        "name": "Renacon AAC blocks",
+        "subtitle": "4 inch",
+        "unit": "1 brick",
+        "price": 60,
+        "updatedAt": "2026-12-20T14:01:54.294Z"
+      },
+      {
+        "id": "bricks-renacon-aac-blocks-2",
+        "name": "Renacon AAC blocks",
+        "subtitle": "6 inch",
+        "unit": "1 brick",
+        "price": 90,
+        "updatedAt": "2026-12-20T14:01:54.294Z"
+      }
+    ]
+  },
+  {
+    "id": "cement",
+    "name": "Cement",
+    "subtitle": "Priya Cement, Ramco Cement, Ultra Tech Cement • 1 Bag",
+    "unit": "1 Bag",
+    "price": 300,
+    "updatedAt": "2026-12-20T14:04:37.821Z",
+    "category": "other",
+    "variants": [
+      {
+        "id": "cement-priya-cement",
+        "name": "Priya Cement",
+        "subtitle": "Cement • 1 Bag",
+        "unit": "1 Bag",
+        "price": 300,
+        "updatedAt": "2026-12-20T14:04:37.821Z"
+      },
+      {
+        "id": "cement-ramco-cement",
+        "name": "Ramco Cement",
+        "subtitle": "Cement • 1 Bag",
+        "unit": "1 Bag",
+        "price": 340,
+        "updatedAt": "2026-12-20T14:04:37.821Z"
+      },
+      {
+        "id": "cement-ultra-tech-cement",
+        "name": "Ultra Tech Cement",
+        "subtitle": "Cement • 1 Bag",
+        "unit": "1 Bag",
+        "price": 345,
+        "updatedAt": "2026-12-20T14:04:37.821Z"
       }
     ]
   }
