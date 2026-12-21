@@ -1,18 +1,31 @@
 import { NextResponse } from "next/server";
-import { SESSION_COOKIE_NAME } from "@/lib/auth";
+import { cookies } from "next/headers";
+import { SESSION_COOKIE_NAME, revokeSessionToken } from "@/lib/auth";
+import { isSecureCookie, verifySameOrigin } from "@/lib/csrf";
+
+const NO_STORE_HEADERS = {
+  "Cache-Control": "no-store",
+};
 
 export async function POST(request: Request) {
-  const isHttps =
-    request.headers.get("x-forwarded-proto") === "https" ||
-    new URL(request.url).protocol === "https:";
-  const response = NextResponse.json({ ok: true });
+  if (!verifySameOrigin(request)) {
+    return NextResponse.json(
+      { error: "Forbidden origin" },
+      { status: 403, headers: NO_STORE_HEADERS }
+    );
+  }
+
+  const cookieStore = await cookies();
+  revokeSessionToken(cookieStore.get(SESSION_COOKIE_NAME)?.value);
+
+  const response = NextResponse.json({ ok: true }, { headers: NO_STORE_HEADERS });
   response.cookies.set({
     name: SESSION_COOKIE_NAME,
     value: "",
     httpOnly: true,
     sameSite: "lax",
     path: "/",
-    secure: isHttps,
+    secure: isSecureCookie(request),
     maxAge: 0,
   });
 

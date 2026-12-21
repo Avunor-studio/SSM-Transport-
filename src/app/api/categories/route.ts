@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { addCategory, deleteCategory, getCategories } from "@/lib/categories";
 import { isOwnerAuthenticated } from "@/lib/auth";
+import { verifySameOrigin } from "@/lib/csrf";
 
 const NO_STORE_HEADERS = {
   "Cache-Control": "no-store",
@@ -20,6 +21,13 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  if (!verifySameOrigin(request)) {
+    return NextResponse.json(
+      { error: "Forbidden origin" },
+      { status: 403, headers: NO_STORE_HEADERS }
+    );
+  }
+
   const authenticated = await isOwnerAuthenticated();
   if (!authenticated) {
     return NextResponse.json(
@@ -71,6 +79,13 @@ export async function POST(request: Request) {
 }
 
 export async function DELETE(request: Request) {
+  if (!verifySameOrigin(request)) {
+    return NextResponse.json(
+      { error: "Forbidden origin" },
+      { status: 403, headers: NO_STORE_HEADERS }
+    );
+  }
+
   const authenticated = await isOwnerAuthenticated();
   if (!authenticated) {
     return NextResponse.json(

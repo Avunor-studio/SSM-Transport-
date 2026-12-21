@@ -18,6 +18,14 @@ const RESERVED_CATEGORY_IDS = new Set(["all", "other"]);
 const DATA_DIR = path.join(process.cwd(), "data");
 const CATEGORIES_FILE = path.join(DATA_DIR, "categories.json");
 
+let writeQueue: Promise<unknown> = Promise.resolve();
+
+function withWriteLock<T>(fn: () => Promise<T>): Promise<T> {
+  const next = writeQueue.then(fn, fn);
+  writeQueue = next.catch(() => {});
+  return next;
+}
+
 function slugify(value: string): string {
   const base = value
     .toLowerCase()
@@ -84,39 +92,43 @@ export async function getCategories(): Promise<CategoryItem[]> {
 }
 
 export async function addCategory(label: string): Promise<CategoryItem[]> {
-  const trimmed = typeof label === "string" ? label.trim() : "";
-  if (!trimmed || trimmed.length > 50) {
-    throw new Error("Category label must be between 1 and 50 characters");
-  }
+  return withWriteLock(async () => {
+    const trimmed = typeof label === "string" ? label.trim() : "";
+    if (!trimmed || trimmed.length > 50) {
+      throw new Error("Category label must be between 1 and 50 characters");
+    }
 
-  const categories = await getCategories();
-  const takenIds = new Set<string>(RESERVED_CATEGORY_IDS);
-  for (const cat of categories) {
-    takenIds.add(cat.id);
-  }
+    const categories = await getCategories();
+    const takenIds = new Set<string>(RESERVED_CATEGORY_IDS);
+    for (const cat of categories) {
+      takenIds.add(cat.id);
+    }
 
-  const newId = makeUniqueId(slugify(trimmed), takenIds);
-  const updated: CategoryItem[] = [...categories, { id: newId, label: trimmed }];
-  await writeCategoriesAtomically(updated);
-  return updated;
+    const newId = makeUniqueId(slugify(trimmed), takenIds);
+    const updated: CategoryItem[] = [...categories, { id: newId, label: trimmed }];
+    await writeCategoriesAtomically(updated);
+    return updated;
+  });
 }
 
 export async function deleteCategory(id: string): Promise<CategoryItem[]> {
-  const targetId = typeof id === "string" ? id.trim() : "";
-  if (!targetId) {
-    throw new Error("Category id is required");
-  }
+  return withWriteLock(async () => {
+    const targetId = typeof id === "string" ? id.trim() : "";
+    if (!targetId) {
+      throw new Error("Category id is required");
+    }
 
-  const categories = await getCategories();
-  const exists = categories.some((c) => c.id === targetId);
-  if (!exists) {
-    throw new Error(`Unknown category id: ${targetId}`);
-  }
-  if (categories.length <= 1) {
-    throw new Error("At least one category must remain");
-  }
+    const categories = await getCategories();
+    const exists = categories.some((c) => c.id === targetId);
+    if (!exists) {
+      throw new Error(`Unknown category id: ${targetId}`);
+    }
+    if (categories.length <= 1) {
+      throw new Error("At least one category must remain");
+    }
 
-  const updated = categories.filter((c) => c.id !== targetId);
-  await writeCategoriesAtomically(updated);
-  return updated;
+    const updated = categories.filter((c) => c.id !== targetId);
+    await writeCategoriesAtomically(updated);
+    return updated;
+  });
 }

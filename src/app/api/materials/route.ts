@@ -11,10 +11,14 @@ import {
   type MaterialUpdate,
 } from "@/lib/materials";
 import { isOwnerAuthenticated } from "@/lib/auth";
+import { verifySameOrigin } from "@/lib/csrf";
 
 const NO_STORE_HEADERS = {
   "Cache-Control": "no-store",
 };
+
+const MAX_BATCH_ITEMS = 50;
+const MAX_PRICE_UPDATES = 200;
 
 export async function GET() {
   try {
@@ -30,6 +34,13 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  if (!verifySameOrigin(request)) {
+    return NextResponse.json(
+      { error: "Forbidden origin" },
+      { status: 403, headers: NO_STORE_HEADERS }
+    );
+  }
+
   const authenticated = await isOwnerAuthenticated();
   if (!authenticated) {
     return NextResponse.json(
@@ -63,6 +74,12 @@ export async function POST(request: Request) {
     if (!Array.isArray(rawItems) || rawItems.length === 0) {
       return NextResponse.json(
         { error: "Add at least one item with price and unit" },
+        { status: 400, headers: NO_STORE_HEADERS }
+      );
+    }
+    if (rawItems.length > MAX_BATCH_ITEMS) {
+      return NextResponse.json(
+        { error: `Maximum ${MAX_BATCH_ITEMS} items per batch` },
         { status: 400, headers: NO_STORE_HEADERS }
       );
     }
@@ -250,6 +267,13 @@ export async function POST(request: Request) {
 }
 
 export async function PATCH(request: Request) {
+  if (!verifySameOrigin(request)) {
+    return NextResponse.json(
+      { error: "Forbidden origin" },
+      { status: 403, headers: NO_STORE_HEADERS }
+    );
+  }
+
   const authenticated = await isOwnerAuthenticated();
   if (!authenticated) {
     return NextResponse.json(
@@ -423,6 +447,12 @@ export async function PATCH(request: Request) {
       { status: 400, headers: NO_STORE_HEADERS }
     );
   }
+  if (rawUpdates.length > MAX_PRICE_UPDATES) {
+    return NextResponse.json(
+      { error: `Maximum ${MAX_PRICE_UPDATES} updates per request` },
+      { status: 400, headers: NO_STORE_HEADERS }
+    );
+  }
 
   const validated: MaterialUpdate[] = [];
   for (const item of rawUpdates) {
@@ -449,9 +479,9 @@ export async function PATCH(request: Request) {
       );
     }
 
-    if (typeof unit !== "string" || !unit.trim()) {
+    if (typeof unit !== "string" || !unit.trim() || unit.trim().length > 40) {
       return NextResponse.json(
-        { error: `Unit for "${id}" must be a non-empty string` },
+        { error: `Unit for "${id}" must be between 1 and 40 characters` },
         { status: 400, headers: NO_STORE_HEADERS }
       );
     }
@@ -478,6 +508,13 @@ export async function PATCH(request: Request) {
 }
 
 export async function DELETE(request: Request) {
+  if (!verifySameOrigin(request)) {
+    return NextResponse.json(
+      { error: "Forbidden origin" },
+      { status: 403, headers: NO_STORE_HEADERS }
+    );
+  }
+
   const authenticated = await isOwnerAuthenticated();
   if (!authenticated) {
     return NextResponse.json(

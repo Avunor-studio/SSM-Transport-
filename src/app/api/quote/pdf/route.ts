@@ -2,10 +2,30 @@ import {
   decodeQuotationToken,
   generateQuotationPdfBytes,
 } from "@/lib/quotePdf";
+import { verifySignedQuotationToken } from "@/lib/quoteSigning";
+
+const NO_STORE_HEADERS = {
+  "Cache-Control": "no-store",
+};
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
-  const token = searchParams.get("q") ?? "";
+  const signedToken = searchParams.get("q") ?? "";
+
+  if (!signedToken) {
+    return Response.json(
+      { error: "Missing quotation token" },
+      { status: 400, headers: NO_STORE_HEADERS }
+    );
+  }
+
+  const rawToken = verifySignedQuotationToken(signedToken);
+  if (!rawToken) {
+    return Response.json(
+      { error: "Invalid or tampered quotation signature" },
+      { status: 403, headers: NO_STORE_HEADERS }
+    );
+  }
 
   const companyName =
     process.env.NEXT_PUBLIC_COMPANY_NAME?.trim() || "SSM Transport";
@@ -16,7 +36,7 @@ export async function GET(request: Request) {
     process.env.NEXT_PUBLIC_STOCK_ADDRESS?.trim() || "Moolapalayam, Erode";
   const serviceAreas = "Erode, Tirupur & Namakkal";
 
-  const payload = decodeQuotationToken(token, {
+  const payload = decodeQuotationToken(rawToken, {
     companyName,
     phone,
     whatsappNumber,
@@ -26,8 +46,8 @@ export async function GET(request: Request) {
 
   if (!payload) {
     return Response.json(
-      { error: "Invalid or missing quotation payload" },
-      { status: 400, headers: { "Cache-Control": "no-store" } }
+      { error: "Invalid quotation payload" },
+      { status: 400, headers: NO_STORE_HEADERS }
     );
   }
 

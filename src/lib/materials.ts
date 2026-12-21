@@ -72,6 +72,14 @@ export interface ReorderMaterialsInput {
 const DATA_DIR = path.join(process.cwd(), "data");
 const MATERIALS_FILE = path.join(DATA_DIR, "materials.json");
 
+let writeQueue: Promise<unknown> = Promise.resolve();
+
+function withWriteLock<T>(fn: () => Promise<T>): Promise<T> {
+  const next = writeQueue.then(fn, fn);
+  writeQueue = next.catch(() => {});
+  return next;
+}
+
 function slugify(value: string): string {
   const base = value
     .toLowerCase()
@@ -127,6 +135,12 @@ export async function getMaterials(): Promise<Material[]> {
 }
 
 export async function updateMaterialPrices(
+  updates: MaterialUpdate[]
+): Promise<Material[]> {
+  return withWriteLock(async () => updateMaterialPricesUnlocked(updates));
+}
+
+async function updateMaterialPricesUnlocked(
   updates: MaterialUpdate[]
 ): Promise<Material[]> {
   if (!Array.isArray(updates) || updates.length === 0) {
@@ -204,6 +218,12 @@ export async function updateMaterialPrices(
 }
 
 export async function editMaterialItem(
+  input: EditMaterialInput
+): Promise<Material[]> {
+  return withWriteLock(async () => editMaterialItemUnlocked(input));
+}
+
+async function editMaterialItemUnlocked(
   input: EditMaterialInput
 ): Promise<Material[]> {
   const id = typeof input.id === "string" ? input.id.trim() : "";
@@ -310,6 +330,12 @@ function validateExactPermutation(
 export async function reorderMaterials(
   input: ReorderMaterialsInput
 ): Promise<Material[]> {
+  return withWriteLock(async () => reorderMaterialsUnlocked(input));
+}
+
+async function reorderMaterialsUnlocked(
+  input: ReorderMaterialsInput
+): Promise<Material[]> {
   const { orderedIds } = input;
   const parentId =
     typeof input.parentId === "string" ? input.parentId.trim() : "";
@@ -363,6 +389,12 @@ export async function reorderMaterials(
 }
 
 export async function addMaterialItem(
+  input: CreateMaterialInput
+): Promise<Material[]> {
+  return withWriteLock(async () => addMaterialItemUnlocked(input));
+}
+
+async function addMaterialItemUnlocked(
   input: CreateMaterialInput
 ): Promise<Material[]> {
   const name = input.name.trim();
@@ -450,6 +482,12 @@ export async function addMaterialItem(
 }
 
 export async function addMaterialGroupBatch(
+  input: CreateGroupBatchInput
+): Promise<Material[]> {
+  return withWriteLock(async () => addMaterialGroupBatchUnlocked(input));
+}
+
+async function addMaterialGroupBatchUnlocked(
   input: CreateGroupBatchInput
 ): Promise<Material[]> {
   if (!Array.isArray(input.items) || input.items.length === 0) {
@@ -583,6 +621,10 @@ export async function addMaterialGroupBatch(
 }
 
 export async function deleteMaterialItem(id: string): Promise<Material[]> {
+  return withWriteLock(async () => deleteMaterialItemUnlocked(id));
+}
+
+async function deleteMaterialItemUnlocked(id: string): Promise<Material[]> {
   const targetId = id.trim();
   if (!targetId) {
     throw new Error("Material id is required");
