@@ -14,7 +14,6 @@ import { getCategories } from "@/lib/categories";
 import { getMaterials } from "@/lib/materials";
 import { FaqSection } from "@/components/FaqSection";
 import { InteractiveMaterialsSection } from "@/components/InteractiveMaterialsSection";
-import { MotionGallery3D } from "@/components/MotionGallery3D";
 import { ParallaxBackdrop3D } from "@/components/ParallaxBackdrop3D";
 import { QuoteForm } from "@/components/QuoteForm";
 import { SsmLogo } from "@/components/SsmLogo";
@@ -363,10 +362,7 @@ export default async function HomePage() {
           </div>
         </section>
 
-        {/* 2. 3D Animated Motion Real-Image Showcase */}
-        <MotionGallery3D />
-
-        {/* 3. About SSM Transport (2-Column Real-Image Frame) */}
+        {/* 2. About SSM Transport (2-Column Real-Image Frame) */}
         <section
           id="about"
           className="scroll-mt-16 border-b border-[#D6C7BC] bg-white py-16 sm:py-24"
