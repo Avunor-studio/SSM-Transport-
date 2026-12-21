@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type PointerEvent } from "react";
-import { ChevronLeft, ChevronRight, Pause, Play, Sparkles } from "lucide-react";
+import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
 
 interface GallerySlide {
   id: string;
@@ -170,11 +170,7 @@ export function MotionGallery3D() {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div className="min-w-0">
-            <p className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#774936] sm:text-xs sm:tracking-[0.2em]">
-              <Sparkles className="h-3.5 w-3.5 shrink-0" />
-              3D Motion Material &amp; Fleet Showcase
-            </p>
-            <h2 className="mt-2 font-display text-2xl font-extrabold tracking-tight text-[#2B211B] sm:text-4xl">
+            <h2 className="font-display text-2xl font-extrabold tracking-tight text-[#2B211B] sm:text-4xl">
               Real Materials. Real Lorries. In Motion.
             </h2>
           </div>
