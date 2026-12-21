@@ -345,20 +345,14 @@ export default async function HomePage() {
               </a>
 
               {/* Quick Trust Strip */}
-              <div className="mt-8 grid grid-cols-3 gap-2 rounded-2xl border border-[#D6C7BC]/90 bg-white/90 p-3 shadow-sm backdrop-blur-sm sm:mt-9 sm:gap-4 sm:p-4">
-                <div>
-                  <p className="font-display text-base font-extrabold text-[#2B211B] sm:text-2xl">
-                    500+ T
-                  </p>
-                  <p className="text-[11px] text-[#5C4D43] sm:text-xs">Daily Capacity</p>
-                </div>
-                <div className="border-x border-[#E3D5CA] px-2 sm:px-3">
+              <div className="mt-8 grid max-w-md grid-cols-2 divide-x divide-[#E3D5CA] rounded-2xl border border-[#D6C7BC]/90 bg-white/90 p-3 shadow-sm backdrop-blur-sm sm:mt-9 sm:p-4">
+                <div className="pr-3 sm:pr-4">
                   <p className="font-display text-base font-extrabold text-[#774936] sm:text-2xl">
                     Same Day
                   </p>
                   <p className="text-[11px] text-[#5C4D43] sm:text-xs">Site Dispatch</p>
                 </div>
-                <div className="pl-1">
+                <div className="pl-3 sm:pl-4">
                   <p className="font-display text-base font-extrabold text-[#2B211B] sm:text-2xl">
                     100%
                   </p>
