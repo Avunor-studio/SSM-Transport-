@@ -1,6 +1,4 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
-import { verifyPortalSecret } from "@/lib/portal";
 import { isOwnerAuthenticated } from "@/lib/auth";
 import { getMaterials } from "@/lib/materials";
 import { getCategories } from "@/lib/categories";
@@ -14,9 +12,6 @@ export const metadata: Metadata = {
 };
 
 export default async function OwnerPage() {
-  if (!verifyPortalSecret("owner")) {
-    notFound();
-  }
 
   const [authenticated, materials, categories] = await Promise.all([
     isOwnerAuthenticated(),
