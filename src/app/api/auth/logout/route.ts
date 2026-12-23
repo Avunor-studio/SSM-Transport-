@@ -16,7 +16,15 @@ export async function POST(request: Request) {
   }
 
   const cookieStore = await cookies();
-  revokeSessionToken(cookieStore.get(SESSION_COOKIE_NAME)?.value);
+  try {
+    await revokeSessionToken(cookieStore.get(SESSION_COOKIE_NAME)?.value);
+  } catch {
+    console.error("Owner session revocation failed");
+    return NextResponse.json(
+      { error: "Could not log out. Please try again." },
+      { status: 503, headers: NO_STORE_HEADERS }
+    );
+  }
 
   const response = NextResponse.json({ ok: true }, { headers: NO_STORE_HEADERS });
   response.cookies.set({

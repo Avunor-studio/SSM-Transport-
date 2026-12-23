@@ -135,12 +135,14 @@ export function decodeQuotationToken(
       const unit = String(entry[2] ?? "Units").trim().slice(0, 30) || "Units";
       const unitPrice = Number(entry[3]);
       const quantity = Number(entry[4]);
+      const amount = Math.round(unitPrice * quantity);
       if (
         !materialName ||
         !Number.isFinite(unitPrice) ||
         unitPrice < 0 ||
         !Number.isFinite(quantity) ||
-        quantity <= 0
+        quantity <= 0 ||
+        !Number.isFinite(amount)
       ) {
         continue;
       }
@@ -150,16 +152,18 @@ export function decodeQuotationToken(
         unit,
         unitPrice,
         quantity,
-        amount: Math.round(unitPrice * quantity),
+        amount,
       });
     }
 
     if (items.length === 0) return null;
 
     const totalAmount = items.reduce((sum, item) => sum + item.amount, 0);
+    if (!Number.isFinite(totalAmount)) return null;
     const timestamp = Number(parsed.t);
     const issuedAt =
       Number.isFinite(timestamp) && timestamp > 0 ? new Date(timestamp) : new Date();
+    if (!Number.isFinite(issuedAt.getTime())) return null;
     const rawRef = String(parsed.r ?? "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 32);
 
     return {
@@ -183,7 +187,7 @@ export function decodeQuotationToken(
 }
 
 /**
- * Formats a concise WhatsApp share message carrying the clickable PDF quotation URL straight to the owner.
+ * Formats a concise WhatsApp share message with a link to the quotation PDF.
  */
 export function formatWhatsAppPdfShare(
   payload: QuotationPayload,
@@ -205,9 +209,6 @@ export function formatWhatsAppPdfShare(
     `*Official PDF Quotation Link:*`,
     pdfUrl,
     divider,
-    `*Customer:* ${payload.customerName || "Walk-in / Site Inquiry"} (${payload.customerPhone || "No Phone"})`,
-    `*Delivery Site:* ${payload.deliveryLocation || "To be confirmed"}`,
-    ``,
     `*Items:*`,
     ...summaryLines,
     ``,
@@ -244,12 +245,6 @@ export function formatWhatsAppQuotation(
     `*Service Area:* ${payload.serviceAreas}`,
     `*Dispatch Phone:* ${payload.phone}`,
     divider,
-    ``,
-    `*CUSTOMER & DELIVERY SITE*`,
-    `• *Customer:* ${payload.customerName || "Walk-in / Site Inquiry"}`,
-    `• *Phone:* ${payload.customerPhone || "Not provided"}`,
-    `• *Delivery Site:* ${payload.deliveryLocation || "To be confirmed"}`,
-    ...(payload.notes ? [`• *Site Note:* ${payload.notes}`] : []),
     ``,
     `*ITEMIZED ESTIMATE*`,
     ...itemBlocks,

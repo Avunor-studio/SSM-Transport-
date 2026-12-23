@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 import { isOwnerAuthenticated } from "@/lib/auth";
 import { verifySameOrigin } from "@/lib/csrf";
 import { decodeQuotationToken } from "@/lib/quotePdf";
-import { signQuotationToken } from "@/lib/quoteSigning";
+import { readLimitedJson } from "@/lib/requestBody";
+import { createQuoteShare } from "@/lib/sharedQuotes";
 
 const BASE64URL_RE = /^[A-Za-z0-9_-]+$/;
 
@@ -28,7 +29,7 @@ export async function POST(request: Request) {
 
   let body: unknown;
   try {
-    body = await request.json();
+    body = await readLimitedJson(request, 10 * 1024);
   } catch {
     return NextResponse.json(
       { error: "Invalid JSON body" },
@@ -65,16 +66,16 @@ export async function POST(request: Request) {
   }
 
   try {
-    const signedToken = signQuotationToken(token);
+    const share = await createQuoteShare(decoded);
     return NextResponse.json(
-      { signedToken },
-      { status: 200, headers: NO_STORE_HEADERS }
+      share,
+      { status: 201, headers: NO_STORE_HEADERS }
     );
-  } catch (err) {
-    console.error("Failed to sign quotation token:", err);
+  } catch {
+    console.error("Quotation share creation failed");
     return NextResponse.json(
-      { error: "Quotation signing unavailable" },
-      { status: 500, headers: NO_STORE_HEADERS }
+      { error: "Quotation sharing is temporarily unavailable. Please try again." },
+      { status: 503, headers: NO_STORE_HEADERS }
     );
   }
 }

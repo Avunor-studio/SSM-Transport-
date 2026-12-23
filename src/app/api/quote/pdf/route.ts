@@ -1,66 +1,51 @@
-import {
-  decodeQuotationToken,
-  generateQuotationPdfBytes,
-} from "@/lib/quotePdf";
-import { verifySignedQuotationToken } from "@/lib/quoteSigning";
+import { generateQuotationPdfBytes } from "@/lib/quotePdf";
+import { isOpaqueId } from "@/lib/securityStore";
+import { getSharedQuote } from "@/lib/sharedQuotes";
 
-const NO_STORE_HEADERS = {
-  "Cache-Control": "no-store",
+const PRIVATE_HEADERS = {
+  "Cache-Control": "private, no-store",
+  "Referrer-Policy": "no-referrer",
 };
 
 export async function GET(request: Request) {
-  const { searchParams } = new URL(request.url);
-  const signedToken = searchParams.get("q") ?? "";
+  const id = new URL(request.url).searchParams.get("q");
 
-  if (!signedToken) {
+  if (id?.includes(".")) {
     return Response.json(
-      { error: "Missing quotation token" },
-      { status: 400, headers: NO_STORE_HEADERS }
+      { error: "This quotation link was retired. Ask SSM Transport for a new link." },
+      { status: 410, headers: PRIVATE_HEADERS }
+    );
+  }
+  if (!isOpaqueId(id)) {
+    return Response.json(
+      { error: "This quotation link is invalid or has expired." },
+      { status: 404, headers: PRIVATE_HEADERS }
     );
   }
 
-  const rawToken = verifySignedQuotationToken(signedToken);
-  if (!rawToken) {
+  try {
+    const payload = await getSharedQuote(id);
+    if (!payload) {
+      return Response.json(
+        { error: "This quotation link is invalid or has expired." },
+        { status: 404, headers: PRIVATE_HEADERS }
+      );
+    }
+
+    const pdfBytes = generateQuotationPdfBytes(payload);
+    const safeFileRef = payload.quoteRef.replace(/[^A-Za-z0-9_-]/g, "") || "SSM-Quotation";
+    return new Response(pdfBytes.buffer as ArrayBuffer, {
+      headers: {
+        ...PRIVATE_HEADERS,
+        "Content-Type": "application/pdf",
+        "Content-Disposition": `inline; filename="${safeFileRef}.pdf"`,
+      },
+    });
+  } catch {
+    console.error("Shared quotation could not be loaded");
     return Response.json(
-      { error: "Invalid or tampered quotation signature" },
-      { status: 403, headers: NO_STORE_HEADERS }
+      { error: "The quotation is temporarily unavailable. Please try again." },
+      { status: 503, headers: PRIVATE_HEADERS }
     );
   }
-
-  const companyName =
-    process.env.NEXT_PUBLIC_COMPANY_NAME?.trim() || "SSM Transport";
-  const phone = process.env.NEXT_PUBLIC_PHONE?.trim() || "+919842313766";
-  const whatsappNumber =
-    process.env.NEXT_PUBLIC_WHATSAPP?.trim() || "9842313766";
-  const stockAddress =
-    process.env.NEXT_PUBLIC_STOCK_ADDRESS?.trim() || "Moolapalayam, Erode";
-  const serviceAreas = "Erode, Tirupur & Namakkal";
-
-  const payload = decodeQuotationToken(rawToken, {
-    companyName,
-    phone,
-    whatsappNumber,
-    stockAddress,
-    serviceAreas,
-  });
-
-  if (!payload) {
-    return Response.json(
-      { error: "Invalid quotation payload" },
-      { status: 400, headers: NO_STORE_HEADERS }
-    );
-  }
-
-  const pdfBytes = generateQuotationPdfBytes(payload);
-  const safeFileRef =
-    payload.quoteRef.replace(/[^A-Za-z0-9_-]/g, "") || "SSM-Quotation";
-
-  return new Response(pdfBytes.buffer as ArrayBuffer, {
-    status: 200,
-    headers: {
-      "Content-Type": "application/pdf",
-      "Content-Disposition": `inline; filename="${safeFileRef}.pdf"`,
-      "Cache-Control": "no-store",
-    },
-  });
 }

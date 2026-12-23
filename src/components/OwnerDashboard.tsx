@@ -350,7 +350,8 @@ export default function OwnerDashboard({
     setIsLoggingOut(true);
     setToast(null);
     try {
-      await fetch("/api/auth/logout", { method: "POST" });
+      const response = await fetch("/api/auth/logout", { method: "POST" });
+      if (!response.ok) throw new Error("Owner logout failed");
       setAuthenticated(false);
       setDrafts(buildDrafts(materials));
       setPassword("");

@@ -263,9 +263,9 @@ export function OwnerQuotationGenerator({
   const [showLiveSheet, setShowLiveSheet] = useState(false);
   const [submittedPayload, setSubmittedPayload] =
     useState<QuotationPayload | null>(null);
-  const [signedPdfUrl, setSignedPdfUrl] = useState<string>("");
-  const [signing, setSigning] = useState(false);
-  const [signError, setSignError] = useState<string | null>(null);
+  const [share, setShare] = useState<{ pdfUrl: string; expiresAt: Date } | null>(null);
+  const [sharing, setSharing] = useState(false);
+  const [shareError, setShareError] = useState<string | null>(null);
 
   const resolvedItems: QuotationLineItem[] = useMemo(() => {
     return rows
@@ -381,7 +381,7 @@ export function OwnerQuotationGenerator({
     );
   };
 
-  const signPdfUrl = async (payload: QuotationPayload): Promise<string> => {
+  const createPdfShare = async (payload: QuotationPayload) => {
     const token = encodeQuotationToken(payload);
     const res = await fetch("/api/quote/sign", {
       method: "POST",
@@ -391,16 +391,16 @@ export function OwnerQuotationGenerator({
     if (!res.ok) {
       const data = (await res.json().catch(() => null)) as { error?: string } | null;
       throw new Error(
-        data?.error || "Unable to sign quotation PDF. Please sign in again."
+        data?.error || "Unable to create a quotation link. Please try again."
       );
     }
-    const data = (await res.json()) as { signedToken?: string };
-    if (!data?.signedToken) {
-      throw new Error("Missing signed quotation token from server.");
+    const data = (await res.json()) as { id?: string; expiresAt?: string };
+    if (!data.id || !data.expiresAt) {
+      throw new Error("The server did not return a quotation link.");
     }
-    const origin =
-      typeof window !== "undefined" ? window.location.origin : "";
-    return `${origin}/api/quote/pdf?q=${data.signedToken}`;
+    const pdfUrl = new URL("/api/quote/pdf", window.location.origin);
+    pdfUrl.searchParams.set("q", data.id);
+    return { pdfUrl: pdfUrl.toString(), expiresAt: new Date(data.expiresAt) };
   };
 
   const buildWhatsAppHref = (text: string, targetCustomerPhone: string) => {
@@ -412,15 +412,15 @@ export function OwnerQuotationGenerator({
   };
 
   const openWhatsAppQuote = async (payload: QuotationPayload) => {
-    setSigning(true);
-    setSignError(null);
+    setSharing(true);
+    setShareError(null);
     const popup = window.open("about:blank", "_blank");
     if (popup) popup.opener = null;
     try {
-      const pdfUrl = await signPdfUrl(payload);
-      setSignedPdfUrl(pdfUrl);
+      const nextShare = await createPdfShare(payload);
+      setShare(nextShare);
       setSubmittedPayload(payload);
-      const text = formatWhatsAppQuotation(payload, pdfUrl);
+      const text = formatWhatsAppQuotation(payload, nextShare.pdfUrl);
       const href = buildWhatsAppHref(text, payload.customerPhone);
       if (popup) {
         popup.location.href = href;
@@ -429,11 +429,11 @@ export function OwnerQuotationGenerator({
       }
     } catch (err) {
       if (popup) popup.close();
-      setSignError(
+      setShareError(
         err instanceof Error ? err.message : "Failed to prepare quotation PDF."
       );
     } finally {
-      setSigning(false);
+      setSharing(false);
     }
   };
 
@@ -443,18 +443,17 @@ export function OwnerQuotationGenerator({
     if (validItems.length === 0) return;
 
     const payload = buildPayload();
-    setSigning(true);
-    setSignError(null);
+    setSharing(true);
+    setShareError(null);
     try {
-      const pdfUrl = await signPdfUrl(payload);
-      setSignedPdfUrl(pdfUrl);
+      setShare(await createPdfShare(payload));
       setSubmittedPayload(payload);
     } catch (err) {
-      setSignError(
+      setShareError(
         err instanceof Error ? err.message : "Failed to prepare quotation PDF."
       );
     } finally {
-      setSigning(false);
+      setSharing(false);
     }
   };
 
@@ -468,9 +467,9 @@ export function OwnerQuotationGenerator({
       aria-label="Customer PDF and WhatsApp Quotation Generator"
       className="mt-8 rounded-2xl border border-[#D6C7BC] bg-white p-4 shadow-lg shadow-[#2B211B]/5 sm:p-6"
     >
-      {submittedPayload && signedPdfUrl ? (
+      {submittedPayload && share ? (
         (() => {
-          const pdfUrl = signedPdfUrl;
+          const { pdfUrl, expiresAt } = share;
           const sharePdfWaUrl = buildWhatsAppHref(
             formatWhatsAppPdfShare(submittedPayload, pdfUrl),
             submittedPayload.customerPhone
@@ -496,14 +495,17 @@ export function OwnerQuotationGenerator({
                         ? `Ready to send directly to customer (${submittedPayload.customerPhone}) on WhatsApp.`
                         : "Pick the customer chat in WhatsApp when sending."}
                     </p>
+                    <p className="text-xs text-[#5C4D43]">
+                      PDF link expires on {formatDisplayDate(expiresAt)}.
+                    </p>
                   </div>
                 </div>
                 <button
                   type="button"
                   onClick={() => {
                     setSubmittedPayload(null);
-                    setSignedPdfUrl("");
-                    setSignError(null);
+                    setShare(null);
+                    setShareError(null);
                   }}
                   className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-lg border border-[#D6C7BC] bg-[#F7F2EE] px-3 py-1.5 text-xs font-semibold text-[#2B211B] transition hover:border-[#774936] hover:bg-[#E3D5CA] cursor-pointer"
                 >
@@ -800,27 +802,27 @@ export function OwnerQuotationGenerator({
             </div>
           </div>
 
-          {signError && (
+          {shareError && (
             <p
               role="alert"
               className="mt-4 rounded-xl border border-red-300 bg-red-50 px-3.5 py-2.5 text-xs font-semibold text-red-700"
             >
-              {signError}
+              {shareError}
             </p>
           )}
 
           <div className="mt-5 flex flex-col gap-2.5 sm:flex-row">
             <button
               type="submit"
-              disabled={signing}
+              disabled={sharing}
               className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#774936] px-5 py-3.5 text-sm font-bold text-white shadow-md shadow-[#774936]/25 transition hover:bg-[#613A2A] disabled:opacity-60 cursor-pointer"
             >
               <FileText className="h-4 w-4" strokeWidth={2.2} />
-              {signing ? "Signing PDF..." : "Generate Formatted Quote & PDF"}
+              {sharing ? "Creating PDF link..." : "Generate Formatted Quote & PDF"}
             </button>
             <button
               type="button"
-              disabled={signing}
+              disabled={sharing}
               onClick={() => {
                 const payload = buildPayload();
                 if (payload.items.length === 0) return;
