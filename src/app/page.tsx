@@ -12,6 +12,7 @@ import {
 import { FAQ_ITEMS } from "@/lib/faq";
 import { getCategories } from "@/lib/categories";
 import { getMaterials } from "@/lib/materials";
+import { siteUrl } from "@/lib/siteUrl";
 import { FaqSection } from "@/components/FaqSection";
 import { InteractiveMaterialsSection } from "@/components/InteractiveMaterialsSection";
 import { MotionGallery3D } from "@/components/MotionGallery3D";
@@ -80,10 +81,6 @@ export default async function HomePage() {
         year: "numeric",
       }).format(new Date(latestUpdated))
     : "Today";
-
-  const siteUrl = (
-    process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://ssmtransport.in"
-  ).replace(/\/$/, "");
 
   const productItems = materials.flatMap((material) => {
     if (material.variants && material.variants.length > 0) {
