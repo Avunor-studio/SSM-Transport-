@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { getMaterials } from "@/lib/materials";
-import { siteUrl } from "@/lib/siteUrl";
+import { DELIVERY_PAGES, MATERIAL_PAGES, absoluteUrl } from "@/lib/publicCatalog";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const materials = await getMaterials();
@@ -10,11 +10,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       ? timestamp
       : latest;
   }, 0);
-
-  return [
-    {
-      url: `${siteUrl}/`,
-      lastModified: latestUpdated ? new Date(latestUpdated) : undefined,
-    },
+  const lastModified = latestUpdated ? new Date(latestUpdated) : undefined;
+  const paths = [
+    "/",
+    ...MATERIAL_PAGES.map((page) => `/materials/${page.slug}`),
+    ...DELIVERY_PAGES.map((page) => `/delivery/${page.slug}`),
   ];
+
+  return paths.map((path) => ({
+    url: absoluteUrl(path),
+    lastModified,
+  }));
 }

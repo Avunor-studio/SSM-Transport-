@@ -264,15 +264,22 @@ export function QuoteForm({
             required
             className="w-full rounded-xl border border-[#D6C7BC] bg-[#F7F2EE] px-4 py-3 text-base text-[#2B211B] outline-none transition focus:border-[#774936] focus:bg-white focus:ring-2 focus:ring-[#774936]/25 sm:text-sm"
           >
-            {materials.map((m) => (
-              <option key={m.id} value={m.id}>
-                {m.variants && m.variants.length > 0
-                  ? `${m.name} — from ${inrFormatter.format(
-                      Math.min(...m.variants.map((v) => v.price))
-                    )} / ${m.unit}`
-                  : `${m.name} — ${inrFormatter.format(m.price)} / ${m.unit}`}
-              </option>
-            ))}
+            {materials.map((m) => {
+              const cheapest =
+                m.variants && m.variants.length > 0
+                  ? m.variants.reduce((best, variant) =>
+                      variant.price < best.price ? variant : best
+                    )
+                  : null;
+              const label = cheapest
+                ? `${m.name} — from ${inrFormatter.format(cheapest.price)} / ${cheapest.unit}`
+                : `${m.name} — ${inrFormatter.format(m.price)} / ${m.unit}`;
+              return (
+                <option key={m.id} value={m.id}>
+                  {label}
+                </option>
+              );
+            })}
           </select>
         </label>
 

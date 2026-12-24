@@ -14,7 +14,7 @@
 - **M-Sand (Manufactured Sand):** Concrete and masonry grade double-washed crushed sand, supplied by unit (1 Unit = 100 cu.ft).
 - **P-Sand (Plastering Sand):** Fine sieved manufactured sand for smooth interior and exterior plastering finishes, supplied by unit.
 - **Gravel (1/2 Jelly, 3/4 Jelly & Chips):** Clean angular quarry aggregates available in 1/2 Jelly (12mm), 3/4 Jelly (20mm structural), and Chips (6mm fine stone chips), supplied by unit.
-- **Bricks (Red Clay & Fly Ash):** First-class kiln-fired red clay and high-strength fly ash bricks, supplied per 1,000 Nos.
+- **Bricks:** Red clay bricks and fly ash bricks are supplied per 3,000 bricks. Hollow bricks (4 inch and 6 inch) and Renacon AAC blocks (4 inch and 6 inch) are supplied per brick. A per-brick rate is not a rate for 3,000 bricks.
 - **Cement (UltraTech Cement, Ramco Cement & Priya Cement):** Fresh factory-sealed 50kg bags (OPC / PPC 53 Grade & Supergrade) for structural concrete and masonry work, supplied per bag.
 
 ## Frequently Asked Questions
@@ -23,7 +23,7 @@
 M-Sand (Manufactured Sand) is coarser with cubical particles designed for high-strength concrete, columns, slabs, and brick masonry. P-Sand (Plastering Sand) is finer and double-sieved to achieve a smooth, crack-resistant finish on interior and exterior wall plastering.
 
 **How are SSM Transport material prices calculated?**
-Material rates are updated daily based on quarry and yard prices. M-Sand, P-Sand, and Gravel (1/2 Jelly, 3/4 Jelly, and Chips) are priced per Unit (100 cu.ft), Bricks per 1,000 Nos, and Cement (UltraTech Cement, Ramco Cement, and Priya Cement) per 50kg bag. Final quotes depend on load quantity and delivery distance.
+Material rates are updated daily based on quarry and yard prices. M-Sand, P-Sand, gravel, and blue metal are priced per unit (100 cu.ft). Red clay and fly ash bricks are priced per 3,000 bricks. Hollow bricks and Renacon AAC blocks are priced per brick. Cement (UltraTech Cement, Ramco Cement, and Priya Cement) is priced per 50kg bag. Final quotes depend on load quantity and delivery distance. P-Sand is listed as P sand and Special P sand.
 
 **How fast is delivery and what truck sizes are available?**
 SSM Transport offers same-day site dispatch across morning and afternoon slots, seven days a week from 6:00 AM to 8:00 PM. Our in-house tipper fleet handles 1-unit residential loads up to 6-unit bulk commercial orders without broker delays.
@@ -33,3 +33,15 @@ Every load is backed by verified weighbridge slips and standardized cubic-foot t
 
 **How do I place an order or get a quote?**
 Use the Quick Quote calculator on our website to estimate costs with live yard rates, then send your order directly on WhatsApp or call +919842313766 during dispatch hours for immediate scheduling.
+
+## Pages
+- https://www.ssm-transport.in
+- https://www.ssm-transport.in/materials/m-sand
+- https://www.ssm-transport.in/materials/p-sand
+- https://www.ssm-transport.in/materials/bricks
+- https://www.ssm-transport.in/materials/cement
+- https://www.ssm-transport.in/delivery/erode
+- https://www.ssm-transport.in/delivery/tirupur
+- https://www.ssm-transport.in/delivery/namakkal
+
+The public yard location is Moolapalayam, Erode, Tamil Nadu. This site does not publish a street number or PIN. SSM Transport here is the tipper and building-materials yard at that location, phone +919842313766. It is a different business from other firms that use the name SSM Transport.

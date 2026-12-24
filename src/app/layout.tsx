@@ -33,13 +33,13 @@ export const metadata: Metadata = {
     "building aggregates delivery",
   ],
   alternates: {
-    canonical: "/",
+    canonical: siteUrl,
   },
   openGraph: {
     title: "SSM Transport — M-Sand, P-Sand, Gravel, Bricks & Cement Supply",
     description:
       "Direct quarry-to-site tipper transport and transparent daily rates for M-Sand, P-Sand, Gravel, Bricks, and Cement. Same-day dispatch, verified unit loads.",
-    url: "/",
+    url: siteUrl,
     siteName: "SSM Transport",
     type: "website",
     locale: "en_IN",

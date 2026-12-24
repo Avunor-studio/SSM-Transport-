@@ -21,7 +21,7 @@
   {
     "id": "p-sand",
     "name": "P sand",
-    "subtitle": "P sand, Sepcial P sand • 1 Unit",
+    "subtitle": "P sand, Special P sand • 1 Unit",
     "unit": "1 Unit",
     "price": 6000,
     "updatedAt": "2026-12-20T13:39:49.459Z",
@@ -37,7 +37,7 @@
       },
       {
         "id": "p-sand-sepcial-p-sand",
-        "name": "Sepcial P sand",
+        "name": "Special P sand",
         "subtitle": "P sand • 1 Unit",
         "unit": "1 Unit",
         "price": 7000,
@@ -118,7 +118,7 @@
   {
     "id": "bricks",
     "name": "Bricks",
-    "subtitle": "Red Bricks, flyash Bricks, Hallow Bricks, Hallow Bricks, Renacon AAC blocks, Renacon AAC blocks • 3000 bricks",
+    "subtitle": "Red Bricks and flyash Bricks per 3,000; Hollow Bricks and Renacon AAC blocks per brick",
     "unit": "3000 bricks",
     "price": 30000,
     "updatedAt": "2026-12-20T14:01:54.294Z",
@@ -142,7 +142,7 @@
       },
       {
         "id": "bricks-hallow-bricks",
-        "name": "Hallow Bricks",
+        "name": "Hollow Bricks",
         "subtitle": "4 inch",
         "unit": "1 brick",
         "price": 30,
@@ -150,7 +150,7 @@
       },
       {
         "id": "bricks-hallow-bricks-2",
-        "name": "Hallow Bricks",
+        "name": "Hollow Bricks",
         "subtitle": "6 inch",
         "unit": "1 brick",
         "price": 40,

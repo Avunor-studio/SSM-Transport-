@@ -248,6 +248,17 @@ export function MaterialCard({ material, whatsappNumber }: MaterialCardProps) {
           <p className="mt-1.5 text-sm leading-relaxed text-[#5C4D43]">
             {activeSubtitle}
           </p>
+          {material.id === "m-sand" ||
+          material.id === "p-sand" ||
+          material.id === "bricks" ||
+          material.id === "cement" ? (
+            <a
+              href={`/materials/${material.id}`}
+              className="mt-2 inline-flex text-sm font-semibold text-[#774936] hover:text-[#613A2A]"
+            >
+              Rates and units
+            </a>
+          ) : null}
 
           {hasVariants && (
             <div

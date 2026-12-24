@@ -12,6 +12,7 @@ import {
 import { FAQ_ITEMS } from "@/lib/faq";
 import { getCategories } from "@/lib/categories";
 import { getMaterials } from "@/lib/materials";
+import { absoluteUrl, materialPagePath } from "@/lib/publicCatalog";
 import { siteUrl } from "@/lib/siteUrl";
 import { FaqSection } from "@/components/FaqSection";
 import { InteractiveMaterialsSection } from "@/components/InteractiveMaterialsSection";
@@ -95,6 +96,7 @@ export default async function HomePage() {
           description: variant.subtitle,
           price: variant.price,
           unit: variant.unit,
+          url: absoluteUrl(materialPagePath(material.id) ?? "/#materials"),
         };
       });
     }
@@ -104,6 +106,7 @@ export default async function HomePage() {
         description: material.subtitle,
         price: material.price,
         unit: material.unit,
+        url: absoluteUrl(materialPagePath(material.id) ?? "/#materials"),
       },
     ];
   });
@@ -146,7 +149,7 @@ export default async function HomePage() {
           opens: "06:00",
           closes: "20:00",
         },
-        priceRange: "₹₹",
+        priceRange: "INR 2500-30000",
       },
       {
         "@type": "ItemList",
@@ -165,7 +168,7 @@ export default async function HomePage() {
               priceCurrency: "INR",
               price: product.price,
               availability: "https://schema.org/InStock",
-              url: `${siteUrl}/#materials`,
+              url: product.url,
               priceSpecification: {
                 "@type": "UnitPriceSpecification",
                 priceCurrency: "INR",
@@ -582,6 +585,58 @@ export default async function HomePage() {
               <p className="mt-1 text-xs text-[#6E5D52]">
                 Advance bookings accepted for early-morning concrete pours.
               </p>
+            </div>
+          </div>
+
+          <div className="mt-10 grid grid-cols-1 gap-6 border-t border-[#E3D5CA] pt-8 sm:grid-cols-2">
+            <div>
+              <h4 className="font-mono text-xs font-semibold uppercase tracking-wider text-[#6E5D52]">
+                Materials
+              </h4>
+              <ul className="mt-3 space-y-2 text-sm">
+                <li>
+                  <a href="/materials/m-sand" className="font-medium text-[#2B211B] hover:text-[#774936]">
+                    M-Sand rates
+                  </a>
+                </li>
+                <li>
+                  <a href="/materials/p-sand" className="font-medium text-[#2B211B] hover:text-[#774936]">
+                    P-Sand rates
+                  </a>
+                </li>
+                <li>
+                  <a href="/materials/bricks" className="font-medium text-[#2B211B] hover:text-[#774936]">
+                    Brick rates and units
+                  </a>
+                </li>
+                <li>
+                  <a href="/materials/cement" className="font-medium text-[#2B211B] hover:text-[#774936]">
+                    Cement rates
+                  </a>
+                </li>
+              </ul>
+            </div>
+            <div>
+              <h4 className="font-mono text-xs font-semibold uppercase tracking-wider text-[#6E5D52]">
+                Delivery
+              </h4>
+              <ul className="mt-3 space-y-2 text-sm">
+                <li>
+                  <a href="/delivery/erode" className="font-medium text-[#2B211B] hover:text-[#774936]">
+                    Erode, from the Moolapalayam yard
+                  </a>
+                </li>
+                <li>
+                  <a href="/delivery/tirupur" className="font-medium text-[#2B211B] hover:text-[#774936]">
+                    Tirupur, loaded in Erode
+                  </a>
+                </li>
+                <li>
+                  <a href="/delivery/namakkal" className="font-medium text-[#2B211B] hover:text-[#774936]">
+                    Namakkal, loaded in Erode
+                  </a>
+                </li>
+              </ul>
             </div>
           </div>
 

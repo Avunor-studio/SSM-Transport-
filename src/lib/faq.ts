@@ -15,7 +15,7 @@ export const FAQ_ITEMS: FaqItem[] = [
     id: "live-pricing-units",
     question: "How are material prices and units calculated?",
     answer:
-      "Our rates reflect live daily quarry and yard pricing in INR. M-Sand, P-Sand, and Gravel (1/2 Jelly, 3/4 Jelly & Chips) are priced per Unit (standardized 100 cu.ft load), Red Clay and Fly Ash Bricks per 1,000 Nos, and UltraTech Cement, Ramco Cement, and Priya Cement per 50kg bag.",
+      "Our rates reflect live daily quarry and yard pricing in INR. M-Sand, P-Sand, gravel, and blue metal are priced per unit (1 unit is 100 cu.ft). Red clay bricks and fly ash bricks are priced per 3,000 bricks. Hollow bricks and Renacon AAC blocks are priced per brick. UltraTech, Ramco, and Priya cement are priced per 50kg bag.",
   },
   {
     id: "delivery-speed-trucks",
