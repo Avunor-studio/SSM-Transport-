@@ -1,13 +1,13 @@
 export const ESTABLISHED_YEAR = 2000;
 
 export const DEFAULT_GOOGLE_MAPS_URL =
-  "https://maps.app.goo.gl/2t51yFnPhozmYyTm8?g_st=aw";
+  "https://maps.app.goo.gl/eLgcqs8HxEZ4K7oN7?g_st=awb";
 
 export const DEFAULT_FULL_ADDRESS =
   "NGGO Nagar, Maruthi Nagar, Moolapalayam, Erode, Tamil Nadu 638002";
 
 export const GOOGLE_MAPS_EMBED_URL =
-  "https://maps.google.com/maps?q=SSM+lorry+and+M.sand+supplies,+NGGO+nagar,+Maruthi+Nagar,+Moolapalayam,+Erode,+Tamil+Nadu+638002&t=&z=15&ie=UTF8&iwloc=&output=embed";
+  "https://maps.google.com/maps?q=SSM+Transport,+NGGO+nagar,+Maruthi+Nagar,+Moolapalayam,+Erode,+Tamil+Nadu+638002&t=&z=15&ie=UTF8&iwloc=&output=embed";
 
 export function getBusinessContact() {
   const companyName =

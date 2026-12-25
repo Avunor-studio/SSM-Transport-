@@ -100,7 +100,7 @@ export const DELIVERY_PAGES: DeliveryPageCopy[] = [
       "Construction material suppliers in Erode since 2000 — M-Sand, P-Sand, gravel, bricks, and cement dispatched daily from SSM Transport, NGGO Nagar, Moolapalayam, Erode 638002.",
     heading: "Construction material suppliers in Erode from Moolapalayam yard",
     paragraphs: [
-      "Operating since 2000, the SSM Transport (SSM Lorry and M.Sand Supplies) yard is located at NGGO Nagar, Maruthi Nagar, Moolapalayam, Erode 638002. Loads for construction sites in and around Erode — including Perundurai, Bhavani, Chithode, Modakurichi, Surampatti, and Veerappanchatram — are filled at this yard and sent on our own tippers without middleman delays.",
+      "Operating since 2000, the SSM Transport yard is located at NGGO Nagar, Maruthi Nagar, Moolapalayam, Erode 638002. Loads for construction sites in and around Erode — including Perundurai, Bhavani, Chithode, Modakurichi, Surampatti, and Veerappanchatram — are filled at this yard and sent on our own tippers without middleman delays.",
       "The phone that takes the order is the dispatch desk for that yard. Hours are 6:00 AM to 8:00 PM, every day, including early-morning slots for concrete pours. Tippers cover 1-unit residential loads through 6-unit commercial loads.",
       "Sand, gravel, and blue metal are measured as 100 cubic feet to the unit, and a weighbridge slip is available when you ask for one. Brick and cement units are listed on the material pages, so every quote uses the exact yard rate.",
     ],

@@ -40,6 +40,6 @@ export const FAQ_ITEMS: FaqItem[] = [
     question:
       "Where is SSM Transport located for construction material supply near Erode?",
     answer:
-      "Operating since 2000, SSM Transport (SSM Lorry and M.Sand Supplies) is located at NGGO Nagar, Maruthi Nagar, Moolapalayam, Erode, Tamil Nadu 638002. We supply M-Sand, P-Sand, Gravel, Bricks, and Cement across Erode and nearby towns including Perundurai, Bhavani, Chithode, Modakurichi, Gobichettipalayam, Tirupur, and Namakkal.",
+      "Operating since 2000, SSM Transport is located at NGGO Nagar, Maruthi Nagar, Moolapalayam, Erode, Tamil Nadu 638002. We supply M-Sand, P-Sand, Gravel, Bricks, and Cement across Erode and nearby towns including Perundurai, Bhavani, Chithode, Modakurichi, Gobichettipalayam, Tirupur, and Namakkal.",
   },
 ];

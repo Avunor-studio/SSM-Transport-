@@ -161,7 +161,7 @@ export default async function HomePage() {
           "Tipper Lorry Transport",
         ],
         description:
-          `Established in ${establishedYear}, ${companyName} (${alternateName}) is one of the trusted construction material suppliers in Erode — offering tipper transport and daily bulk supply for M-Sand, P-Sand, Gravel (1/2 Jelly, 3/4 Jelly & Chips), Red Clay & Fly Ash Bricks, and UltraTech, Ramco & Priya Cement in and around Erode, Tirupur, and Namakkal.`,
+          `Established in ${establishedYear}, ${companyName} is one of the trusted construction material suppliers in Erode — offering tipper transport and daily bulk supply for M-Sand, P-Sand, Gravel (1/2 Jelly, 3/4 Jelly & Chips), Red Clay & Fly Ash Bricks, and UltraTech, Ramco & Priya Cement in and around Erode, Tirupur, and Namakkal.`,
         openingHoursSpecification: {
           "@type": "OpeningHoursSpecification",
           dayOfWeek: [
@@ -467,7 +467,7 @@ export default async function HomePage() {
                 </strong>
                 ,{" "}
                 <strong className="font-semibold text-[#2B211B]">
-                  {companyName} ({alternateName})
+                  {companyName}
                 </strong>{" "}
                 is among the longest-running construction material suppliers at{" "}
                 <strong className="font-semibold text-[#2B211B]">
@@ -604,7 +604,7 @@ export default async function HomePage() {
             <div className="lg:col-span-12">
               <div className="overflow-hidden rounded-2xl border border-[#D6C7BC] bg-white p-2 shadow-sm">
                 <iframe
-                  title={`${companyName} (${alternateName}) Yard Location in Erode`}
+                  title={`${companyName} Yard Location in Erode`}
                   src={googleMapsEmbedUrl}
                   loading="lazy"
                   referrerPolicy="no-referrer-when-downgrade"
