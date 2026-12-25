@@ -18,7 +18,7 @@ export const metadata: Metadata = {
   title:
     "SSM Transport — M-Sand, P-Sand, Gravel, Bricks & Cement | Erode, Tirupur & Namakkal",
   description:
-    "SSM Transport at Moolapalayam, Erode — supplying M-Sand, P-Sand, Gravel, Bricks, and UltraTech, Ramco & Priya Cement in and around Erode, Tirupur, and Namakkal.",
+    "SSM Transport (est. 2000) at Moolapalayam, Erode — supplying M-Sand, P-Sand, Gravel, Bricks, and UltraTech, Ramco & Priya Cement in and around Erode, Tirupur, and Namakkal.",
   keywords: [
     "SSM Transport",
     "SSM Transport Erode",

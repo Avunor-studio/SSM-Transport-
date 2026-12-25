@@ -1,6 +1,7 @@
 import {
   ChevronRight,
   Clock,
+  ExternalLink,
   MapPin,
   MessageCircle,
   PackageCheck,
@@ -9,6 +10,7 @@ import {
   Truck,
   Zap,
 } from "lucide-react";
+import { getBusinessContact } from "@/lib/businessInfo";
 import { FAQ_ITEMS } from "@/lib/faq";
 import { getCategories } from "@/lib/categories";
 import { getMaterials } from "@/lib/materials";
@@ -56,19 +58,16 @@ export default async function HomePage() {
     getCategories(),
   ]);
 
-  const companyName =
-    process.env.NEXT_PUBLIC_COMPANY_NAME?.trim() || "SSM Transport";
-  const phone = process.env.NEXT_PUBLIC_PHONE?.trim() || "+919842313766";
-  const whatsappNumber =
-    process.env.NEXT_PUBLIC_WHATSAPP?.trim() || "9842313766";
-  const stockAddress =
-    process.env.NEXT_PUBLIC_STOCK_ADDRESS?.trim() || "Moolapalayam, Erode";
-
-  const cleanWa = whatsappNumber.replace(/\D/g, "");
-  const telHref = `tel:${phone.replace(/[^\d+]/g, "")}`;
-  const defaultWaUrl = `https://wa.me/${cleanWa}?text=${encodeURIComponent(
-    `Hello ${companyName}, I would like to inquire about today's construction material prices and delivery.`
-  )}`;
+  const {
+    companyName,
+    phone,
+    whatsappNumber,
+    stockAddress,
+    googleMapsUrl,
+    establishedYear,
+    telHref,
+    waUrl: defaultWaUrl,
+  } = getBusinessContact();
 
   const latestUpdated = materials.reduce((latest, m) => {
     const t = Date.parse(m.updatedAt);
@@ -120,6 +119,8 @@ export default async function HomePage() {
         name: companyName,
         url: `${siteUrl}/`,
         telephone: phone,
+        foundingDate: String(establishedYear),
+        hasMap: googleMapsUrl,
         image: `${siteUrl}/images/hero-transport.jpg`,
         address: {
           "@type": "PostalAddress",
@@ -134,7 +135,7 @@ export default async function HomePage() {
           { "@type": "City", name: "Namakkal" },
         ],
         description:
-          "Reliable tipper transport and daily bulk supply for M-Sand, P-Sand, Gravel (1/2 Jelly, 3/4 Jelly & Chips), Red Clay & Fly Ash Bricks, and UltraTech, Ramco & Priya Cement in and around Erode, Tirupur, and Namakkal.",
+          `Established in ${establishedYear}, reliable tipper transport and daily bulk supply for M-Sand, P-Sand, Gravel (1/2 Jelly, 3/4 Jelly & Chips), Red Clay & Fly Ash Bricks, and UltraTech, Ramco & Priya Cement in and around Erode, Tirupur, and Namakkal.`,
         openingHoursSpecification: {
           "@type": "OpeningHoursSpecification",
           dayOfWeek: [
@@ -220,10 +221,16 @@ export default async function HomePage() {
               <Clock className="h-3.5 w-3.5 text-[#774936]" />
               Mon – Sun: 6:00 AM – 8:00 PM
             </span>
-            <span className="hidden items-center gap-1.5 text-[#5C4D43] md:inline-flex">
+            <a
+              href={googleMapsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 text-[#5C4D43] transition hover:text-[#774936]"
+            >
               <MapPin className="h-3.5 w-3.5 text-[#774936]" />
-              Stock Yard: {stockAddress}
-            </span>
+              <span>Stock Yard: {stockAddress}</span>
+              <ExternalLink className="h-3 w-3 text-[#774936]" />
+            </a>
           </div>
           <div className="flex items-center gap-2 font-medium text-[#774936]">
             <span className="h-1.5 w-1.5 rounded-full bg-[#774936]" />
@@ -317,7 +324,7 @@ export default async function HomePage() {
                 with transparent daily rates and same-day tipper dispatch.
               </p>
 
-              <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+              <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
                 <a
                   href={defaultWaUrl}
                   target="_blank"
@@ -334,6 +341,16 @@ export default async function HomePage() {
                   <Phone className="h-4 w-4 text-[#774936]" />
                   Call {phone}
                 </a>
+                <a
+                  href={googleMapsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#D6C7BC] bg-white/95 px-6 py-3.5 text-sm font-semibold text-[#2B211B] shadow-sm backdrop-blur-sm transition hover:border-[#774936] hover:bg-[#F7F2EE]"
+                >
+                  <MapPin className="h-4 w-4 text-[#774936]" />
+                  Google Maps
+                  <ExternalLink className="h-3.5 w-3.5 text-[#774936]" />
+                </a>
               </div>
 
               <a
@@ -345,14 +362,22 @@ export default async function HomePage() {
               </a>
 
               {/* Quick Trust Strip */}
-              <div className="mt-8 grid max-w-md grid-cols-2 divide-x divide-[#E3D5CA] rounded-2xl border border-[#D6C7BC]/90 bg-white/90 p-3 shadow-sm backdrop-blur-sm sm:mt-9 sm:p-4">
-                <div className="pr-3 sm:pr-4">
+              <div className="mt-8 grid max-w-lg grid-cols-3 divide-x divide-[#E3D5CA] rounded-2xl border border-[#D6C7BC]/90 bg-white/90 p-3 shadow-sm backdrop-blur-sm sm:mt-9 sm:p-4">
+                <div className="pr-2 sm:pr-4">
+                  <p className="font-display text-base font-extrabold text-[#774936] sm:text-2xl">
+                    Since {establishedYear}
+                  </p>
+                  <p className="text-[11px] text-[#5C4D43] sm:text-xs">
+                    Trusted Supplier
+                  </p>
+                </div>
+                <div className="px-2 sm:px-4">
                   <p className="font-display text-base font-extrabold text-[#774936] sm:text-2xl">
                     Same Day
                   </p>
                   <p className="text-[11px] text-[#5C4D43] sm:text-xs">Site Dispatch</p>
                 </div>
-                <div className="pl-3 sm:pl-4">
+                <div className="pl-2 sm:pl-4">
                   <p className="font-display text-base font-extrabold text-[#2B211B] sm:text-2xl">
                     100%
                   </p>
@@ -399,12 +424,17 @@ export default async function HomePage() {
 
             <div className="lg:col-span-6">
               <p className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-[#774936]">
-                About {companyName}
+                About {companyName} • Est. {establishedYear}
               </p>
               <h2 className="mt-2 font-display text-3xl font-extrabold tracking-tight text-[#2B211B] sm:text-4xl">
                 Built for Builders, Contractors &amp; Homeowners
               </h2>
               <p className="mt-4 text-sm leading-relaxed text-[#5C4D43] sm:text-base">
+                Serving customers since{" "}
+                <strong className="font-semibold text-[#2B211B]">
+                  {establishedYear}
+                </strong>
+                ,{" "}
                 <strong className="font-semibold text-[#2B211B]">
                   {companyName}
                 </strong>{" "}
@@ -512,6 +542,15 @@ export default async function HomePage() {
                     <p className="mt-1 text-xs text-[#5C4D43]">
                       Supplying in and around Erode, Tirupur &amp; Namakkal
                     </p>
+                    <a
+                      href={googleMapsUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-[#774936] transition hover:text-[#613A2A] hover:underline"
+                    >
+                      <span>View Yard on Google Maps</span>
+                      <ExternalLink className="h-3.5 w-3.5" />
+                    </a>
                   </div>
                 </div>
               </div>
@@ -541,9 +580,9 @@ export default async function HomePage() {
                 </span>
               </div>
               <p className="mt-3 max-w-xs text-sm text-[#5C4D43]">
-                Heavy-duty tipper transport &amp; daily supply of M-Sand,
-                P-Sand, Gravel, Bricks, and Cement in and around Erode,
-                Tirupur, and Namakkal.
+                Trusted transport &amp; construction material supplier since{" "}
+                {establishedYear} — supplying M-Sand, P-Sand, Gravel, Bricks,
+                and Cement in and around Erode, Tirupur, and Namakkal.
               </p>
             </div>
 
@@ -568,10 +607,16 @@ export default async function HomePage() {
                   <MessageCircle className="h-4 w-4 text-[#774936]" />
                   Chat on WhatsApp
                 </a>
-                <p className="inline-flex items-center gap-2 font-medium text-[#2B211B]">
+                <a
+                  href={googleMapsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 font-medium text-[#2B211B] transition hover:text-[#774936]"
+                >
                   <MapPin className="h-4 w-4 shrink-0 text-[#774936]" />
-                  Stock Yard: {stockAddress}
-                </p>
+                  <span>Stock Yard: {stockAddress}</span>
+                  <ExternalLink className="h-3.5 w-3.5 shrink-0 text-[#774936]" />
+                </a>
               </div>
             </div>
 
@@ -644,7 +689,7 @@ export default async function HomePage() {
             <p>
               © {new Date().getFullYear()} {companyName}. All rights reserved.
             </p>
-            <p>Direct Quarry-to-Site Tipper Transport</p>
+            <p>Direct Quarry-to-Site Tipper Transport • Est. {establishedYear}</p>
           </div>
         </div>
       </footer>

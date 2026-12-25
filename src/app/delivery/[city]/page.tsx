@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PublicPageShell } from "@/components/PublicPageShell";
+import { getBusinessContact } from "@/lib/businessInfo";
 import {
   DELIVERY_PAGES,
   MATERIAL_PAGES,
@@ -58,7 +59,7 @@ export default async function DeliveryPage({
   if (!page) notFound();
 
   const pageUrl = absoluteUrl(`/delivery/${page.slug}`);
-  const phone = process.env.NEXT_PUBLIC_PHONE?.trim() || "+919842313766";
+  const { phone, googleMapsUrl } = getBusinessContact();
   const otherCities = DELIVERY_PAGES.filter((item) => item.slug !== page.slug);
 
   const jsonLd = {
@@ -148,7 +149,16 @@ export default async function DeliveryPage({
           Quick Quote
         </a>{" "}
         and name the site in {page.city}. The yard address published on this site is
-        Moolapalayam, Erode.
+        Moolapalayam, Erode (
+        <a
+          href={googleMapsUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="font-semibold text-[#774936] hover:text-[#613A2A] hover:underline"
+        >
+          view on Google Maps
+        </a>
+        ).
       </p>
       <h2 className="mt-8 font-display text-2xl font-bold">Other delivery notes</h2>
       <ul className="mt-3 space-y-2 text-sm">

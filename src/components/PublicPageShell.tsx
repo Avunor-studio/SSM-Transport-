@@ -1,26 +1,22 @@
 import type { ReactNode } from "react";
-import { MessageCircle, Phone } from "lucide-react";
+import { ExternalLink, MapPin, MessageCircle, Phone } from "lucide-react";
+import { getBusinessContact } from "@/lib/businessInfo";
 import { DELIVERY_PAGES, MATERIAL_PAGES } from "@/lib/publicCatalog";
 import { SsmLogo } from "@/components/SsmLogo";
 
-function contact() {
-  const companyName =
-    process.env.NEXT_PUBLIC_COMPANY_NAME?.trim() || "SSM Transport";
-  const phone = process.env.NEXT_PUBLIC_PHONE?.trim() || "+919842313766";
-  const whatsappNumber =
-    process.env.NEXT_PUBLIC_WHATSAPP?.trim() || "9842313766";
-  const stockAddress =
-    process.env.NEXT_PUBLIC_STOCK_ADDRESS?.trim() || "Moolapalayam, Erode";
-  const cleanWa = whatsappNumber.replace(/\D/g, "");
-  const telHref = `tel:${phone.replace(/[^\d+]/g, "")}`;
-  const waUrl = `https://wa.me/${cleanWa}?text=${encodeURIComponent(
-    `Hello ${companyName}, I would like today's rate and a delivery slot.`
-  )}`;
-  return { companyName, phone, stockAddress, telHref, waUrl };
-}
-
 export function PublicPageShell({ children }: { children: ReactNode }) {
-  const { companyName, phone, stockAddress, telHref, waUrl } = contact();
+  const {
+    companyName,
+    phone,
+    stockAddress,
+    googleMapsUrl,
+    establishedYear,
+    telHref,
+    createWaUrl,
+  } = getBusinessContact();
+  const waUrl = createWaUrl(
+    `Hello ${companyName}, I would like today's rate and a delivery slot.`
+  );
 
   return (
     <div className="min-h-screen bg-[#E3D5CA] text-[#2B211B]">
@@ -66,9 +62,19 @@ export function PublicPageShell({ children }: { children: ReactNode }) {
           <div>
             <p className="font-display text-lg font-extrabold">{companyName}</p>
             <p className="mt-2 text-sm text-[#5C4D43]">
-              Yard at {stockAddress}. Dispatch {phone}, 6:00 AM to 8:00 PM
-              every day.
+              Supplying construction materials since {establishedYear}. Yard at{" "}
+              {stockAddress}. Dispatch {phone}, 6:00 AM to 8:00 PM every day.
             </p>
+            <a
+              href={googleMapsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-[#774936] hover:text-[#613A2A] hover:underline"
+            >
+              <MapPin className="h-4 w-4 shrink-0" />
+              <span>View Yard on Google Maps</span>
+              <ExternalLink className="h-3.5 w-3.5 shrink-0" />
+            </a>
           </div>
           <div>
             <h2 className="font-mono text-xs font-semibold uppercase tracking-wider text-[#6E5D52]">
