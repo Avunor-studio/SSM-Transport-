@@ -60,10 +60,13 @@ export default async function HomePage() {
 
   const {
     companyName,
+    alternateName,
     phone,
     whatsappNumber,
     stockAddress,
+    fullAddress,
     googleMapsUrl,
+    googleMapsEmbedUrl,
     establishedYear,
     telHref,
     waUrl: defaultWaUrl,
@@ -114,28 +117,51 @@ export default async function HomePage() {
     "@context": "https://schema.org",
     "@graph": [
       {
-        "@type": "LocalBusiness",
+        "@type": ["LocalBusiness", "Store"],
         "@id": `${siteUrl}/#business`,
         name: companyName,
+        alternateName,
         url: `${siteUrl}/`,
         telephone: phone,
         foundingDate: String(establishedYear),
         hasMap: googleMapsUrl,
+        sameAs: [googleMapsUrl],
+        logo: {
+          "@type": "ImageObject",
+          url: `${siteUrl}/images/ssm-logo.jpg`,
+          width: 1024,
+          height: 1024,
+        },
         image: `${siteUrl}/images/hero-transport.jpg`,
         address: {
           "@type": "PostalAddress",
-          streetAddress: "Moolapalayam",
+          streetAddress: "NGGO Nagar, Maruthi Nagar, Moolapalayam",
           addressLocality: "Erode",
           addressRegion: "Tamil Nadu",
+          postalCode: "638002",
           addressCountry: "IN",
         },
         areaServed: [
           { "@type": "City", name: "Erode" },
+          { "@type": "City", name: "Perundurai" },
+          { "@type": "City", name: "Bhavani" },
+          { "@type": "City", name: "Gobichettipalayam" },
+          { "@type": "City", name: "Chithode" },
+          { "@type": "City", name: "Modakurichi" },
           { "@type": "City", name: "Tirupur" },
           { "@type": "City", name: "Namakkal" },
         ],
+        knowsAbout: [
+          "Construction Materials",
+          "M-Sand",
+          "P-Sand",
+          "Gravel and Blue Metal",
+          "Red Clay and Fly Ash Bricks",
+          "Cement",
+          "Tipper Lorry Transport",
+        ],
         description:
-          `Established in ${establishedYear}, reliable tipper transport and daily bulk supply for M-Sand, P-Sand, Gravel (1/2 Jelly, 3/4 Jelly & Chips), Red Clay & Fly Ash Bricks, and UltraTech, Ramco & Priya Cement in and around Erode, Tirupur, and Namakkal.`,
+          `Established in ${establishedYear}, ${companyName} (${alternateName}) is one of the trusted construction material suppliers in Erode — offering tipper transport and daily bulk supply for M-Sand, P-Sand, Gravel (1/2 Jelly, 3/4 Jelly & Chips), Red Clay & Fly Ash Bricks, and UltraTech, Ramco & Priya Cement in and around Erode, Tirupur, and Namakkal.`,
         openingHoursSpecification: {
           "@type": "OpeningHoursSpecification",
           dayOfWeek: [
@@ -308,20 +334,25 @@ export default async function HomePage() {
               </div>
 
               <h1 className="mt-5 font-display text-3xl font-extrabold leading-[1.1] tracking-tight text-[#2B211B] sm:text-5xl lg:text-6xl">
-                Reliable Tipper Transport &amp;{" "}
-                <span className="text-[#774936]">Building Materials</span>
+                Construction Material Suppliers &amp;{" "}
+                <span className="text-[#774936]">Tipper Transport in Erode</span>
               </h1>
 
               <p className="mt-5 max-w-xl text-base leading-relaxed text-[#4A3B32] sm:text-lg">
-                We supply all these materials in and around{" "}
-                <strong className="font-semibold text-[#2B211B]">
-                  Erode, Tirupur &amp; Namakkal
-                </strong>{" "}
-                — bulk and retail site delivery for{" "}
+                Supplying{" "}
                 <strong className="font-semibold text-[#2B211B]">
                   M-Sand, P-Sand, Gravel, Bricks &amp; Cement
                 </strong>{" "}
-                with transparent daily rates and same-day tipper dispatch.
+                in and around{" "}
+                <strong className="font-semibold text-[#2B211B]">
+                  Erode, Tirupur &amp; Namakkal
+                </strong>{" "}
+                since{" "}
+                <strong className="font-semibold text-[#2B211B]">
+                  {establishedYear}
+                </strong>{" "}
+                — direct quarry-to-site tipper delivery with transparent daily
+                rates and verified unit loads.
               </p>
 
               <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
@@ -427,7 +458,7 @@ export default async function HomePage() {
                 About {companyName} • Est. {establishedYear}
               </p>
               <h2 className="mt-2 font-display text-3xl font-extrabold tracking-tight text-[#2B211B] sm:text-4xl">
-                Built for Builders, Contractors &amp; Homeowners
+                Trusted Construction Material Suppliers for Builders &amp; Homeowners
               </h2>
               <p className="mt-4 text-sm leading-relaxed text-[#5C4D43] sm:text-base">
                 Serving customers since{" "}
@@ -436,12 +467,16 @@ export default async function HomePage() {
                 </strong>
                 ,{" "}
                 <strong className="font-semibold text-[#2B211B]">
-                  {companyName}
+                  {companyName} ({alternateName})
                 </strong>{" "}
-                combines clean quarry-sourced materials with our own dedicated
-                tipper fleet, supplying all these materials in and around{" "}
+                is among the longest-running construction material suppliers at{" "}
                 <strong className="font-semibold text-[#2B211B]">
-                  Erode, Tirupur, and Namakkal
+                  {fullAddress}
+                </strong>
+                . We combine clean quarry-sourced materials with our own
+                dedicated tipper fleet, delivering across{" "}
+                <strong className="font-semibold text-[#2B211B]">
+                  Erode, Perundurai, Bhavani, Tirupur, and Namakkal
                 </strong>
                 . Whether you need a single load of plastering sand for a home
                 renovation or continuous daily dispatches for a commercial
@@ -537,10 +572,11 @@ export default async function HomePage() {
                       Stock Yard &amp; Service Areas
                     </p>
                     <p className="mt-0.5 text-sm font-semibold text-[#2B211B]">
-                      {stockAddress}
+                      {fullAddress}
                     </p>
                     <p className="mt-1 text-xs text-[#5C4D43]">
-                      Supplying in and around Erode, Tirupur &amp; Namakkal
+                      Construction material supply across Erode, Perundurai,
+                      Bhavani, Tirupur &amp; Namakkal
                     </p>
                     <a
                       href={googleMapsUrl}
@@ -563,6 +599,18 @@ export default async function HomePage() {
                 whatsappNumber={whatsappNumber}
                 companyName={companyName}
               />
+            </div>
+
+            <div className="lg:col-span-12">
+              <div className="overflow-hidden rounded-2xl border border-[#D6C7BC] bg-white p-2 shadow-sm">
+                <iframe
+                  title={`${companyName} (${alternateName}) Yard Location in Erode`}
+                  src={googleMapsEmbedUrl}
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                  className="h-64 w-full rounded-xl border-0 sm:h-72"
+                />
+              </div>
             </div>
           </div>
         </section>
@@ -611,11 +659,11 @@ export default async function HomePage() {
                   href={googleMapsUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 font-medium text-[#2B211B] transition hover:text-[#774936]"
+                  className="inline-flex items-start gap-2 font-medium text-[#2B211B] transition hover:text-[#774936]"
                 >
-                  <MapPin className="h-4 w-4 shrink-0 text-[#774936]" />
-                  <span>Stock Yard: {stockAddress}</span>
-                  <ExternalLink className="h-3.5 w-3.5 shrink-0 text-[#774936]" />
+                  <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#774936]" />
+                  <span>{fullAddress}</span>
+                  <ExternalLink className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#774936]" />
                 </a>
               </div>
             </div>

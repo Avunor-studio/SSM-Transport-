@@ -16,13 +16,18 @@ const spaceGrotesk = Space_Grotesk({
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title:
-    "SSM Transport — M-Sand, P-Sand, Gravel, Bricks & Cement | Erode, Tirupur & Namakkal",
+    "SSM Transport — Construction Material Suppliers in Erode | Tipper Transport, M-Sand, Bricks & Cement",
   description:
-    "SSM Transport (est. 2000) at Moolapalayam, Erode — supplying M-Sand, P-Sand, Gravel, Bricks, and UltraTech, Ramco & Priya Cement in and around Erode, Tirupur, and Namakkal.",
+    "SSM Transport (est. 2000) at NGGO Nagar, Maruthi Nagar, Moolapalayam, Erode 638002 — construction material suppliers & tipper transport in and around Erode, Tirupur, and Namakkal for M-Sand, P-Sand, Gravel, Bricks, and Cement.",
   keywords: [
+    "construction material suppliers in Erode",
+    "construction material suppliers near Erode",
+    "building material suppliers Erode",
     "SSM Transport",
     "SSM Transport Erode",
+    "SSM lorry and M.sand supplies",
     "Moolapalayam Erode building materials",
+    "NGGO Nagar Moolapalayam Erode 638002",
     "M-Sand Tirupur Namakkal Erode",
     "P-Sand price Erode Tirupur Namakkal",
     "1/2 jelly 3/4 jelly chips Erode",
@@ -35,10 +40,23 @@ export const metadata: Metadata = {
   alternates: {
     canonical: siteUrl,
   },
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "48x48", type: "image/x-icon" },
+      { url: "/icon-48x48.png", sizes: "48x48", type: "image/png" },
+      { url: "/icon-96x96.png", sizes: "96x96", type: "image/png" },
+      { url: "/icon-192x192.png", sizes: "192x192", type: "image/png" },
+    ],
+    shortcut: "/favicon.ico",
+    apple: [
+      { url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
+    ],
+  },
   openGraph: {
-    title: "SSM Transport — M-Sand, P-Sand, Gravel, Bricks & Cement Supply",
+    title:
+      "SSM Transport — Construction Material Suppliers & Tipper Transport in Erode",
     description:
-      "Direct quarry-to-site tipper transport and transparent daily rates for M-Sand, P-Sand, Gravel, Bricks, and Cement. Same-day dispatch, verified unit loads.",
+      "Established in 2000 at Moolapalayam, Erode. Direct quarry-to-site tipper transport and daily rates for M-Sand, P-Sand, Gravel, Bricks, and Cement across Erode, Tirupur & Namakkal.",
     url: siteUrl,
     siteName: "SSM Transport",
     type: "website",
@@ -54,9 +72,10 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "SSM Transport — Construction Materials & Aggregate Supply",
+    title:
+      "SSM Transport — Construction Material Suppliers & Tipper Transport in Erode",
     description:
-      "Daily bulk and retail pricing for M-Sand, P-Sand, Gravel, Bricks, and Cement with same-day tipper lorry delivery.",
+      "Construction material suppliers & tipper transport in Erode since 2000. Daily pricing for M-Sand, P-Sand, Gravel, Bricks, and Cement with same-day delivery.",
     images: ["/images/hero-transport.jpg"],
   },
   robots: {

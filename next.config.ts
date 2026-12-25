@@ -14,6 +14,7 @@ const cspDirectives = [
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
+  "frame-src https://maps.google.com https://www.google.com",
   "frame-ancestors 'none'",
 ].join("; ");
 

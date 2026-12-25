@@ -94,14 +94,15 @@ export const DELIVERY_PAGES: DeliveryPageCopy[] = [
   {
     slug: "erode",
     city: "Erode",
-    title: "Erode delivery | SSM Transport Moolapalayam",
+    title:
+      "Construction Material Suppliers in Erode | SSM Transport Moolapalayam",
     description:
-      "Tipper delivery of sand, bricks, and cement from the SSM Transport yard at Moolapalayam, Erode. Dispatch every day, 6:00 AM to 8:00 PM.",
-    heading: "Delivery in Erode starts at the Moolapalayam yard",
+      "Construction material suppliers in Erode since 2000 — M-Sand, P-Sand, gravel, bricks, and cement dispatched daily from SSM Transport, NGGO Nagar, Moolapalayam, Erode 638002.",
+    heading: "Construction material suppliers in Erode from Moolapalayam yard",
     paragraphs: [
-      "The SSM Transport yard is in Moolapalayam, Erode. Loads for sites in and around Erode are filled at that yard and sent on the yard's own tippers. There is no second depot between the stock and an Erode site.",
-      "The phone that takes the order is the dispatch desk for that yard. Hours are 6:00 AM to 8:00 PM, every day, including a morning slot for a concrete pour. Tippers cover a 1-unit residential load through a 6-unit commercial load.",
-      "Sand, gravel, and blue metal are measured as 100 cubic feet to the unit, and a weighbridge slip is available when you ask for one. Brick and cement units are on the material pages, so the quote uses the same unit the yard sells.",
+      "Operating since 2000, the SSM Transport (SSM Lorry and M.Sand Supplies) yard is located at NGGO Nagar, Maruthi Nagar, Moolapalayam, Erode 638002. Loads for construction sites in and around Erode — including Perundurai, Bhavani, Chithode, Modakurichi, Surampatti, and Veerappanchatram — are filled at this yard and sent on our own tippers without middleman delays.",
+      "The phone that takes the order is the dispatch desk for that yard. Hours are 6:00 AM to 8:00 PM, every day, including early-morning slots for concrete pours. Tippers cover 1-unit residential loads through 6-unit commercial loads.",
+      "Sand, gravel, and blue metal are measured as 100 cubic feet to the unit, and a weighbridge slip is available when you ask for one. Brick and cement units are listed on the material pages, so every quote uses the exact yard rate.",
     ],
   },
   {

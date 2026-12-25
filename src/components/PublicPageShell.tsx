@@ -8,7 +8,7 @@ export function PublicPageShell({ children }: { children: ReactNode }) {
   const {
     companyName,
     phone,
-    stockAddress,
+    fullAddress,
     googleMapsUrl,
     establishedYear,
     telHref,
@@ -62,8 +62,8 @@ export function PublicPageShell({ children }: { children: ReactNode }) {
           <div>
             <p className="font-display text-lg font-extrabold">{companyName}</p>
             <p className="mt-2 text-sm text-[#5C4D43]">
-              Supplying construction materials since {establishedYear}. Yard at{" "}
-              {stockAddress}. Dispatch {phone}, 6:00 AM to 8:00 PM every day.
+              Construction material supplier since {establishedYear}. Yard at{" "}
+              {fullAddress}. Dispatch {phone}, 6:00 AM to 8:00 PM every day.
             </p>
             <a
               href={googleMapsUrl}

@@ -59,7 +59,7 @@ export default async function DeliveryPage({
   if (!page) notFound();
 
   const pageUrl = absoluteUrl(`/delivery/${page.slug}`);
-  const { phone, googleMapsUrl } = getBusinessContact();
+  const { phone, fullAddress, googleMapsUrl } = getBusinessContact();
   const otherCities = DELIVERY_PAGES.filter((item) => item.slug !== page.slug);
 
   const jsonLd = {
@@ -148,8 +148,8 @@ export default async function DeliveryPage({
         <a href="/#quote" className="font-semibold text-[#774936] hover:text-[#613A2A]">
           Quick Quote
         </a>{" "}
-        and name the site in {page.city}. The yard address published on this site is
-        Moolapalayam, Erode (
+        and name the site in {page.city}. The yard address published on this site is{" "}
+        {fullAddress} (
         <a
           href={googleMapsUrl}
           target="_blank"
