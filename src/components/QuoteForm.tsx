@@ -121,60 +121,57 @@ export function QuoteForm({
 
   if (submitted) {
     return (
-      <div className="rounded-2xl border border-emerald-500/40 bg-white p-6 shadow-xl shadow-neutral-900/5 sm:p-8">
+      <div className="border border-[#15803D]/40 bg-white p-6 sm:p-8">
         <div className="flex items-start gap-4">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-emerald-500/30 bg-emerald-50 text-emerald-600">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center bg-[#15803D]/10 text-[#15803D]">
             <CheckCircle2 className="h-6 w-6" />
           </div>
           <div>
-            <h3 className="font-display text-xl font-bold text-neutral-900">
+            <h3 className="font-display text-2xl font-bold text-[#161B21]">
               Quote Request Ready on WhatsApp
             </h3>
-            <p className="mt-1 text-sm text-neutral-600">
-              We&apos;ve opened WhatsApp with your order details. If it didn&apos;t
-              open automatically, use the button below or call us directly.
+            <p className="mt-1 text-sm text-[#4E5866]">
+              We&apos;ve opened WhatsApp with your order details. If it
+              didn&apos;t open automatically, use the button below or call us
+              directly.
             </p>
           </div>
         </div>
 
-        <dl className="mt-6 grid grid-cols-1 gap-3 rounded-xl border border-neutral-200 bg-[#F9FAFB] p-4 text-sm sm:grid-cols-2">
+        <dl className="mt-6 grid grid-cols-1 gap-3 border border-[#D8D6CE] bg-[#F3F2EE] p-4 text-sm sm:grid-cols-2">
           <div>
-            <dt className="text-xs uppercase tracking-wider text-neutral-500">
-              Customer
-            </dt>
-            <dd className="mt-0.5 font-semibold text-neutral-900">
+            <dt className="text-xs font-semibold text-[#4E5866]">Customer</dt>
+            <dd className="mt-0.5 font-semibold text-[#161B21]">
               {submitted.customerName}
             </dd>
           </div>
           <div>
-            <dt className="text-xs uppercase tracking-wider text-neutral-500">
-              Phone
-            </dt>
-            <dd className="mt-0.5 font-semibold text-neutral-900">
+            <dt className="text-xs font-semibold text-[#4E5866]">Phone</dt>
+            <dd className="mt-0.5 font-semibold text-[#161B21] tabular-nums">
               {submitted.customerPhone}
             </dd>
           </div>
           <div>
-            <dt className="text-xs uppercase tracking-wider text-neutral-500">
+            <dt className="text-xs font-semibold text-[#4E5866]">
               Material &amp; Qty
             </dt>
-            <dd className="mt-0.5 font-semibold text-neutral-900">
+            <dd className="mt-0.5 font-semibold text-[#161B21]">
               {submitted.materialName} — {submitted.quantity} × {submitted.unit}
             </dd>
           </div>
           <div>
-            <dt className="text-xs uppercase tracking-wider text-neutral-500">
+            <dt className="text-xs font-semibold text-[#4E5866]">
               Estimated Total
             </dt>
-            <dd className="mt-0.5 font-display text-lg font-extrabold text-[#774936]">
+            <dd className="mt-0.5 font-display text-2xl font-bold text-[#B4690E] tabular-nums">
               {inrFormatter.format(submitted.total)}
             </dd>
           </div>
           <div className="sm:col-span-2">
-            <dt className="text-xs uppercase tracking-wider text-neutral-500">
+            <dt className="text-xs font-semibold text-[#4E5866]">
               Delivery Location
             </dt>
-            <dd className="mt-0.5 font-medium text-neutral-700">
+            <dd className="mt-0.5 font-medium text-[#161B21]">
               {submitted.location}
             </dd>
           </div>
@@ -185,16 +182,16 @@ export function QuoteForm({
             href={submitted.waUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#774936] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#613A2A]"
+            className="flex flex-1 items-center justify-center gap-2 rounded-sm bg-[#E89B1E] px-5 py-3 text-sm font-bold text-[#12161B] transition hover:bg-[#F4AE33]"
           >
             <MessageCircle className="h-4 w-4" />
             Open WhatsApp Again
           </a>
           <a
             href={telHref}
-            className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-[#D6C7BC] bg-[#F7F2EE] px-5 py-3 text-sm font-semibold text-[#2B211B] transition hover:border-[#774936] hover:bg-[#E3D5CA]"
+            className="flex flex-1 items-center justify-center gap-2 rounded-sm border border-[#12161B] bg-white px-5 py-3 text-sm font-semibold text-[#161B21] transition hover:bg-[#12161B] hover:text-[#F5F5F2]"
           >
-            <Phone className="h-4 w-4 text-[#774936]" />
+            <Phone className="h-4 w-4 text-[#B4690E]" />
             Call {phone}
           </a>
         </div>
@@ -202,7 +199,7 @@ export function QuoteForm({
         <button
           type="button"
           onClick={() => setSubmitted(null)}
-          className="mt-4 inline-flex items-center gap-1.5 text-xs font-medium text-[#6E5D52] transition hover:text-[#774936]"
+          className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-[#4E5866] transition hover:text-[#161B21] cursor-pointer"
         >
           <RotateCcw className="h-3.5 w-3.5" />
           Modify or send another quote
@@ -214,55 +211,55 @@ export function QuoteForm({
   return (
     <form
       onSubmit={handleSubmit}
-      className="rounded-2xl border border-[#D6C7BC] bg-white p-4 shadow-xl shadow-[#2B211B]/5 sm:p-8"
+      className="border border-[#D8D6CE] bg-white p-5 sm:p-8"
     >
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         {/* Name */}
         <label className="block">
-          <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#4A3B32]">
+          <span className="mb-1.5 block text-xs font-semibold text-[#161B21]">
             Your Name
           </span>
           <div className="relative">
-            <User className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8E7D72]" />
+            <User className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#66707D]" />
             <input
               type="text"
               required
               value={customerName}
               onChange={(e) => setCustomerName(e.target.value)}
               placeholder="e.g. Karthik Kumar"
-              className="w-full rounded-xl border border-[#D6C7BC] bg-[#F7F2EE] py-3 pl-10 pr-4 text-base text-[#2B211B] placeholder-[#9B8B80] outline-none transition focus:border-[#774936] focus:bg-white focus:ring-2 focus:ring-[#774936]/25 sm:text-sm"
+              className="w-full rounded-sm border border-[#D8D6CE] bg-[#F3F2EE] py-3 pl-10 pr-4 text-base text-[#161B21] placeholder-[#7B8491] outline-none transition focus:border-[#12161B] focus:bg-white sm:text-sm"
             />
           </div>
         </label>
 
         {/* Phone */}
         <label className="block">
-          <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#4A3B32]">
+          <span className="mb-1.5 block text-xs font-semibold text-[#161B21]">
             Phone Number
           </span>
           <div className="relative">
-            <Phone className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8E7D72]" />
+            <Phone className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#66707D]" />
             <input
               type="tel"
               required
               value={customerPhone}
               onChange={(e) => setCustomerPhone(e.target.value)}
               placeholder="+91 98423 13766"
-              className="w-full rounded-xl border border-[#D6C7BC] bg-[#F7F2EE] py-3 pl-10 pr-4 text-base text-[#2B211B] placeholder-[#9B8B80] outline-none transition focus:border-[#774936] focus:bg-white focus:ring-2 focus:ring-[#774936]/25 sm:text-sm"
+              className="w-full rounded-sm border border-[#D8D6CE] bg-[#F3F2EE] py-3 pl-10 pr-4 text-base text-[#161B21] placeholder-[#7B8491] outline-none transition focus:border-[#12161B] focus:bg-white sm:text-sm"
             />
           </div>
         </label>
 
         {/* Material */}
         <label className="block">
-          <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#4A3B32]">
+          <span className="mb-1.5 block text-xs font-semibold text-[#161B21]">
             Select Material
           </span>
           <select
             value={selectedMaterial?.id ?? ""}
             onChange={(e) => handleMaterialChange(e.target.value)}
             required
-            className="w-full rounded-xl border border-[#D6C7BC] bg-[#F7F2EE] px-4 py-3 text-base text-[#2B211B] outline-none transition focus:border-[#774936] focus:bg-white focus:ring-2 focus:ring-[#774936]/25 sm:text-sm"
+            className="w-full rounded-sm border border-[#D8D6CE] bg-[#F3F2EE] px-4 py-3 text-base text-[#161B21] outline-none transition focus:border-[#12161B] focus:bg-white sm:text-sm"
           >
             {materials.map((m) => {
               const cheapest =
@@ -286,14 +283,14 @@ export function QuoteForm({
         {/* Variant / Brand */}
         {hasVariants && (
           <label className="block">
-            <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#4A3B32]">
+            <span className="mb-1.5 block text-xs font-semibold text-[#161B21]">
               Select Variant / Brand
             </span>
             <select
               value={activeVariant?.id ?? ""}
               onChange={(e) => setVariantId(e.target.value)}
               required
-              className="w-full rounded-xl border border-[#D6C7BC] bg-[#F7F2EE] px-4 py-3 text-base text-[#2B211B] outline-none transition focus:border-[#774936] focus:bg-white focus:ring-2 focus:ring-[#774936]/25 sm:text-sm"
+              className="w-full rounded-sm border border-[#D8D6CE] bg-[#F3F2EE] px-4 py-3 text-base text-[#161B21] outline-none transition focus:border-[#12161B] focus:bg-white sm:text-sm"
             >
               {variants.map((v) => (
                 <option key={v.id} value={v.id}>
@@ -306,7 +303,7 @@ export function QuoteForm({
 
         {/* Quantity */}
         <label className={hasVariants ? "block sm:col-span-2" : "block"}>
-          <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#4A3B32]">
+          <span className="mb-1.5 block text-xs font-semibold text-[#161B21]">
             Quantity ({activeUnit})
           </span>
           <input
@@ -316,52 +313,52 @@ export function QuoteForm({
             required
             value={quantity}
             onChange={(e) => setQuantity(e.target.value)}
-            className="w-full rounded-xl border border-[#D6C7BC] bg-[#F7F2EE] px-4 py-3 text-base text-[#2B211B] outline-none transition focus:border-[#774936] focus:bg-white focus:ring-2 focus:ring-[#774936]/25 sm:text-sm"
+            className="w-full rounded-sm border border-[#D8D6CE] bg-[#F3F2EE] px-4 py-3 text-base text-[#161B21] tabular-nums outline-none transition focus:border-[#12161B] focus:bg-white sm:text-sm"
           />
         </label>
 
         {/* Delivery Location */}
         <label className="block sm:col-span-2">
-          <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#4A3B32]">
+          <span className="mb-1.5 block text-xs font-semibold text-[#161B21]">
             Delivery Location / Site Address
           </span>
           <div className="relative">
-            <MapPin className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-[#8E7D72]" />
+            <MapPin className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-[#66707D]" />
             <textarea
               required
               rows={2}
               value={location}
               onChange={(e) => setLocation(e.target.value)}
               placeholder="Area, landmark, or site address for tipper unloading"
-              className="w-full resize-none rounded-xl border border-[#D6C7BC] bg-[#F7F2EE] py-3 pl-10 pr-4 text-base text-[#2B211B] placeholder-[#9B8B80] outline-none transition focus:border-[#774936] focus:bg-white focus:ring-2 focus:ring-[#774936]/25 sm:text-sm"
+              className="w-full resize-none rounded-sm border border-[#D8D6CE] bg-[#F3F2EE] py-3 pl-10 pr-4 text-base text-[#161B21] placeholder-[#7B8491] outline-none transition focus:border-[#12161B] focus:bg-white sm:text-sm"
             />
           </div>
         </label>
       </div>
 
-      {/* Live estimate bar */}
-      <div className="mt-6 flex flex-col gap-3 rounded-xl border border-[#774936]/30 bg-[#EFE5DD] p-4 sm:flex-row sm:items-center sm:justify-between">
+      {/* Live Basalt Estimate Bar */}
+      <div className="mt-6 flex flex-col gap-3 bg-[#12161B] p-4 text-[#F5F5F2] sm:flex-row sm:items-center sm:justify-between sm:p-5">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#774936]/15 text-[#774936]">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center bg-[#1C222A] text-[#E89B1E]">
             <Calculator className="h-5 w-5" />
           </div>
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-[#774936]">
+            <p className="text-xs font-semibold text-[#E89B1E]">
               Estimated Total
             </p>
-            <p className="text-xs text-[#5C4D43]">
+            <p className="text-xs text-[#A8B2BF] tabular-nums">
               {selectedMaterial
                 ? `${inrFormatter.format(activePrice)} × ${parsedQty} (${activeUnit})`
                 : "Select a material"}
             </p>
           </div>
         </div>
-        <div className="font-display text-2xl font-extrabold tracking-tight text-[#774936] sm:text-3xl">
+        <div className="font-display text-3xl font-bold tracking-tight text-[#E89B1E] tabular-nums sm:text-4xl">
           {inrFormatter.format(estimatedTotal)}
         </div>
       </div>
 
-      <p className="mt-2.5 text-[11px] text-[#6E5D52]">
+      <p className="mt-2.5 text-[11px] text-[#4E5866]">
         * Final amount confirmed on WhatsApp or call based on unloading site
         distance and exact load weight.
       </p>
@@ -370,16 +367,16 @@ export function QuoteForm({
       <div className="mt-5 flex flex-col gap-3 sm:flex-row">
         <button
           type="submit"
-          className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#774936] px-6 py-3.5 text-sm font-bold text-white shadow-md shadow-[#774936]/25 transition hover:bg-[#613A2A] focus:outline-none focus:ring-2 focus:ring-[#774936] focus:ring-offset-2 focus:ring-offset-white"
+          className="flex flex-1 items-center justify-center gap-2 rounded-sm bg-[#E89B1E] px-6 py-3.5 text-sm font-bold text-[#12161B] transition hover:bg-[#F4AE33] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#12161B] cursor-pointer"
         >
           <MessageCircle className="h-4 w-4" strokeWidth={2.2} />
           Send Quote on WhatsApp
         </button>
         <a
           href={telHref}
-          className="flex items-center justify-center gap-2 rounded-xl border border-[#D6C7BC] bg-[#F7F2EE] px-5 py-3.5 text-sm font-semibold text-[#2B211B] transition hover:border-[#774936] hover:bg-[#E3D5CA]"
+          className="flex items-center justify-center gap-2 rounded-sm border border-[#12161B] bg-white px-5 py-3.5 text-sm font-semibold text-[#161B21] transition hover:bg-[#12161B] hover:text-[#F5F5F2]"
         >
-          <Phone className="h-4 w-4 text-[#774936]" />
+          <Phone className="h-4 w-4 text-[#B4690E]" />
           Call Now
         </a>
       </div>

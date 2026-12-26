@@ -1,10 +1,14 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ShieldCheck } from "lucide-react";
 import type { CategoryItem } from "@/lib/categories";
 import type { Material, MaterialCategory } from "@/lib/materials";
 import { MaterialCard } from "@/components/MaterialCard";
+
+gsap.registerPlugin(ScrollTrigger);
 
 interface InteractiveMaterialsSectionProps {
   materials: Material[];
@@ -42,6 +46,7 @@ export function InteractiveMaterialsSection({
   formattedUpdated,
 }: InteractiveMaterialsSectionProps) {
   const [activeFilter, setActiveFilter] = useState<CategoryFilter>("all");
+  const sectionRef = useRef<HTMLElement>(null);
 
   const knownCategoryIds = useMemo(
     () => new Set(categories.map((cat) => cat.id)),
@@ -60,35 +65,65 @@ export function InteractiveMaterialsSection({
   }, [materials, categories, knownCategoryIds]);
 
   const filtered = useMemo(
-    () => materials.filter((m) => matchesFilter(m, activeFilter, knownCategoryIds)),
+    () =>
+      materials.filter((m) => matchesFilter(m, activeFilter, knownCategoryIds)),
     [materials, activeFilter, knownCategoryIds]
   );
 
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const ctx = gsap.context(() => {
+      gsap.from(".material-plate", {
+        y: 20,
+        opacity: 0,
+        duration: 0.5,
+        stagger: 0.05,
+        ease: "power2.out",
+        force3D: true,
+        scrollTrigger: {
+          trigger: ".materials-grid",
+          start: "top 88%",
+          once: true,
+        },
+      });
+    }, section);
+
+    return () => ctx.revert();
+  }, []);
+
   return (
-    <section id="materials" className="scroll-mt-16 bg-[#E3D5CA] py-16 sm:py-24">
+    <section
+      ref={sectionRef}
+      id="materials"
+      className="scroll-mt-16 border-b border-[#D8D6CE] bg-[#F3F2EE] py-16 text-[#161B21] sm:py-24"
+    >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <div className="flex flex-col justify-between gap-4 border-b border-[#D8D6CE] pb-6 sm:flex-row sm:items-end">
           <div>
-            <p className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-[#774936]">
+            <p className="text-sm font-semibold text-[#B4690E]">
               Our Products &amp; Daily Rate Board
             </p>
-            <h2 className="mt-2 font-display text-3xl font-extrabold tracking-tight text-[#2B211B] sm:text-4xl">
+            <h2 className="mt-1.5 font-display text-3xl font-bold tracking-tight text-[#161B21] sm:text-5xl">
               Live Material Prices
             </h2>
-            <p className="mt-2 max-w-2xl text-sm text-[#5C4D43] sm:text-base">
+            <p className="mt-2 max-w-2xl text-sm text-[#4E5866] sm:text-base">
               Filter by category, adjust your unit quantity right on the card,
-              and tap <strong className="font-semibold text-[#2B211B]">Order</strong>{" "}
-              to send a pre-filled WhatsApp booking.
+              and tap{" "}
+              <strong className="font-semibold text-[#161B21]">Order</strong> to
+              send a pre-filled WhatsApp booking.
             </p>
           </div>
-          <div className="inline-flex w-fit items-center gap-2 rounded-xl border border-[#D6C7BC] bg-white px-4 py-2 text-xs font-medium text-[#4A3B32] shadow-sm">
-            <ShieldCheck className="h-4 w-4 text-emerald-600" />
-            Last updated: {formattedUpdated}
+          <div className="inline-flex w-fit items-center gap-2 border border-[#D8D6CE] bg-white px-4 py-2 text-xs font-semibold text-[#161B21]">
+            <ShieldCheck className="h-4 w-4 text-[#15803D]" />
+            <span>Last updated: {formattedUpdated}</span>
           </div>
         </div>
 
         {/* Category Filter Tabs */}
-        <div className="mt-7 flex flex-wrap items-center gap-2">
+        <div className="mt-6 flex flex-wrap items-center gap-2">
           {filterTabs.map((tab) => {
             const active = activeFilter === tab.id;
             return (
@@ -96,10 +131,10 @@ export function InteractiveMaterialsSection({
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveFilter(tab.id)}
-                className={`rounded-full px-4 py-2 text-xs font-semibold transition-all cursor-pointer sm:text-sm ${
+                className={`rounded-sm px-4 py-2 text-xs font-semibold transition-colors cursor-pointer sm:text-sm ${
                   active
-                    ? "bg-[#774936] text-white shadow-md shadow-[#774936]/30"
-                    : "border border-[#D6C7BC] bg-white text-[#4A3B32] hover:border-[#774936] hover:text-[#2B211B]"
+                    ? "bg-[#12161B] text-[#E89B1E]"
+                    : "border border-[#D8D6CE] bg-white text-[#4E5866] hover:border-[#12161B] hover:text-[#161B21]"
                 }`}
               >
                 {tab.label}
@@ -108,7 +143,7 @@ export function InteractiveMaterialsSection({
           })}
         </div>
 
-        <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
+        <div className="materials-grid mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
           {filtered.map((material, idx) => (
             <MaterialCard
               key={material.id}

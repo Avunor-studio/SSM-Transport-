@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PublicPageShell } from "@/components/PublicPageShell";
 import { getMaterials } from "@/lib/materials";
@@ -133,33 +134,33 @@ export default async function MaterialPage({
           __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
         }}
       />
-      <p className="text-sm text-[#6E5D52]">
-        <a href="/" className="font-semibold text-[#774936] hover:text-[#613A2A]">
+      <p className="text-sm text-[#4E5866]">
+        <Link href="/" className="font-semibold text-[#B4690E] hover:text-[#92530A]">
           SSM Transport
-        </a>
+        </Link>
         <span aria-hidden="true"> / </span>
         {page.navLabel}
       </p>
-      <h1 className="mt-3 font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
+      <h1 className="mt-3 font-display text-4xl font-bold tracking-tight text-[#161B21] sm:text-5xl">
         {page.heading}
       </h1>
-      <p className="mt-3 text-sm text-[#6E5D52]">Yard rates as of {updated}</p>
+      <p className="mt-3 text-sm text-[#4E5866]">Yard rates as of {updated}</p>
       {page.paragraphs.map((paragraph) => (
-        <p key={paragraph} className="mt-4 text-base leading-relaxed text-[#4A3B32]">
+        <p key={paragraph} className="mt-4 text-base leading-relaxed text-[#4E5866]">
           {paragraph}
         </p>
       ))}
       <img
         src={page.image}
         alt={page.imageAlt}
-        className="mt-6 aspect-[16/9] w-full rounded-2xl border border-[#D6C7BC] object-cover"
+        className="mt-6 aspect-[16/9] w-full border border-[#D8D6CE] object-cover"
       />
-      <h2 className="mt-8 font-display text-2xl font-bold">Yard rates</h2>
-      <p className="mt-2 text-sm leading-relaxed text-[#5C4D43]">{page.unitNote}</p>
-      <div className="mt-4 overflow-hidden rounded-2xl border border-[#D6C7BC] bg-white">
+      <h2 className="mt-8 font-display text-3xl font-bold text-[#161B21]">Yard rates</h2>
+      <p className="mt-2 text-sm leading-relaxed text-[#4E5866]">{page.unitNote}</p>
+      <div className="mt-4 overflow-hidden border border-[#D8D6CE] bg-white">
         <table className="w-full text-left text-sm">
           <caption className="sr-only">{page.navLabel} yard rates</caption>
-          <thead className="bg-[#F7F2EE] text-xs uppercase tracking-wider text-[#6E5D52]">
+          <thead className="bg-[#12161B] text-xs text-[#E89B1E]">
             <tr>
               <th scope="col" className="px-4 py-3 font-semibold">
                 Material
@@ -174,44 +175,46 @@ export default async function MaterialPage({
           </thead>
           <tbody>
             {rows.map((row) => (
-              <tr key={row.id} className="border-t border-[#E3D5CA]">
-                <th scope="row" className="px-4 py-3 font-semibold text-[#2B211B]">
+              <tr key={row.id} className="border-t border-[#D8D6CE]">
+                <th scope="row" className="px-4 py-3 font-semibold text-[#161B21]">
                   {row.name}
                   {row.subtitle ? (
-                    <span className="mt-0.5 block text-xs font-normal text-[#6E5D52]">
+                    <span className="mt-0.5 block text-xs font-normal text-[#4E5866]">
                       {row.subtitle}
                     </span>
                   ) : null}
                 </th>
-                <td className="px-4 py-3">{inrFormatter.format(row.price)}</td>
-                <td className="px-4 py-3">{row.unit}</td>
+                <td className="px-4 py-3 font-semibold tabular-nums text-[#161B21]">
+                  {inrFormatter.format(row.price)}
+                </td>
+                <td className="px-4 py-3 text-[#4E5866]">{row.unit}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      <h2 className="mt-8 font-display text-2xl font-bold">Delivery from this yard</h2>
+      <h2 className="mt-8 font-display text-3xl font-bold text-[#161B21]">Delivery from this yard</h2>
       <ul className="mt-3 space-y-2 text-sm">
         {DELIVERY_PAGES.map((city) => (
           <li key={city.slug}>
             <a
               href={`/delivery/${city.slug}`}
-              className="font-semibold text-[#774936] hover:text-[#613A2A]"
+              className="font-semibold text-[#B4690E] hover:text-[#92530A] hover:underline"
             >
               {city.city} delivery
             </a>
           </li>
         ))}
       </ul>
-      <p className="mt-6 text-base leading-relaxed text-[#4A3B32]">
+      <p className="mt-6 text-base leading-relaxed text-[#4E5866]">
         Call {phone}, or send the material, quantity, and site area through the{" "}
-        <a href="/#quote" className="font-semibold text-[#774936] hover:text-[#613A2A]">
+        <Link href="/#quote" className="font-semibold text-[#B4690E] hover:text-[#92530A] hover:underline">
           Quick Quote
-        </a>
+        </Link>
         . Other rates stay on the{" "}
-        <a href="/#materials" className="font-semibold text-[#774936] hover:text-[#613A2A]">
+        <Link href="/#materials" className="font-semibold text-[#B4690E] hover:text-[#92530A] hover:underline">
           homepage rate board
-        </a>
+        </Link>
         .
       </p>
     </PublicPageShell>
