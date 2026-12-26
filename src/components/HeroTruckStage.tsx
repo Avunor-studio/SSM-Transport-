@@ -275,7 +275,7 @@ export function HeroTruckStage({
   return (
     <section
       ref={sectionRef}
-      className="relative flex flex-col justify-between overflow-hidden border-b border-[#262F3A] bg-[#12161B] text-[#F5F5F2] lg:h-[calc(100svh-108px)] lg:min-h-[620px]"
+      className="relative flex flex-col justify-between overflow-hidden bg-[#131115] text-[#FAF5F6] lg:h-[calc(100svh-108px)] lg:min-h-[620px]"
     >
       {/* Layer 1: Sunlit Stone Quarry Background */}
       <div
@@ -289,19 +289,19 @@ export function HeroTruckStage({
           className="h-full w-full scale-[1.06] object-cover object-center will-change-transform"
         />
 
-        {/* High-Contrast Sky & Ground Vignette: keeps headline & bottom dock crisp while keeping the central quarry & truck bright */}
+        {/* High-Contrast Plum-Obsidian Sky & Ground Vignette */}
         <div
           className="absolute inset-0"
           style={{
             background:
-              "linear-gradient(180deg, rgba(13, 17, 22, 0.94) 0%, rgba(13, 17, 22, 0.72) 26%, rgba(13, 17, 22, 0.22) 50%, rgba(13, 17, 22, 0.48) 76%, rgba(13, 17, 22, 0.94) 100%)",
+              "linear-gradient(180deg, rgba(19, 17, 21, 0.94) 0%, rgba(31, 24, 30, 0.72) 26%, rgba(19, 17, 21, 0.22) 50%, rgba(31, 24, 30, 0.50) 76%, rgba(19, 17, 21, 0.96) 100%)",
           }}
         />
         <div
           className="absolute inset-0 hidden lg:block"
           style={{
             background:
-              "linear-gradient(90deg, rgba(13, 17, 22, 0.86) 0%, rgba(13, 17, 22, 0.34) 24%, rgba(13, 17, 22, 0) 50%, rgba(13, 17, 22, 0.34) 76%, rgba(13, 17, 22, 0.84) 100%)",
+              "linear-gradient(90deg, rgba(19, 17, 21, 0.86) 0%, rgba(31, 24, 30, 0.34) 24%, rgba(19, 17, 21, 0) 50%, rgba(31, 24, 30, 0.34) 76%, rgba(19, 17, 21, 0.84) 100%)",
           }}
         />
       </div>
@@ -348,7 +348,7 @@ export function HeroTruckStage({
           ref={topHeadRef}
           className="mx-auto max-w-4xl text-center will-change-transform"
         >
-          <p className="text-[11px] font-semibold tracking-wide text-[#F4B63F] sm:text-sm">
+          <p className="text-[11px] font-semibold tracking-wide text-[#F7EBEC] sm:text-sm">
             Direct Quarry &amp; Yard Supply — Rates Updated {formattedUpdated}
           </p>
           <h1 className="mt-1.5 font-display text-[32px] font-bold leading-[0.98] tracking-tight text-white drop-shadow-[0_3px_16px_rgba(0,0,0,0.75)] min-[375px]:text-[36px] sm:text-5xl lg:text-[58px] xl:text-[64px]">
@@ -379,14 +379,14 @@ export function HeroTruckStage({
           </div>
         </div>
 
-        {/* MIDDLE FLANKS: High-Contrast Frosted Basalt Plates so text NEVER merges with quarry background */}
+        {/* MIDDLE FLANKS: High-Contrast Frosted Plum-Obsidian Plates */}
         <div className="my-auto flex flex-col items-stretch justify-between gap-3.5 sm:gap-4 lg:flex-row lg:items-center">
           {/* Left Flank Copy Plate */}
           <div
             ref={leftFlankRef}
-            className="rounded-sm border border-white/12 bg-[#10141A]/80 p-3.5 shadow-lg shadow-black/30 backdrop-blur-md will-change-transform sm:p-4 lg:max-w-[275px] xl:max-w-[300px]"
+            className="rounded-sm border border-[#F7EBEC]/18 bg-[#161217]/82 p-3.5 shadow-lg shadow-black/35 backdrop-blur-md will-change-transform sm:p-4 lg:max-w-[275px] xl:max-w-[300px]"
           >
-            <p className="text-[13px] leading-relaxed text-[#EFF2F6] sm:text-sm">
+            <p className="text-[13px] leading-relaxed text-[#F5EEF0] sm:text-sm">
               Supplying{" "}
               <strong className="font-semibold text-white">
                 M-Sand, P-Sand, Gravel, Bricks &amp; Cement
@@ -405,7 +405,7 @@ export function HeroTruckStage({
 
             <a
               href="#materials"
-              className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-[#F4B63F] transition hover:text-[#FFD06B] sm:text-sm"
+              className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-[#F7EBEC] underline decoration-[#F7EBEC]/50 underline-offset-4 transition hover:text-white hover:decoration-white sm:text-sm"
             >
               Explore all material rates &amp; specs
               <ChevronRight className="h-4 w-4" />
@@ -415,13 +415,13 @@ export function HeroTruckStage({
           {/* Right Flank Stats Plate */}
           <div
             ref={rightFlankRef}
-            className="grid w-full grid-cols-3 divide-x divide-white/15 rounded-sm border border-white/12 bg-[#10141A]/80 p-3 shadow-lg shadow-black/30 backdrop-blur-md will-change-transform lg:w-auto lg:min-w-[190px] lg:grid-cols-1 lg:divide-x-0 lg:divide-y lg:px-5 lg:py-4 lg:text-right"
+            className="grid w-full grid-cols-3 divide-x divide-[#F7EBEC]/15 rounded-sm border border-[#F7EBEC]/18 bg-[#161217]/82 p-3 shadow-lg shadow-black/35 backdrop-blur-md will-change-transform lg:w-auto lg:min-w-[190px] lg:grid-cols-1 lg:divide-x-0 lg:divide-y lg:px-5 lg:py-4 lg:text-right"
           >
             <div className="pr-2 lg:pb-3 lg:pr-0">
-              <p className="font-display text-xl font-bold text-[#F4B63F] tabular-nums min-[375px]:text-2xl sm:text-3xl">
+              <p className="font-display text-xl font-bold text-[#F7EBEC] tabular-nums min-[375px]:text-2xl sm:text-3xl">
                 Since {establishedYear}
               </p>
-              <p className="text-[11px] text-[#DCE2EA] sm:text-xs">
+              <p className="text-[11px] text-[#DFCFD5] sm:text-xs">
                 Trusted Supplier
               </p>
             </div>
@@ -429,7 +429,7 @@ export function HeroTruckStage({
               <p className="font-display text-xl font-bold text-white min-[375px]:text-2xl sm:text-3xl">
                 Same Day
               </p>
-              <p className="text-[11px] text-[#DCE2EA] sm:text-xs">
+              <p className="text-[11px] text-[#DFCFD5] sm:text-xs">
                 Site Dispatch
               </p>
             </div>
@@ -437,63 +437,66 @@ export function HeroTruckStage({
               <p className="font-display text-xl font-bold text-white tabular-nums min-[375px]:text-2xl sm:text-3xl">
                 100%
               </p>
-              <p className="text-[11px] text-[#DCE2EA] sm:text-xs">
+              <p className="text-[11px] text-[#DFCFD5] sm:text-xs">
                 Verified Weight
               </p>
             </div>
           </div>
         </div>
 
-        {/* BOTTOM ACTION DOCK: Clean touch targets on all phones, centered row on desktop */}
-        <div className="mt-4 flex flex-col items-stretch justify-between gap-2.5 border-t border-white/15 pt-3.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3 lg:mt-0 lg:pt-3.5">
+        {/* BOTTOM ACTION DOCK */}
+        <div className="mt-4 flex flex-col items-stretch justify-between gap-2.5 border-t border-[#F7EBEC]/18 pt-3.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3 lg:mt-0 lg:pt-3.5">
           <div className="grid grid-cols-1 gap-2 min-[400px]:grid-cols-2 sm:flex sm:flex-wrap sm:items-center sm:gap-2.5">
             <a
               href={defaultWaUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-sm bg-[#E89B1E] px-5 py-2.5 text-sm font-bold text-[#12161B] shadow-lg shadow-black/30 transition hover:bg-[#F4AE33] min-[400px]:col-span-2 sm:col-span-1 sm:px-6"
+              className="btn-blush-merge inline-flex min-h-[44px] items-center justify-center gap-2 rounded-sm px-5 py-2.5 text-sm font-bold shadow-lg shadow-black/30 transition min-[400px]:col-span-2 sm:col-span-1 sm:px-6"
             >
               <MessageCircle className="h-4 w-4 shrink-0" strokeWidth={2.3} />
               <span>Order on WhatsApp</span>
             </a>
             <a
               href={telHref}
-              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-sm border border-white/25 bg-[#10141A]/88 px-4 py-2.5 text-xs font-semibold text-white backdrop-blur-md transition hover:border-[#E89B1E] hover:text-[#F4B63F] sm:px-5 sm:text-sm"
+              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-sm border border-[#F7EBEC]/30 bg-[#161217]/88 px-4 py-2.5 text-xs font-semibold text-[#FAF5F6] backdrop-blur-md transition hover:border-[#F7EBEC] hover:bg-[#261D24] sm:px-5 sm:text-sm"
             >
-              <Phone className="h-4 w-4 shrink-0 text-[#E89B1E]" />
+              <Phone className="h-4 w-4 shrink-0 text-[#F7EBEC]" />
               <span className="tabular-nums">Call {phone}</span>
             </a>
             <a
               href={googleMapsUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-sm border border-white/25 bg-[#10141A]/88 px-4 py-2.5 text-xs font-semibold text-white backdrop-blur-md transition hover:border-[#E89B1E] hover:text-[#F4B63F] sm:px-5 sm:text-sm"
+              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-sm border border-[#F7EBEC]/30 bg-[#161217]/88 px-4 py-2.5 text-xs font-semibold text-[#FAF5F6] backdrop-blur-md transition hover:border-[#F7EBEC] hover:bg-[#261D24] sm:px-5 sm:text-sm"
             >
-              <MapPin className="h-4 w-4 shrink-0 text-[#E89B1E]" />
+              <MapPin className="h-4 w-4 shrink-0 text-[#F7EBEC]" />
               <span>Google Maps</span>
-              <ExternalLink className="h-3.5 w-3.5 shrink-0 text-[#E89B1E]" />
+              <ExternalLink className="h-3.5 w-3.5 shrink-0 text-[#F7EBEC]" />
             </a>
           </div>
 
           <div
             ref={cueRef}
-            className="hidden items-center gap-2 text-xs font-medium text-[#E4E8EE] lg:inline-flex"
+            className="hidden items-center gap-2 text-xs font-medium text-[#E9DCE0] lg:inline-flex"
           >
             <span>Scroll to drive tipper out of yard</span>
-            <ArrowDown className="h-3.5 w-3.5 text-[#E89B1E]" />
+            <ArrowDown className="h-3.5 w-3.5 text-[#F7EBEC]" />
           </div>
         </div>
       </div>
 
-      {/* Bottom Scroll-Drive Progress Bar */}
+      {/* Bottom Scroll-Drive Progress Bar (Blush Merge) */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 bottom-0 z-30 hidden h-[3px] bg-white/10 lg:block"
       >
         <div
           ref={progressBarRef}
-          className="h-full origin-left bg-[#E89B1E]"
-          style={{ transform: "scaleX(0)" }}
+          className="h-full origin-left"
+          style={{
+            transform: "scaleX(0)",
+            background: "linear-gradient(90deg, #F7EBEC 0%, #E5C5CA 100%)",
+          }}
         />
       </div>
     </section>

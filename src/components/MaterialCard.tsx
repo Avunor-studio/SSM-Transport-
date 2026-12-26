@@ -179,8 +179,8 @@ export function MaterialCard({ material, whatsappNumber }: MaterialCardProps) {
         articleRef.current.style.transform = `rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg)`;
       }
       if (glareRef.current) {
-        glareRef.current.style.opacity = "0.18";
-        glareRef.current.style.background = `radial-gradient(circle at ${gx.toFixed(1)}% ${gy.toFixed(1)}%, rgba(232, 155, 30, 0.24), transparent 58%)`;
+        glareRef.current.style.opacity = "0.22";
+        glareRef.current.style.background = `radial-gradient(circle at ${gx.toFixed(1)}% ${gy.toFixed(1)}%, rgba(229, 197, 202, 0.42), transparent 58%)`;
       }
     });
   };
@@ -207,26 +207,26 @@ export function MaterialCard({ material, whatsappNumber }: MaterialCardProps) {
     >
       <article
         ref={articleRef}
-        className="relative flex h-full flex-col justify-between overflow-hidden border border-[#D8D6CE] bg-white p-4 transition-[transform,border-color,box-shadow] duration-200 ease-out hover:border-[#12161B] hover:shadow-xl hover:shadow-black/8 sm:p-5 will-change-transform"
+        className="relative flex h-full flex-col justify-between overflow-hidden border border-[#DECBD0] bg-white p-4 transition-[transform,border-color,box-shadow] duration-200 ease-out hover:border-[#181316] hover:shadow-xl hover:shadow-[#181316]/10 sm:p-5 will-change-transform"
         style={{
           transform: "rotateX(0deg) rotateY(0deg)",
           transformStyle: "preserve-3d",
         }}
       >
-        {/* Dynamic subtle amber sheen */}
+        {/* Dynamic subtle lavender-blush sheen */}
         <div
           ref={glareRef}
           className="pointer-events-none absolute inset-0 transition-opacity duration-200"
           style={{
             opacity: 0,
             background:
-              "radial-gradient(circle at 50% 50%, rgba(232, 155, 30, 0.22), transparent 58%)",
+              "radial-gradient(circle at 50% 50%, rgba(229, 197, 202, 0.35), transparent 58%)",
           }}
         />
 
         {/* Real Material Photo Banner */}
         <div
-          className="relative -mx-4 -mt-4 mb-4 aspect-[16/10] overflow-hidden border-b border-[#D8D6CE] bg-[#12161B] sm:-mx-5 sm:-mt-5 sm:aspect-[16/9]"
+          className="relative -mx-4 -mt-4 mb-4 aspect-[16/10] overflow-hidden border-b border-[#DECBD0] bg-[#131115] sm:-mx-5 sm:-mt-5 sm:aspect-[16/9]"
           style={{ transform: "translateZ(10px)" }}
         >
           <img
@@ -234,15 +234,15 @@ export function MaterialCard({ material, whatsappNumber }: MaterialCardProps) {
             alt={material.name}
             className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#12161B]/70 via-[#12161B]/10 to-transparent" />
-          <div className="absolute left-3.5 top-3.5 flex h-9 w-9 items-center justify-center bg-[#12161B]/90 text-[#E89B1E]">
+          <div className="absolute inset-0 bg-gradient-to-t from-[#131115]/70 via-[#131115]/10 to-transparent" />
+          <div className="absolute left-3.5 top-3.5 flex h-9 w-9 items-center justify-center bg-[#131115]/90 text-[#F7EBEC]">
             <Icon className="h-4.5 w-4.5" strokeWidth={2} />
           </div>
           <div className="absolute right-3.5 top-3.5 flex items-center gap-1.5">
-            <span className="bg-[#12161B]/90 px-2 py-0.5 font-mono text-[11px] font-semibold text-[#F5F5F2]">
+            <span className="bg-[#131115]/90 px-2 py-0.5 font-mono text-[11px] font-semibold text-[#FAF5F6]">
               {code}
             </span>
-            <span className="bg-[#E89B1E] px-2 py-0.5 text-[11px] font-bold text-[#12161B]">
+            <span className="btn-blush-merge px-2 py-0.5 text-[11px] font-bold">
               {tag}
             </span>
           </div>
@@ -250,10 +250,10 @@ export function MaterialCard({ material, whatsappNumber }: MaterialCardProps) {
 
         {/* Name, subtitle & expandable spec */}
         <div className="relative" style={{ transform: "translateZ(12px)" }}>
-          <h3 className="font-display text-2xl font-bold tracking-tight text-[#161B21]">
+          <h3 className="font-display text-2xl font-bold tracking-tight text-[#181316]">
             {material.name}
           </h3>
-          <p className="mt-1 text-sm leading-relaxed text-[#4E5866]">
+          <p className="mt-1 text-sm leading-relaxed text-[#52444B]">
             {activeSubtitle}
           </p>
           {material.id === "m-sand" ||
@@ -262,7 +262,7 @@ export function MaterialCard({ material, whatsappNumber }: MaterialCardProps) {
           material.id === "cement" ? (
             <a
               href={`/materials/${material.id}`}
-              className="mt-2 inline-flex text-sm font-semibold text-[#B4690E] transition hover:text-[#92530A] hover:underline"
+              className="mt-2 inline-flex text-sm font-semibold text-[#8F3D4C] transition hover:text-[#722D3A] hover:underline"
             >
               Rates and units
             </a>
@@ -284,8 +284,8 @@ export function MaterialCard({ material, whatsappNumber }: MaterialCardProps) {
                     onClick={() => setSelectedVariantId(variant.id)}
                     className={`min-h-[32px] rounded-sm border px-2.5 py-1 text-xs font-semibold transition cursor-pointer ${
                       isSelected
-                        ? "border-[#12161B] bg-[#12161B] text-[#E89B1E]"
-                        : "border-[#D8D6CE] bg-[#F3F2EE] text-[#161B21] hover:border-[#12161B]"
+                        ? "border-[#181316] bg-[#181316] text-[#F7EBEC]"
+                        : "border-[#DECBD0] bg-[#F7EBEC] text-[#181316] hover:border-[#181316]"
                     }`}
                   >
                     {variant.name}
@@ -298,7 +298,7 @@ export function MaterialCard({ material, whatsappNumber }: MaterialCardProps) {
           <button
             type="button"
             onClick={() => setShowSpecs((v) => !v)}
-            className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-[#4E5866] transition hover:text-[#161B21] cursor-pointer"
+            className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-[#52444B] transition hover:text-[#181316] cursor-pointer"
           >
             <span>{showSpecs ? "Hide specs" : "Specs & applications"}</span>
             <ChevronDown
@@ -309,7 +309,7 @@ export function MaterialCard({ material, whatsappNumber }: MaterialCardProps) {
           </button>
 
           {showSpecs && (
-            <p className="mt-2 border border-[#D8D6CE] bg-[#F3F2EE] p-3 text-xs leading-relaxed text-[#4E5866]">
+            <p className="mt-2 border border-[#DECBD0] bg-[#F7EBEC] p-3 text-xs leading-relaxed text-[#52444B]">
               {specs}
             </p>
           )}
@@ -317,14 +317,14 @@ export function MaterialCard({ material, whatsappNumber }: MaterialCardProps) {
 
         {/* Live Price + Interactive Qty Stepper */}
         <div
-          className="relative mt-5 border border-[#D8D6CE] bg-[#F3F2EE] p-3.5"
+          className="relative mt-5 border border-[#DECBD0] bg-[#F7EBEC] p-3.5"
           style={{ transform: "translateZ(16px)" }}
         >
-          <div className="flex items-center justify-between gap-2 text-xs font-medium text-[#4E5866]">
+          <div className="flex items-center justify-between gap-2 text-xs font-medium text-[#52444B]">
             <span className="truncate">
               Today&apos;s Rate
               {activeVariant ? (
-                <span className="ml-1 font-semibold text-[#161B21]">
+                <span className="ml-1 font-semibold text-[#181316]">
                   — {activeVariant.name}
                 </span>
               ) : null}
@@ -337,32 +337,32 @@ export function MaterialCard({ material, whatsappNumber }: MaterialCardProps) {
 
           <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
             <div className="min-w-0">
-              <span className="font-display text-3xl font-bold tracking-tight text-[#161B21] tabular-nums">
+              <span className="font-display text-3xl font-bold tracking-tight text-[#181316] tabular-nums">
                 {unitPrice}
               </span>
-              <span className="ml-1 text-xs font-medium text-[#4E5866]">
+              <span className="ml-1 text-xs font-medium text-[#52444B]">
                 / {activeUnit}
               </span>
             </div>
 
             {/* Qty Stepper */}
-            <div className="inline-flex shrink-0 items-center border border-[#D8D6CE] bg-white">
+            <div className="inline-flex shrink-0 items-center border border-[#DECBD0] bg-white">
               <button
                 type="button"
                 aria-label={`Decrease ${displayName} quantity`}
                 onClick={() => setQty((q) => Math.max(1, q - step))}
-                className="flex h-9 w-9 items-center justify-center text-[#161B21] transition hover:bg-[#F3F2EE] sm:h-8 sm:w-8 cursor-pointer"
+                className="flex h-9 w-9 items-center justify-center text-[#181316] transition hover:bg-[#F7EBEC] sm:h-8 sm:w-8 cursor-pointer"
               >
                 <Minus className="h-3.5 w-3.5" />
               </button>
-              <span className="min-w-[2.25rem] border-x border-[#D8D6CE] text-center font-mono text-xs font-bold text-[#161B21] tabular-nums">
+              <span className="min-w-[2.25rem] border-x border-[#DECBD0] text-center font-mono text-xs font-bold text-[#181316] tabular-nums">
                 {qty}
               </span>
               <button
                 type="button"
                 aria-label={`Increase ${displayName} quantity`}
                 onClick={() => setQty((q) => q + step)}
-                className="flex h-9 w-9 items-center justify-center text-[#161B21] transition hover:bg-[#F3F2EE] sm:h-8 sm:w-8 cursor-pointer"
+                className="flex h-9 w-9 items-center justify-center text-[#181316] transition hover:bg-[#F7EBEC] sm:h-8 sm:w-8 cursor-pointer"
               >
                 <Plus className="h-3.5 w-3.5" />
               </button>
@@ -370,11 +370,11 @@ export function MaterialCard({ material, whatsappNumber }: MaterialCardProps) {
           </div>
 
           {qty > 1 && (
-            <div className="mt-2.5 flex items-center justify-between border-t border-[#D8D6CE] pt-2 text-xs">
-              <span className="text-[#4E5866]">
+            <div className="mt-2.5 flex items-center justify-between border-t border-[#DECBD0] pt-2 text-xs">
+              <span className="text-[#52444B]">
                 Total ({qty} × {activeUnit})
               </span>
-              <span className="font-display text-base font-bold text-[#161B21] tabular-nums">
+              <span className="font-display text-base font-bold text-[#181316] tabular-nums">
                 {totalPrice}
               </span>
             </div>
@@ -387,7 +387,7 @@ export function MaterialCard({ material, whatsappNumber }: MaterialCardProps) {
             href={waUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex w-full items-center justify-center gap-2 rounded-sm bg-[#12161B] px-4 py-3 text-center text-sm font-bold text-[#F5F5F2] transition-colors hover:bg-[#E89B1E] hover:text-[#12161B] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E89B1E]"
+            className="flex w-full items-center justify-center gap-2 rounded-sm bg-[#181316] px-4 py-3 text-center text-sm font-bold text-[#F7EBEC] transition-colors hover:bg-[#8F3D4C] hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#8F3D4C]"
           >
             <MessageCircle className="h-4 w-4 shrink-0" strokeWidth={2.2} />
             <span className="min-w-0 truncate">

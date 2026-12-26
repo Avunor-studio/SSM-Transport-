@@ -103,50 +103,50 @@ export default async function DeliveryPage({
           __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
         }}
       />
-      <p className="text-sm text-[#4E5866]">
-        <Link href="/" className="font-semibold text-[#B4690E] hover:text-[#92530A]">
+      <p className="text-sm text-[#52444B]">
+        <Link href="/" className="font-semibold text-[#8F3D4C] hover:text-[#722D3A]">
           SSM Transport
         </Link>
         <span aria-hidden="true"> / </span>
         {page.city} delivery
       </p>
-      <h1 className="mt-3 font-display text-4xl font-bold tracking-tight text-[#161B21] sm:text-5xl">
+      <h1 className="mt-3 font-display text-4xl font-bold tracking-tight text-[#181316] sm:text-5xl">
         {page.heading}
       </h1>
       {page.paragraphs.map((paragraph) => (
-        <p key={paragraph} className="mt-4 text-base leading-relaxed text-[#4E5866]">
+        <p key={paragraph} className="mt-4 text-base leading-relaxed text-[#52444B]">
           {paragraph}
         </p>
       ))}
       <img
         src="/images/fleet-delivery.jpg"
         alt="SSM Transport tipper used for site delivery"
-        className="mt-6 aspect-[16/9] w-full border border-[#D8D6CE] object-cover"
+        className="mt-6 aspect-[16/9] w-full border border-[#DECBD0] object-cover"
       />
-      <h2 className="mt-8 font-display text-3xl font-bold text-[#161B21]">Materials on the load</h2>
+      <h2 className="mt-8 font-display text-3xl font-bold text-[#181316]">Materials on the load</h2>
       <ul className="mt-3 space-y-2 text-sm">
         {MATERIAL_PAGES.map((material) => (
           <li key={material.slug}>
-            <a
+            <Link
               href={`/materials/${material.slug}`}
-              className="font-semibold text-[#B4690E] hover:text-[#92530A] hover:underline"
+              className="font-semibold text-[#8F3D4C] hover:text-[#722D3A] hover:underline"
             >
               {material.navLabel} rates and units
-            </a>
+            </Link>
           </li>
         ))}
       </ul>
-      <p className="mt-4 text-sm leading-relaxed text-[#4E5866]">
+      <p className="mt-4 text-sm leading-relaxed text-[#52444B]">
         Blue metal and gravel stay on the{" "}
-        <Link href="/#materials" className="font-semibold text-[#B4690E] hover:text-[#92530A] hover:underline">
+        <Link href="/#materials" className="font-semibold text-[#8F3D4C] hover:text-[#722D3A] hover:underline">
           homepage rate board
         </Link>
         . Both are sold per unit (100 cubic feet).
       </p>
-      <h2 className="mt-8 font-display text-3xl font-bold text-[#161B21]">Book the tipper</h2>
-      <p className="mt-3 text-base leading-relaxed text-[#4E5866]">
+      <h2 className="mt-8 font-display text-3xl font-bold text-[#181316]">Book the tipper</h2>
+      <p className="mt-3 text-base leading-relaxed text-[#52444B]">
         Call {phone} or use the{" "}
-        <Link href="/#quote" className="font-semibold text-[#B4690E] hover:text-[#92530A] hover:underline">
+        <Link href="/#quote" className="font-semibold text-[#8F3D4C] hover:text-[#722D3A] hover:underline">
           Quick Quote
         </Link>{" "}
         and name the site in {page.city}. The yard address published on this site is{" "}
@@ -155,22 +155,22 @@ export default async function DeliveryPage({
           href={googleMapsUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="font-semibold text-[#B4690E] hover:text-[#92530A] hover:underline"
+          className="font-semibold text-[#8F3D4C] hover:text-[#722D3A] hover:underline"
         >
           view on Google Maps
         </a>
         ).
       </p>
-      <h2 className="mt-8 font-display text-3xl font-bold text-[#161B21]">Other delivery notes</h2>
+      <h2 className="mt-8 font-display text-3xl font-bold text-[#181316]">Other delivery notes</h2>
       <ul className="mt-3 space-y-2 text-sm">
         {otherCities.map((item) => (
           <li key={item.slug}>
-            <a
+            <Link
               href={`/delivery/${item.slug}`}
-              className="font-semibold text-[#B4690E] hover:text-[#92530A] hover:underline"
+              className="font-semibold text-[#8F3D4C] hover:text-[#722D3A] hover:underline"
             >
               {item.city} delivery
-            </a>
+            </Link>
           </li>
         ))}
       </ul>
