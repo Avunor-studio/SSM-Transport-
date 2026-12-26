@@ -64,7 +64,7 @@ export function PublicPageShell({ children }: { children: ReactNode }) {
         <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 px-4 py-12 sm:px-6 md:grid-cols-3 lg:px-8">
           <div>
             <p className="font-display text-2xl font-bold">{companyName}</p>
-            <p className="mt-2 text-sm leading-relaxed text-[#C4B5BC]">
+            <p className="mt-2 text-sm leading-relaxed text-[#DDD0D5]">
               Construction material supplier since {establishedYear}. Yard at{" "}
               {fullAddress}. Dispatch {phone}, 6:00 AM to 8:00 PM every day.
             </p>

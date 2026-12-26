@@ -354,7 +354,7 @@ export default async function HomePage() {
                   {companyName}
                 </span>
               </div>
-              <p className="mt-3 max-w-xs text-sm leading-relaxed text-[#C4B5BC]">
+              <p className="mt-3 max-w-xs text-sm leading-relaxed text-[#DDD0D5]">
                 Trusted transport &amp; construction material supplier since{" "}
                 {establishedYear} — supplying M-Sand, P-Sand, Gravel, Bricks,
                 and Cement in and around Erode, Tirupur, and Namakkal.
@@ -402,7 +402,7 @@ export default async function HomePage() {
               <p className="mt-3 text-sm text-[#FAF5F6]">
                 Monday – Sunday: 6:00 AM – 8:00 PM
               </p>
-              <p className="mt-1 text-xs text-[#C4B5BC]">
+              <p className="mt-1 text-xs text-[#DDD0D5]">
                 Advance bookings accepted for early-morning concrete pours.
               </p>
             </div>
@@ -481,7 +481,7 @@ export default async function HomePage() {
             </div>
           </div>
 
-          <div className="mt-10 flex flex-col items-center justify-between gap-2 border-t border-[#362A33] pt-6 text-xs text-[#AE9CA5] sm:flex-row">
+          <div className="mt-10 flex flex-col items-center justify-between gap-2 border-t border-[#362A33] pt-6 text-xs text-[#D5C6CD] sm:flex-row">
             <p>
               © {copyrightYear} {companyName}. All rights reserved.
             </p>

@@ -127,10 +127,10 @@ export function QuoteForm({
             <CheckCircle2 className="h-6 w-6" />
           </div>
           <div>
-            <h3 className="font-display text-2xl font-bold text-[#161B21]">
+            <h3 className="font-display text-2xl font-bold text-[#181316]">
               Quote Request Ready on WhatsApp
             </h3>
-            <p className="mt-1 text-sm text-[#4E5866]">
+            <p className="mt-1 text-sm text-[#52444B]">
               We&apos;ve opened WhatsApp with your order details. If it
               didn&apos;t open automatically, use the button below or call us
               directly.

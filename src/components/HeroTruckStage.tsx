@@ -384,7 +384,7 @@ export function HeroTruckStage({
           {/* Left Flank Copy Plate */}
           <div
             ref={leftFlankRef}
-            className="rounded-sm border border-[#F7EBEC]/18 bg-[#161217]/82 p-3.5 shadow-lg shadow-black/35 backdrop-blur-md will-change-transform sm:p-4 lg:max-w-[275px] xl:max-w-[300px]"
+            className="rounded-sm border border-[#F7EBEC]/20 bg-[#141015]/88 p-3.5 shadow-lg shadow-black/40 backdrop-blur-md will-change-transform sm:p-4 lg:max-w-[275px] xl:max-w-[300px]"
           >
             <p className="text-[13px] leading-relaxed text-[#F5EEF0] sm:text-sm">
               Supplying{" "}
@@ -415,7 +415,7 @@ export function HeroTruckStage({
           {/* Right Flank Stats Plate */}
           <div
             ref={rightFlankRef}
-            className="grid w-full grid-cols-3 divide-x divide-[#F7EBEC]/15 rounded-sm border border-[#F7EBEC]/18 bg-[#161217]/82 p-3 shadow-lg shadow-black/35 backdrop-blur-md will-change-transform lg:w-auto lg:min-w-[190px] lg:grid-cols-1 lg:divide-x-0 lg:divide-y lg:px-5 lg:py-4 lg:text-right"
+            className="grid w-full grid-cols-3 divide-x divide-[#F7EBEC]/15 rounded-sm border border-[#F7EBEC]/20 bg-[#141015]/88 p-3 shadow-lg shadow-black/40 backdrop-blur-md will-change-transform lg:w-auto lg:min-w-[190px] lg:grid-cols-1 lg:divide-x-0 lg:divide-y lg:px-5 lg:py-4 lg:text-right"
           >
             <div className="pr-2 lg:pb-3 lg:pr-0">
               <p className="font-display text-xl font-bold text-[#F7EBEC] tabular-nums min-[375px]:text-2xl sm:text-3xl">

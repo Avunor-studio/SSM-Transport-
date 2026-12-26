@@ -95,7 +95,7 @@ export function AboutScrollSection({
     <section
       ref={sectionRef}
       id="about"
-      className="surface-blush-merge quarry-grid-light scroll-mt-16 border-b border-[#DECBD0] py-16 text-[#181316] sm:py-24"
+      className="surface-blush-grid scroll-mt-16 border-b border-[#DECBD0] bg-[#F7EBEC] py-16 text-[#181316] sm:py-24"
     >
       <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:px-8">
         {/* Left Framed Quarry Yard Photograph */}
